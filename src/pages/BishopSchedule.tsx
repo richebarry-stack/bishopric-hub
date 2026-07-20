@@ -253,7 +253,7 @@ export default function BishopSchedule() {
   const handleSlotClick = (date: string, time: string) => {
     if (dragState) return;
     const si = slotIndex(time);
-    const endIdx = Math.min(si + 2, TIME_SLOTS.length - 1);
+    const endIdx = Math.min(si + 1, TIME_SLOTS.length - 1);
     resetRepeatState();
     setEditing({ date, start_time: time, end_time: TIME_SLOTS[endIdx], title: '', notes: '' });
   };
@@ -334,6 +334,13 @@ export default function BishopSchedule() {
     if (!await confirm({ message: `Delete "${editing.title}"?` })) return;
     await remove(editing.id);
     setEditing(null);
+  };
+
+  // Lets an appointment be deleted directly from the calendar grid (hover icon) without
+  // opening the full editor first.
+  const handleQuickDelete = async (entry: BishopScheduleEntry) => {
+    if (!await confirm({ message: `Delete "${entry.title}"?` })) return;
+    await remove(entry.id);
   };
 
   // Deletes this occurrence and every sibling dated on or after it, leaving past occurrences intact.
@@ -486,7 +493,7 @@ export default function BishopSchedule() {
                             return (
                               <div
                                 key={entry.id}
-                                className={`absolute text-white rounded px-1 py-0.5 overflow-hidden shadow-sm select-none
+                                className={`group absolute text-white rounded px-1 py-0.5 overflow-hidden shadow-sm select-none
                                   ${conflict ? 'bg-red-500' : 'bg-blue-500'}`}
                                 style={{
                                   top: 0,
@@ -509,7 +516,17 @@ export default function BishopSchedule() {
                                   beginDrag(e.currentTarget, e.pointerId, entry, 'move', offsetSlots, e.clientX, e.clientY);
                                 }}
                               >
-                                <div className="font-medium truncate">{entry.title}</div>
+                                <button
+                                  type="button"
+                                  title="Delete"
+                                  className="absolute top-0 right-0 w-4 h-4 flex items-center justify-center
+                                    text-white/70 hover:text-white hover:bg-black/20 rounded-bl opacity-0 group-hover:opacity-100 z-10"
+                                  onPointerDown={e => e.stopPropagation()}
+                                  onClick={e => { e.stopPropagation(); handleQuickDelete(entry); }}
+                                >
+                                  ×
+                                </button>
+                                <div className="font-medium truncate pr-3">{entry.title}</div>
                                 {span > 2 && (
                                   <div className={`truncate text-xs ${conflict ? 'text-red-100' : 'text-blue-100'}`}>
                                     {formatTime12(entry.start_time)}–{formatTime12(entry.end_time)}
