@@ -30,6 +30,8 @@ export const TABLES: Record<string, { name: string; orderBy?: string }> = {
   'important-links': { name: 'important_links', orderBy: 'id ASC' },
   'ward-members': { name: 'ward_members', orderBy: 'last_name ASC, first_name ASC' },
   'covenant-path-exclusions': { name: 'covenant_path_exclusions', orderBy: 'id ASC' },
+  // Not Attending Classes notes and ignored households (Bishopric hub only).
+  'attendance-household-notes': { name: 'attendance_household_notes', orderBy: 'id ASC' },
   'covenant-path-agenda': { name: 'covenant_path_agenda', orderBy: 'id ASC' },
   'part-member-households': { name: 'part_member_households', orderBy: 'household ASC' },
   'lcr-sync-runs': { name: 'lcr_sync_runs', orderBy: 'id DESC' },
