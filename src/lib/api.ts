@@ -1,3 +1,4 @@
+import type { NotAttendingHousehold } from '../../shared/classAttendance';
 const API_BASE = '/api';
 
 export class ApiError extends Error {
@@ -191,9 +192,24 @@ export const api = {
       request<CalendarFeed>('/calendar-feed', { method: 'PUT', body: JSON.stringify(data) }),
     remove: () => request<{ ok: boolean }>('/calendar-feed', { method: 'DELETE' }),
   },
+  classAttendance: {
+    notAttending: () => request<NotAttendingReport>('/class-attendance/not-attending'),
+  },
 };
 
 export interface CalendarFeed { token: string | null; calendars: string[] }
+
+/** Not Attending Classes (GET /class-attendance/not-attending). */
+export interface NotAttendingReport {
+  today: string;
+  /** First day of the previous quarter; households with nobody present since then are listed. */
+  since: string;
+  /** Earliest month LCR's attendance report covered at the last sync. */
+  window_from: string | null;
+  synced_at: string | null;
+  households: NotAttendingHousehold[];
+}
+export type { NotAttendingHousehold };
 
 export interface PublicInterviewSlot {
   id: number; calendar: string; date: string; start_time: string; end_time: string; location: string; notes: string;
@@ -781,6 +797,8 @@ export interface LcrSyncRun {
   ordinances_updated: number | null;
   ordinances_changed: string | null; // JSON-stringified string[]
   ordinances_unmatched: string | null; // JSON-stringified string[]
+  attendance_matched?: number | null;
+  attendance_unmatched?: string | null; // JSON-stringified string[]
   updated_by: string | null;
 }
 

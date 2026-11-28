@@ -119,6 +119,10 @@ function SyncRun({ run }: { run: LcrSyncRun }) {
           )}
           <NameList label="Ordinances changed" names={parseNames(run.ordinances_changed)} />
           <NameList label="Unmatched ordinance rows" names={parseNames(run.ordinances_unmatched)} />
+          {run.attendance_matched !== null && run.attendance_matched !== undefined && (
+            <p>Class attendance: {run.attendance_matched} on the rolls{parseNames(run.attendance_unmatched ?? null).length > 0 ? `, ${parseNames(run.attendance_unmatched ?? null).length} unmatched` : ''}</p>
+          )}
+          <NameList label="Unmatched attendance names" names={parseNames(run.attendance_unmatched ?? null)} />
         </div>
       )}
     </div>
