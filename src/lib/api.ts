@@ -825,6 +825,18 @@ export interface Ordinance {
   updated_by?: string;
 }
 
+/** Not Attending Classes: a household's note, and whether it's left off the list. */
+export interface AttendanceHouseholdNote {
+  id: number;
+  household_key: string;
+  note: string;
+  ignored: number;
+  ignore_reason: string;
+  created_by?: string | null;
+  updated_at?: string | null;
+  updated_by?: string | null;
+}
+
 export interface CovenantPathExclusion {
   id: number;
   category: string;

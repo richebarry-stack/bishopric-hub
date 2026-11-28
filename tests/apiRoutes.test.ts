@@ -253,3 +253,16 @@ test('class attendance: sync keeps the latest date and the list is Bishopric hub
   assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: wc })).status, 403);
   assert.equal((await api.call('POST', '/api/ward-members/sync-class-attendance', { user: u, body: { rows: [] } })).status, 400);
 });
+
+test('attendance household notes: Bishopric hub only, one record per household', async () => {
+  const api = createApi();
+  const u = api.addUser({ name: 'Clerk C', hub: 'both' });
+  const created = await api.call('POST', '/api/attendance-household-notes', { user: u, body: { household_key: 'Doe, Ann', note: 'Visited Nov 30', ignored: 0 } });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.created_by, 'Clerk C');
+  assert.equal((await api.call('POST', '/api/attendance-household-notes', { user: u, body: { household_key: 'Doe, Ann' } })).status, 409);
+  for (const hub of ['wc', 'yc', 'cal']) {
+    const other = api.addUser({ hub, church_role: hub === 'cal' ? 'Ward Bulletin Specialist' : '' });
+    assert.equal((await api.call('GET', '/api/attendance-household-notes', { user: other })).status, 403);
+  }
+});

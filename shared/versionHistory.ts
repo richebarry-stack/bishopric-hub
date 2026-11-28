@@ -9,6 +9,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
               date: 'Nov 28, 2026',
               items: [
                 'New page: Not Attending Classes (Ward Care, Bishopric hub only). Households where no one was marked present in any class or quorum since the start of the previous quarter, with members, address, phone and the last Sunday anyone was present. Print makes a letter-size list. Current-quarter attendance may not be fully entered yet.',
+                'Not Attending Classes: add a note to any household (notes print in their own column), and Ignore a household to leave it off the list and printout until it’s restored from the Ignored section.',
                 'LCR sync: now reads Class and Quorum Attendance each night, and household addresses and phone numbers from the saved ordinances report. The Automation page’s sync history shows how many people were on the class rolls.',
               ],
             },
