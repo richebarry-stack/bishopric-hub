@@ -335,6 +335,17 @@ const FULL_SECTIONS: Section[] = [
     ),
   },
   {
+    title: 'Not Attending Classes',
+    icon: '◌',
+    content: (
+      <div className="space-y-2">
+        <p>Under Ward Care (Bishopric hub only). Households where no one on LCR’s class and quorum rolls was marked present in any class or quorum since the start of the previous quarter. For example, on Nov 28 it covers Jul 1 onward: the previous quarter plus the current one so far. Current-quarter attendance often isn’t all entered yet, so a household may show up that has come recently.</p>
+        <p>Each household shows its members, address, phone (the head of household’s, or the spouse’s if that’s blank) and the last Sunday anyone in it was marked present. LCR keeps attendance for about nine months; “None since” means no check-mark in that time. <strong>Print</strong> opens a letter-size list.</p>
+        <p>Attendance, addresses and phone numbers come from the nightly LCR sync (Class and Quorum Attendance, and the saved ordinances report). People who aren’t on any class roll, or are marked out of the ward, aren’t counted.</p>
+      </div>
+    ),
+  },
+  {
     title: 'Tasks',
     icon: '☑',
     content: (

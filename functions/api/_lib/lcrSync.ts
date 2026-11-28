@@ -583,6 +583,50 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
   }
 
   // LCR's Part-Member Households report, posted by the LCR sync; replaces the stored list.
+  // LCR's Class and Quorum Attendance report, posted by the LCR sync: everyone on the
+  // class rolls, with the latest Sunday each was marked present in any class (null if
+  // none in the months LCR shows). The stored date never moves backward, so a member
+  // last present in a month LCR no longer shows keeps that date.
+  if (routeParts[0] === 'ward-members' && routeParts[1] === 'sync-class-attendance' && method === 'POST') {
+    const body = await request.json() as { window_from?: string; rows?: { name: string; gender?: string | null; last_present: string | null }[] };
+    const rows = (body.rows || []).slice(0, 3000);
+    const windowFrom = /^\d{4}-\d{2}-\d{2}$/.test(body.window_from || '') ? body.window_from! : null;
+    if (rows.length === 0) return json({ error: 'No attendance rows' }, 400);
+    for (const r of rows) {
+      if (!r.name || typeof r.name !== 'string' || r.name.length > 160) return json({ error: 'Each row needs a name (160 characters or fewer)' }, 400);
+      if (r.last_present !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(r.last_present))) return json({ error: `Invalid date for "${r.name}"` }, 400);
+    }
+    type AttMember = RosterMember & { preferred_first_name: string | null; preferred_last_name: string | null; gender: string | null; class_last_present: string | null };
+    const roster = (await db.prepare(
+      'SELECT id, first_name, last_name, preferred_first_name, preferred_last_name, gender, class_last_present FROM ward_members WHERE active = 1'
+    ).all<AttMember>()).results;
+    const keyOf = (m: AttMember) => `${(m.preferred_last_name || m.last_name).trim()}, ${(m.preferred_first_name || m.first_name).trim()}`.toLowerCase();
+    const byKey = new Map<string, AttMember[]>();
+    for (const m of roster) byKey.set(keyOf(m), [...(byKey.get(keyOf(m)) || []), m]);
+    const genderFits = (m: AttMember, g?: string | null) => !g || !m.gender || m.gender.charAt(0).toUpperCase() === g.charAt(0).toUpperCase();
+
+    const now = new Date().toISOString();
+    const unmatched: string[] = [];
+    const seen = new Set<number>();
+    const stmts = [];
+    for (const r of rows) {
+      const exact = (byKey.get(r.name.trim().toLowerCase()) || []).filter(m => genderFits(m, r.gender));
+      const m = exact.length === 1 ? exact[0] : (() => { const f = matchRosterMember(r.name, roster) as AttMember | null; return f && genderFits(f, r.gender) ? f : null; })();
+      if (!m || seen.has(m.id)) { unmatched.push(r.name); continue; }
+      seen.add(m.id);
+      const last = [m.class_last_present, r.last_present].filter((d): d is string => !!d).sort().pop() ?? null;
+      stmts.push(db.prepare('UPDATE ward_members SET class_last_present = ?, class_roll_synced_at = ? WHERE id = ?').bind(last, now, m.id));
+    }
+    // Members no longer on any class roll (moved, or removed from classes) drop off the list.
+    stmts.push(db.prepare(`UPDATE ward_members SET class_roll_synced_at = NULL WHERE class_roll_synced_at IS NOT NULL AND class_roll_synced_at <> ?`).bind(now));
+    stmts.push(db.prepare(
+      `INSERT INTO ui_settings (key, value, updated_at) VALUES ('class_attendance_sync', ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+    ).bind(JSON.stringify({ window_from: windowFrom, synced_at: now }), now));
+    for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));
+    return json({ ok: true, matched: seen.size, unmatched });
+  }
+
   if (routeParts[0] === 'ward-members' && routeParts[1] === 'sync-part-member-households' && method === 'POST') {
     const body = await request.json() as { rows?: { household: string; relationships: string[] }[] };
     const rows = (body.rows || []).slice(0, 1000);
@@ -606,7 +650,10 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       endowed: boolean; endowment_date: string | null; sealed_to_spouse: boolean; sealing_date: string | null;
       spouse_name?: string | null; sealed_to_current_spouse?: boolean; sealed_to_prior_spouse?: boolean;
       head_of_house?: string | null; household_position?: string | null; returned_missionary?: boolean;
+      address_street1?: string | null; address_street2?: string | null; address_city?: string | null;
+      address_state?: string | null; address_postal?: string | null; phone?: string | null;
     };
+    const CONTACT_FIELDS = ['address_street1', 'address_street2', 'address_city', 'address_state', 'address_postal', 'phone'] as const;
     const body = await request.json() as { rows?: OrdRow[] };
     const rows = (body.rows || []).slice(0, 2000);
     // LCR ordinance dates can be partial (month+year or year only).
@@ -620,6 +667,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       if (r.priesthood_office && r.priesthood_office.length > 60) return json({ error: `Priesthood office too long for "${r.name}"` }, 400);
       if (r.spouse_name && r.spouse_name.length > 120) return json({ error: `Spouse name too long for "${r.name}"` }, 400);
       if ((r.head_of_house && r.head_of_house.length > 120) || (r.household_position && r.household_position.length > 60)) return json({ error: `Household details too long for "${r.name}"` }, 400);
+      if (CONTACT_FIELDS.some(f => typeof r[f] === 'string' && (r[f] as string).length > 200)) return json({ error: `Address or phone too long for "${r.name}"` }, 400);
     }
 
     interface OrdMember extends RosterMember {
@@ -629,12 +677,15 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       spouse_name: string | null; sealed_to_current_spouse: number | null; sealed_to_prior_spouse: number | null;
       head_of_house: string | null; household_position: string | null; returned_missionary: number | null;
       ordinances_synced_at: string | null;
+      address_street1: string | null; address_street2: string | null; address_city: string | null;
+      address_state: string | null; address_postal: string | null; phone: string | null;
     }
     const roster = (await db.prepare(
       `SELECT id, first_name, last_name, birth_date, baptized, baptism_date, priesthood_office, ordination_date,
               endowed, endowment_date, sealed_to_spouse, sealing_date,
               spouse_name, sealed_to_current_spouse, sealed_to_prior_spouse,
-              head_of_house, household_position, returned_missionary, ordinances_synced_at
+              head_of_house, household_position, returned_missionary, ordinances_synced_at,
+              address_street1, address_street2, address_city, address_state, address_postal, phone
        FROM ward_members WHERE active = 1`
     ).all<OrdMember>()).results;
 
@@ -698,6 +749,16 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
           returned_missionary: r.returned_missionary ? 1 : 0,
         } : {}),
       };
+      // Address and phone (for the Not Attending Classes list) are kept up to date too,
+      // but aren't ordinance changes, so they're not counted or listed as updates.
+      if (r.phone !== undefined) {
+        const contact = Object.fromEntries(CONTACT_FIELDS.map(f => [f, (r[f] || '').trim() || null])) as Record<typeof CONTACT_FIELDS[number], string | null>;
+        const changedContact = CONTACT_FIELDS.filter(f => (m[f] ?? null) !== contact[f]);
+        if (changedContact.length > 0) {
+          stmts.push(db.prepare(`UPDATE ward_members SET ${changedContact.map(f => `${f} = ?`).join(', ')} WHERE id = ?`)
+            .bind(...changedContact.map(f => contact[f]), m.id));
+        }
+      }
       const keys = Object.keys(next) as (keyof typeof next)[];
       const diff = keys.filter(k => (m[k] ?? null) !== next[k]);
       if (diff.length === 0) continue;

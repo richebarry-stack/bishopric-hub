@@ -229,3 +229,27 @@ test('ordinance sync: every member counted as updated is named in the change lis
   assert.ok(res.data.changed.some((c: string) => c.startsWith('Ann Doe (') && c.includes('household details')));
   assert.ok(res.data.changed.includes('Cal New (first ordinance record from LCR)'));
 });
+
+test('class attendance: sync keeps the latest date and the list is Bishopric hub only', async () => {
+  const api = createApi();
+  const u = api.addUser({ hub: 'both' });
+  const wc = api.addUser({ hub: 'wc' });
+  api.DB.raw.prepare(`INSERT INTO ward_members (first_name, last_name, active, gender, head_of_house, household_position, class_last_present, phone)
+    VALUES ('Ann', 'Doe', 1, 'F', 'Doe, Ann', 'Primary Household Contact', '2026-12-06', '555-0100'),
+           ('Ben', 'Roe', 1, 'M', 'Roe, Ben', 'Primary Household Contact', NULL, NULL)`).run();
+  const sync = await api.call('POST', '/api/ward-members/sync-class-attendance', { user: u, body: {
+    window_from: '2026-04-01',
+    rows: [{ name: 'Doe, Ann', gender: 'F', last_present: '2026-05-03' }, { name: 'Roe, Ben', gender: 'M', last_present: null }, { name: 'Nobody, Here', gender: 'M', last_present: null }],
+  } });
+  assert.equal(sync.data.matched, 2);
+  assert.deepEqual(sync.data.unmatched, ['Nobody, Here']);
+  // A later date already stored is never replaced by an older one.
+  assert.equal(api.DB.raw.prepare("SELECT class_last_present FROM ward_members WHERE first_name = 'Ann'").get()!.class_last_present, '2026-12-06');
+
+  const list = await api.call('GET', '/api/class-attendance/not-attending', { user: u });
+  assert.equal(list.status, 200);
+  assert.equal(list.data.window_from, '2026-04-01');
+  assert.ok(list.data.households.some((h: { name: string }) => h.name === 'Roe, Ben'));
+  assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: wc })).status, 403);
+  assert.equal((await api.call('POST', '/api/ward-members/sync-class-attendance', { user: u, body: { rows: [] } })).status, 400);
+});

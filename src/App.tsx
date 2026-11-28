@@ -49,6 +49,7 @@ const WcDiscussionTopics = lazyWithReload(() => import('./pages/WcDiscussionTopi
 const HubSuggestions = lazyWithReload(() => import('./pages/HubSuggestions'));
 const Ordinances = lazyWithReload(() => import('./pages/Ordinances'));
 const CovenantPath = lazyWithReload(() => import('./pages/CovenantPath'));
+const NotAttending = lazyWithReload(() => import('./pages/NotAttending'));
 const SacramentMusic = lazyWithReload(() => import('./pages/SacramentMusic'));
 const AnnualDuties = lazyWithReload(() => import('./pages/AnnualDuties'));
 const YcMeetings = lazyWithReload(() => import('./pages/YcMeetings'));
@@ -252,6 +253,7 @@ function AppRoutes() {
         <Route path="/all-callings" element={<AllCallings />} />
         <Route path="/ordinances" element={<Ordinances />} />
         <Route path="/covenant-path" element={<CovenantPath />} />
+        <Route path="/not-attending" element={<NotAttending />} />
         <Route path="/annual-duties" element={<AnnualDuties />} />
         <Route path="/yc-meetings" element={<YcMeetings />} />
         <Route path="/tithing-declarations" element={<TithingDeclarationSchedule />} />
