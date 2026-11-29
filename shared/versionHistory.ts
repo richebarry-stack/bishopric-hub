@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Nov 29, 2026',
+              items: [
+                'Current Sacrament: Stake Business is now a Yes/No choice. Yes fills in the High Councilor’s name on the agenda (“Brother [Last Name] from the stake high council”); No leaves the line off.',
+              ],
+            },
+            {
               date: 'Nov 28, 2026',
               items: [
                 'New page: Not Attending Classes (Ward Care, Bishopric hub only). Households where no one was marked present in any class or quorum since the start of the previous quarter, with members, address, phone and the last Sunday anyone was present. Print makes a letter-size list. Current-quarter attendance may not be fully entered yet.',

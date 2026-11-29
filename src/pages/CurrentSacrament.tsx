@@ -411,7 +411,10 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
   const stakeRepsLine = stakeReps.trim();
 
   const [wardBusiness,   setWardBusiness]   = useState(existingTheme?.ward_business   || '');
-  const [stakeBusiness,  setStakeBusiness]  = useState(existingTheme?.stake_business  || '');
+  // Stake Business is a yes/no: 'Yes' means the high councilor has stake business, and the
+  // agenda line fills in from the High Councilor field. Older free-text entries read as No.
+  const [stakeBusiness,  setStakeBusiness]  = useState(existingTheme?.stake_business === 'Yes' ? 'Yes' : '');
+  const stakeBusinessLine = stakeBusiness === 'Yes' && highCouncilorName.trim() ? `Brother ${highCouncilorLastName} from the stake high council` : '';
   const [closingRemarks, setClosingRemarks] = useState(existingTheme?.closing_remarks || '');
   const [isFastSunday,   setIsFastSunday]   = useState(!!existingTheme?.is_fast_sunday);
   const [noMeeting,      setNoMeeting]      = useState(existingTheme?.no_meeting || '');
@@ -500,7 +503,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
       setStakeReps(existingTheme?.stake_reps || '');
       setRecognizeRows(existingTheme?.recognize ? existingTheme.recognize.split('\n').filter(Boolean) : defaultRecognizeRows);
       setWardBusiness(existingTheme?.ward_business || '');
-      setStakeBusiness(existingTheme?.stake_business || '');
+      setStakeBusiness(existingTheme?.stake_business === 'Yes' ? 'Yes' : '');
       setClosingRemarks(existingTheme?.closing_remarks || '');
       setIsFastSunday(!!existingTheme?.is_fast_sunday);
       setNoMeeting(existingTheme?.no_meeting || '');
@@ -754,7 +757,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
           }
           break;
         case 'ward_business':  if (wardBusiness)  lines.push(`Ward Business: ${wardBusiness}`);   break;
-        case 'stake_business': if (stakeBusiness) lines.push(`Stake Business: ${stakeBusiness}`); break;
+        case 'stake_business': if (stakeBusinessLine) lines.push(`Stake Business: ${stakeBusinessLine}`); break;
         case 'sacrament_intro': if (sacramentIntro) lines.push(sacramentIntro); break;
         case 'sacrament_hymn': if (sacramentHymn) lines.push(`Sacrament Hymn: ${sacramentHymn}`); break;
         case 'testimonies':    if (isFastSunday)  lines.push('Bearing of Testimonies'); break;
@@ -932,7 +935,23 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
             }
             case 'opening_hymn':   return <SimpleField   key={kind} label={LABEL[kind]} value={openingHymn}   onChange={setOpeningHymn}   readonly={ro('opening_hymn')} />;
             case 'opening_prayer': return <SimpleField   key={kind} label={LABEL[kind]} value={openingPrayer} onChange={setOpeningPrayer} readonly={ro('opening_prayer')} memberFormat="firstLast" />;
-            case 'stake_business': return viewerMode ? null : <TextareaField key={kind} label={LABEL[kind]} value={stakeBusiness} onChange={setStakeBusiness} />;
+            case 'stake_business': return viewerMode ? null : (
+              <Row key={kind} label={LABEL[kind]}>
+                <div className="flex flex-wrap items-center gap-3 py-1">
+                  <div className="inline-flex rounded-md border border-gray-300 overflow-hidden text-sm">
+                    {(['Yes', ''] as const).map(v => (
+                      <button key={v || 'no'} type="button" onClick={() => setStakeBusiness(v)} aria-pressed={stakeBusiness === v}
+                        className={`px-3 py-1 ${stakeBusiness === v ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>
+                        {v ? 'Yes' : 'No'}
+                      </button>
+                    ))}
+                  </div>
+                  {stakeBusiness === 'Yes' && (stakeBusinessLine
+                    ? <span className="text-sm text-gray-600 italic">{stakeBusinessLine}</span>
+                    : <span className="text-xs text-amber-700">Add the High Councilor above to fill in the name.</span>)}
+                </div>
+              </Row>
+            );
             case 'ward_business':  return viewerMode ? null : <TextareaField key={kind} label={LABEL[kind]} value={wardBusiness} onChange={setWardBusiness} />;
             case 'sacrament_intro': return <TextareaField key={kind} label={LABEL[kind]} value={sacramentIntro} onChange={setSacramentIntro} readonly={ro('sacrament_intro')} />;
             case 'sacrament_hymn': return <SimpleField   key={kind} label={LABEL[kind]} value={sacramentHymn} onChange={setSacramentHymn} readonly={ro('sacrament_hymn')} />;
