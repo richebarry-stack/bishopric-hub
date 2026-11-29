@@ -426,6 +426,7 @@ const FULL_SECTIONS: Section[] = [
     content: (
       <div className="space-y-2">
         <p>Track the bishop's individual appointments with start time, end time, title, and notes. Separate from the bishopric meeting schedule.</p>
+        <p>To make a recurring appointment, pick from <strong>Repeats</strong> when adding it: every day, every week or every other week on that weekday, or every month on that date's weekday (e.g. the 1st Sunday, or the last Sunday when the date is in the last week of the month). <strong>Custom…</strong> sets every N days, weeks or months, and for months any 1st–4th or last weekday; the series starts on the first matching date. <strong>Until</strong> starts 3 months out, and the line under it shows how many appointments will be created.</p>
         <p><strong>Subscribe</strong> (on Bishop and Counselor Schedule) gives you a private link for Google, Apple or Outlook Calendar so these appointments, and Sundays you're conducting, show on your phone. Pick which schedules it includes. Anyone with the link can see the appointments, so keep it private; <strong>Make a new link</strong> turns the old one off.</p>
       </div>
     ),

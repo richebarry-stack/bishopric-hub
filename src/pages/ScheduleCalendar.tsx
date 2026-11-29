@@ -4,7 +4,7 @@ import { useTable } from '../lib/useTable';
 import type { ScheduleEntry, ScheduleCalendar as ScheduleCalendarName, TithingDeclarationSlot } from '../lib/api';
 import { parseCalendars, stringifyCalendars } from '../lib/scheduleCalendars';
 import Modal from '../components/Modal';
-import { Input, Textarea, Select, Checkbox } from '../components/FormFields';
+import { Input, Textarea, Checkbox } from '../components/FormFields';
 import { toast } from '../lib/toast';
 import { findReservedSlotOverlap, describeSlot } from '../lib/scheduleOverlap';
 import { useConfirm } from '../components/ConfirmDialog';
@@ -14,20 +14,71 @@ import {
   describeRecurrence,
   getNthWeekdayInfo,
   generateRecurrenceDates,
+  isLastWeekdayOfMonth,
+  firstMonthlyOnOrAfter,
 } from '../lib/recurrence';
 
 const MAX_RECURRENCE_OCCURRENCES = 200;
 
 const ALL_CALENDARS: ScheduleCalendarName[] = ['Bishop', 'First Counselor', 'Second Counselor'];
 
-const FREQUENCY_OPTIONS: { label: string; value: RecurrenceFrequency }[] = [
-  { label: 'Daily', value: 'daily' },
-  { label: 'Weekly', value: 'weekly' },
-  { label: 'Monthly on the same weekday', value: 'monthly_nth_weekday' },
-];
-
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ORDINAL_NAMES = ['1st', '2nd', '3rd', '4th', '5th'];
+
+// "Repeats" choices. The presets follow the appointment's date (e.g. "Every month on the
+// 2nd Tuesday"); Custom sets every N days/weeks/months, and for months, which weekday.
+type RepeatPreset = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly_nth' | 'monthly_last' | 'custom';
+type RepeatUnit = 'day' | 'week' | 'month';
+interface RepeatState { preset: RepeatPreset; interval: number; unit: RepeatUnit; nth: number | 'last'; weekday: number; until: string }
+const NO_REPEAT: RepeatState = { preset: 'none', interval: 1, unit: 'week', nth: 1, weekday: 0, until: '' };
+
+function addMonthsStr(dateStr: string, months: number): string {
+  const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
+  const dt = new Date(y, m - 1 + months, d, 12);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function fmtShort(dateStr: string, withYear = false): string {
+  return new Date(dateStr.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}) });
+}
+
+function repeatOptions(date: string): { value: RepeatPreset; label: string }[] {
+  const { weekday, nth } = getNthWeekdayInfo(date);
+  const day = WEEKDAY_NAMES[weekday];
+  const opts: { value: RepeatPreset; label: string }[] = [
+    { value: 'none', label: 'Does not repeat' },
+    { value: 'daily', label: 'Every day' },
+    { value: 'weekly', label: `Every week on ${day}` },
+    { value: 'biweekly', label: `Every other week on ${day}` },
+  ];
+  if (nth <= 4) opts.push({ value: 'monthly_nth', label: `Every month on the ${ORDINAL_NAMES[nth - 1]} ${day}` });
+  if (isLastWeekdayOfMonth(date)) opts.push({ value: 'monthly_last', label: `Every month on the last ${day}` });
+  opts.push({ value: 'custom', label: 'Custom…' });
+  return opts;
+}
+
+/** The series a Repeats choice makes: its pattern and the date of the first appointment. */
+function repeatRule(date: string, r: RepeatState): { frequency: RecurrenceFrequency; interval: number; first: string } | null {
+  if (r.preset === 'none' || !date) return null;
+  const last = isLastWeekdayOfMonth(date);
+  const { nth } = getNthWeekdayInfo(date);
+  switch (r.preset) {
+    case 'daily': return { frequency: 'daily', interval: 1, first: date };
+    case 'weekly': return { frequency: 'weekly', interval: 1, first: date };
+    case 'biweekly': return { frequency: 'weekly', interval: 2, first: date };
+    // If the date changed after the choice was made, use whichever monthly option fits it.
+    case 'monthly_nth': return { frequency: nth <= 4 ? 'monthly_nth_weekday' : 'monthly_last_weekday', interval: 1, first: date };
+    case 'monthly_last': return { frequency: last ? 'monthly_last_weekday' : 'monthly_nth_weekday', interval: 1, first: date };
+    case 'custom':
+      if (r.unit === 'day') return { frequency: 'daily', interval: r.interval, first: date };
+      if (r.unit === 'week') return { frequency: 'weekly', interval: r.interval, first: date };
+      return {
+        frequency: r.nth === 'last' ? 'monthly_last_weekday' : 'monthly_nth_weekday',
+        interval: r.interval,
+        first: firstMonthlyOnOrAfter(date, r.weekday, r.nth),
+      };
+  }
+}
 
 function buildSlots(): string[] {
   const slots: string[] = [];
@@ -171,10 +222,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
   const [editing, setEditing] = useState<FormState | null>(null);
   const confirm = useConfirm();
   const navigate = useNavigate();
-  const [repeatEnabled, setRepeatEnabled] = useState(false);
-  const [repeatFrequency, setRepeatFrequency] = useState<RecurrenceFrequency>('weekly');
-  const [repeatInterval, setRepeatInterval] = useState(1);
-  const [repeatEndDate, setRepeatEndDate] = useState('');
+  const [repeat, setRepeat] = useState<RepeatState>(NO_REPEAT);
   const [saving, setSaving] = useState(false);
   const [monthPicker, setMonthPicker] = useState(false);
   const [dragState, setDragState] = useState<DragState | null>(null);
@@ -296,11 +344,31 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
     window.addEventListener('pointercancel', onCancel, true);
   };
 
-  const resetRepeatState = () => {
-    setRepeatEnabled(false);
-    setRepeatFrequency('weekly');
-    setRepeatInterval(1);
-    setRepeatEndDate('');
+  const resetRepeatState = () => setRepeat(NO_REPEAT);
+
+  // The series the current Repeats choice would create, for the preview line and Save.
+  const repeatPlan = useMemo(() => {
+    if (!editing || editing.id) return null;
+    const rule = repeatRule(editing.date, repeat);
+    if (!rule) return null;
+    if (!repeat.until) return { rule, dates: [] as string[], tooMany: false };
+    const more = generateRecurrenceDates(rule.first, repeat.until, rule.frequency, rule.interval, MAX_RECURRENCE_OCCURRENCES);
+    const dates = rule.first <= repeat.until ? [rule.first, ...more] : [];
+    const tooMany = more.length === MAX_RECURRENCE_OCCURRENCES && more[more.length - 1] < repeat.until;
+    return { rule, dates, tooMany };
+  }, [editing, repeat]);
+
+  const chooseRepeat = (preset: RepeatPreset) => {
+    if (!editing) return;
+    const { weekday, nth } = getNthWeekdayInfo(editing.date);
+    setRepeat(r => ({
+      ...r,
+      preset,
+      until: preset === 'none' ? r.until : r.until || addMonthsStr(editing.date, 3),
+      ...(preset === 'custom' && r.preset !== 'custom'
+        ? { interval: 1, unit: 'week' as RepeatUnit, weekday, nth: nth <= 4 ? nth : ('last' as const) }
+        : {}),
+    }));
   };
 
   const handleSlotClick = (date: string, time: string) => {
@@ -326,30 +394,29 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
       date: editing.date, start_time: editing.start_time, end_time: editing.end_time,
       title: editing.title, notes: editing.notes, calendars: stringifyCalendars(editing.calendars),
     };
-    const repeating = !editing.id && repeatEnabled && !!repeatEndDate;
-    const futureDates = repeating
-      ? generateRecurrenceDates(editing.date, repeatEndDate, repeatFrequency, repeatInterval, MAX_RECURRENCE_OCCURRENCES)
-      : [];
-    if (blockedByTithing(editing.calendars, [editing.date, ...futureDates], editing.start_time, editing.end_time)) return;
+    const plan = editing.id ? null : repeatPlan;
+    if (plan) {
+      if (!repeat.until) { toast.error('Pick an Until date for the repeating appointment.'); return; }
+      if (plan.dates.length === 0) { toast.error('The Until date is before the first appointment.'); return; }
+    }
+    if (blockedByTithing(editing.calendars, plan ? plan.dates : [editing.date], editing.start_time, editing.end_time)) return;
     setSaving(true);
     try {
       if (editing.id) {
         await update(editing.id, data);
-      } else if (repeating) {
-        if (futureDates.length === MAX_RECURRENCE_OCCURRENCES && futureDates[futureDates.length - 1] < repeatEndDate) {
-          toast.error(`That would create more than ${MAX_RECURRENCE_OCCURRENCES} appointments — shorten the date range or pick a coarser frequency.`);
+      } else if (plan) {
+        if (plan.tooMany) {
+          toast.error(`That would create more than ${MAX_RECURRENCE_OCCURRENCES} appointments — pick an earlier Until date or repeat less often.`);
           return;
         }
-        const recurrenceId = crypto.randomUUID();
         const recurrenceFields = {
-          recurrence_id: recurrenceId, recurrence_frequency: repeatFrequency,
-          recurrence_interval: repeatInterval, recurrence_end_date: repeatEndDate,
+          recurrence_id: crypto.randomUUID(), recurrence_frequency: plan.rule.frequency,
+          recurrence_interval: plan.rule.interval, recurrence_end_date: repeat.until,
         };
-        await create({ ...data, ...recurrenceFields }, { silent: true });
-        for (const date of futureDates) {
+        for (const date of plan.dates) {
           await create({ ...data, date, ...recurrenceFields }, { silent: true });
         }
-        toast.success(`Saved ${futureDates.length + 1} appointments`);
+        toast.success(`Saved ${plan.dates.length} appointments`);
       } else {
         await create(data);
       }
@@ -707,59 +774,6 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
           <form onSubmit={e => { e.preventDefault(); handleSave(); }} className="space-y-3">
             <Input label="Title" value={editing.title} onChange={v => setEditing({ ...editing, title: v })} required />
             <Input label="Date" value={editing.date} onChange={v => setEditing({ ...editing, date: v })} type="date" />
-
-            <div>
-              <span className="text-sm font-medium text-gray-700">Calendars</span>
-              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                {ALL_CALENDARS.map(cal => (
-                  <Checkbox key={cal} label={cal} checked={editing.calendars.includes(cal)}
-                    onChange={checked => toggleEditingCalendar(cal, checked)} />
-                ))}
-              </div>
-              {editing.calendars.length === 0 && (
-                <p className="text-xs text-red-500 mt-1">Select at least one calendar.</p>
-              )}
-            </div>
-
-            {!editing.id && (
-              <div className="border border-gray-200 rounded-md p-3 space-y-2">
-                <Checkbox label="Repeat this appointment" checked={repeatEnabled} onChange={setRepeatEnabled} />
-                {repeatEnabled && (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-3">
-                      <Select label="Frequency" value={FREQUENCY_OPTIONS.find(o => o.value === repeatFrequency)?.label || ''}
-                        onChange={v => setRepeatFrequency(FREQUENCY_OPTIONS.find(o => o.label === v)?.value || 'weekly')}
-                        options={FREQUENCY_OPTIONS.map(o => o.label)} />
-                      {repeatFrequency !== 'monthly_nth_weekday' && (
-                        <Input label={`Every N ${repeatFrequency === 'daily' ? 'day(s)' : 'week(s)'}`} type="number"
-                          value={String(repeatInterval)} onChange={v => setRepeatInterval(Math.max(1, parseInt(v, 10) || 1))} />
-                      )}
-                      {repeatFrequency === 'monthly_nth_weekday' && (
-                        <Input label="Every N month(s)" type="number"
-                          value={String(repeatInterval)} onChange={v => setRepeatInterval(Math.max(1, parseInt(v, 10) || 1))} />
-                      )}
-                    </div>
-                    {repeatFrequency === 'monthly_nth_weekday' && editing.date && (() => {
-                      const { weekday, nth } = getNthWeekdayInfo(editing.date);
-                      const ordinal = ORDINAL_NAMES[nth - 1] || `${nth}th`;
-                      return (
-                        <p className="text-xs text-gray-500">
-                          Repeats on the {ordinal} {WEEKDAY_NAMES[weekday]} of the month.
-                        </p>
-                      );
-                    })()}
-                    <Input label="Stop date" type="date" value={repeatEndDate} onChange={setRepeatEndDate} required />
-                  </div>
-                )}
-              </div>
-            )}
-
-            {editing.id && editing.recurrence_id && editing.recurrence_frequency && editing.recurrence_end_date && (
-              <p className="text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
-                Part of a recurring series — {describeRecurrence(editing.recurrence_frequency, editing.recurrence_interval || 1, editing.recurrence_end_date, editing.date).toLowerCase()}. Saving below only changes this appointment.
-              </p>
-            )}
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
               <select value={editing.start_time} onChange={e => {
@@ -781,6 +795,85 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                 ))}
               </select>
             </div>
+            <div>
+              <span className="text-sm font-medium text-gray-700">Calendars</span>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                {ALL_CALENDARS.map(cal => (
+                  <Checkbox key={cal} label={cal} checked={editing.calendars.includes(cal)}
+                    onChange={checked => toggleEditingCalendar(cal, checked)} />
+                ))}
+              </div>
+              {editing.calendars.length === 0 && (
+                <p className="text-xs text-red-500 mt-1">Select at least one calendar.</p>
+              )}
+            </div>
+
+            {!editing.id && (() => {
+              const options = repeatOptions(editing.date);
+              const selected = options.some(o => o.value === repeat.preset) ? repeat.preset
+                : repeat.preset === 'monthly_nth' || repeat.preset === 'monthly_last'
+                  ? (options.find(o => o.value === 'monthly_nth' || o.value === 'monthly_last')?.value ?? 'none') : 'none';
+              const setNum = (v: string) => setRepeat(r => ({ ...r, interval: Math.max(1, Math.min(99, parseInt(v, 10) || 1)) }));
+              const plan = repeatPlan;
+              return (
+                <div className="space-y-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Repeats</label>
+                    <select value={selected} onChange={e => chooseRepeat(e.target.value as RepeatPreset)}
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+                      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                  {repeat.preset === 'custom' && (
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-gray-700">
+                      <span>Every</span>
+                      <input type="number" min={1} max={99} value={repeat.interval} onChange={e => setNum(e.target.value)}
+                        className="w-16 rounded-md border border-gray-300 px-2 py-1.5 text-sm" aria-label="Repeat every" />
+                      <select value={repeat.unit} onChange={e => setRepeat(r => ({ ...r, unit: e.target.value as RepeatUnit }))}
+                        className="rounded-md border border-gray-300 px-2 py-1.5 text-sm" aria-label="Unit">
+                        <option value="day">{repeat.interval === 1 ? 'day' : 'days'}</option>
+                        <option value="week">{repeat.interval === 1 ? 'week' : 'weeks'}</option>
+                        <option value="month">{repeat.interval === 1 ? 'month' : 'months'}</option>
+                      </select>
+                      {repeat.unit === 'week' && <span>on {WEEKDAY_NAMES[getNthWeekdayInfo(editing.date).weekday]}</span>}
+                      {repeat.unit === 'month' && (
+                        <>
+                          <span>on the</span>
+                          <select value={String(repeat.nth)} onChange={e => setRepeat(r => ({ ...r, nth: e.target.value === 'last' ? 'last' : Number(e.target.value) }))}
+                            className="rounded-md border border-gray-300 px-2 py-1.5 text-sm" aria-label="Which week">
+                            {[1, 2, 3, 4].map(n => <option key={n} value={n}>{ORDINAL_NAMES[n - 1]}</option>)}
+                            <option value="last">last</option>
+                          </select>
+                          <select value={repeat.weekday} onChange={e => setRepeat(r => ({ ...r, weekday: Number(e.target.value) }))}
+                            className="rounded-md border border-gray-300 px-2 py-1.5 text-sm" aria-label="Weekday">
+                            {WEEKDAY_NAMES.map((d, i) => <option key={d} value={i}>{d}</option>)}
+                          </select>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {plan && (
+                    <>
+                      <Input label="Until" type="date" value={repeat.until} onChange={v => setRepeat(r => ({ ...r, until: v }))} required />
+                      <p className={`text-xs ${plan.tooMany || (repeat.until && plan.dates.length === 0) ? 'text-red-600' : 'text-gray-500'}`}>
+                        {!repeat.until ? 'Pick the last date the appointment repeats.'
+                          : plan.tooMany ? `That’s more than ${MAX_RECURRENCE_OCCURRENCES} appointments. Pick an earlier Until date.`
+                          : plan.dates.length === 0 ? 'The Until date is before the first appointment.'
+                          : <>Creates {plan.dates.length} appointment{plan.dates.length === 1 ? '' : 's'}: {fmtShort(plan.dates[0])} – {fmtShort(plan.dates[plan.dates.length - 1], true)}
+                            {plan.rule.first !== editing.date ? ` (starting ${fmtShort(plan.rule.first)}, the first matching date)` : ''}.</>}
+                      </p>
+                    </>
+                  )}
+                </div>
+              );
+            })()}
+
+            {editing.id && editing.recurrence_id && editing.recurrence_frequency && editing.recurrence_end_date && (
+              <p className="text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
+                Part of a recurring series — {describeRecurrence(editing.recurrence_frequency, editing.recurrence_interval || 1, editing.recurrence_end_date, editing.date).toLowerCase()}. Saving below only changes this appointment.
+              </p>
+            )}
+
             <Textarea label="Notes" value={editing.notes} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-between pt-2">
               <div className="flex gap-3">

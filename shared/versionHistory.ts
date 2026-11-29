@@ -9,6 +9,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
               date: 'Nov 29, 2026',
               items: [
                 'Bishop and Counselor schedules: the calendar now starts at 6 AM (was 7 AM).',
+                'Bishop and Counselor schedules: recurring appointments are simpler to set up. A single Repeats list offers every day, every week, every other week, and every month on the 1st–4th or last weekday, plus Custom for every N days/weeks/months. Until defaults to 3 months out, and a line shows how many appointments will be created. Times now come right after the date in the appointment window.',
                 'Current Sacrament: Stake Business is now a Yes/No choice. Yes fills in the High Councilor’s name on the agenda (“Brother [Last Name] from the stake high council”); No leaves the line off.',
               ],
             },
