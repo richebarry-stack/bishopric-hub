@@ -293,3 +293,15 @@ test('LCR moves: added once to the next meeting, skipping households already typ
   assert.equal(api.DB.raw.prepare("SELECT COUNT(*) AS n FROM bishopric_move_items WHERE meeting_date = '2099-01-04'").get()!.n, 3);
   assert.equal((await api.call('POST', '/api/ward-members/sync-moves', { user: u, body: { moved_in: [{ name: 'X', move_date: 'bad' }] } })).status, 400);
 });
+
+test('youth callings: the announced Sunday saves without a history entry', async () => {
+  const api = createApi();
+  const u = api.addUser({ name: 'Clerk E', hub: 'both' });
+  const created = await api.call('POST', '/api/calling-pipeline', { user: u, body: { member: 'Doe, Sam', calling: 'Deacons Quorum President', status: '5. Sustained', type: 'Calling' } });
+  assert.equal(created.status, 201);
+  const upd = await api.call('PUT', `/api/calling-pipeline/${created.data.id}`, { user: u, body: { youth_announced: '2026-12-06' } });
+  assert.equal(upd.status, 200);
+  assert.equal(api.DB.raw.prepare('SELECT youth_announced FROM calling_pipeline WHERE id = ?').get(created.data.id)!.youth_announced, '2026-12-06');
+  const history = await api.call('GET', `/api/calling-pipeline/${created.data.id}/history`, { user: u });
+  assert.ok(!history.data.some((h: { field: string }) => /youth/i.test(h.field)));
+});

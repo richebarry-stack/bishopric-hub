@@ -11,6 +11,7 @@ import { renderRichText, toFirstLast } from '../lib/richText';
 import { resolveMemberName } from '../lib/nameUtils';
 import { useConfirm } from '../components/ConfirmDialog';
 import MemberNameInput, { type MemberNameFormat } from '../components/MemberNameInput';
+import { isYouthCallingName } from '../../shared/youthCallings';
 
 // ─── module-level constants ───────────────────────────────────────────────────
 
@@ -28,7 +29,7 @@ const READONLY_VISIBLE_KINDS = new Set([
 const FIXED_ORDER = [
   'intro_remarks',
   'presiding', 'conducting', 'chorister', 'organist', 'high_councilor', 'stake_reps', 'recognize', 'opening_hymn', 'opening_prayer',
-  'announcements', 'ward_business', 'thanksgivings', 'sustainings', 'stake_business',
+  'announcements', 'ward_business', 'thanksgivings', 'sustainings', 'youth_callings', 'stake_business',
   'sacrament_intro', 'sacrament_hymn', 'testimonies', 'rest_special', 'closing_remarks', 'closing_hymn', 'closing_prayer',
 ] as const;
 type FixedKind = typeof FIXED_ORDER[number];
@@ -47,6 +48,7 @@ const ANCHOR: Record<FixedKind, number> = {
   ward_business:  6.2,
   thanksgivings:  6.4,
   sustainings:    6.7,
+  youth_callings: 6.8,
   stake_business: 7,
   sacrament_intro: 7.9,
   sacrament_hymn: 8,
@@ -68,6 +70,7 @@ const LABEL: Record<FixedKind, string> = {
   ward_business:  'Ward Business',
   thanksgivings:  'To Be Thanked',
   sustainings:    'To Be Sustained',
+  youth_callings: 'Youth Callings (for awareness)',
   testimonies:    'Bearing of Testimonies',
   stake_business: 'Stake Business',
   sacrament_intro: 'Preparing for the Sacrament',
@@ -104,7 +107,7 @@ const dk = (d: string) => (d ? d.slice(0, 10) : '');
 type SpeakerRow   = { id?: number; speaker: string; speaker_type: string; topic: string; accepted: string; position: number };
 type AnnounceRow  = { id?: number; title: string; notes: string };
 type NoteRow      = { id?: number; content: string; position: number };
-export type AgendaCalling = { id?: number; member: string; calling: string; organization: string };
+export type AgendaCalling = { id?: number; member: string; calling: string; organization: string; type?: string };
 
 // ─── top-level sub-components ─────────────────────────────────────────────────
 
@@ -360,12 +363,16 @@ interface EditorProps {
   notes: ReturnType<typeof useTable<SacramentAgendaNote>>;
   thanksgivings: AgendaCalling[];
   sustainings: AgendaCalling[];
-  onSaveSnapshot: (sustainings: AgendaCalling[], thanksgivings: AgendaCalling[]) => Promise<void>;
-  onRemoveCalling?: (c: AgendaCalling, type: 'sustain' | 'thank') => void;
+  /** Youth quorum/class callings sustained or released there, announced once for awareness. */
+  youthCallings?: AgendaCalling[];
+  onSaveSnapshot: (sustainings: AgendaCalling[], thanksgivings: AgendaCalling[], youthCallings: AgendaCalling[]) => Promise<void>;
+  onRemoveCalling?: (c: AgendaCalling, type: 'sustain' | 'thank' | 'youth') => void;
   viewerMode?: ViewerMode;
 }
 
-export function AgendaEditor({ date, speakers, prayers, music, themes, announcements, notes, thanksgivings, sustainings, onSaveSnapshot, onRemoveCalling, viewerMode }: EditorProps) {
+export function AgendaEditor({ date, speakers, prayers, music, themes, announcements, notes, thanksgivings, sustainings, youthCallings = [], onSaveSnapshot, onRemoveCalling, viewerMode }: EditorProps) {
+  const youthCalled = youthCallings.filter(c => c.type !== 'Release');
+  const youthReleased = youthCallings.filter(c => c.type === 'Release');
   const ro = (field: string) => viewerMode === 'readonly' || (viewerMode === 'music' && !MUSIC_EDITABLE_FIELDS.has(field));
   const existingTheme  = themes.rows.find(t => dk(t.meeting_date) === date);
   const existingMusic  = music.rows.find(m => dk(m.meeting_date) === date);
@@ -642,7 +649,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
         if (r.id) await notes.update(r.id, d, { silent: true }); else await notes.create(d, { silent: true });
       }
 
-      await onSaveSnapshot(sustainings, thanksgivings);
+      await onSaveSnapshot(sustainings, thanksgivings, youthCallings);
 
       setSavedAt(new Date().toLocaleTimeString()); setDirty(false);
     } finally {
@@ -754,6 +761,19 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
               lines.push(c.calling ? `  • ${name} — ${stripMd(c.calling)}` : `  • ${name}`);
             }
             lines.push('We propose that they be sustained in these callings. Those in favor may manifest it by the uplifted hand. (pause) Those opposed, if any, may manifest it (pause)');
+          }
+          break;
+        case 'youth_callings':
+          if (youthCallings.length) {
+            lines.push('Youth Callings (for awareness):');
+            if (youthCalled.length) {
+              lines.push('The following have been called and sustained in their quorum or class:');
+              for (const c of youthCalled) lines.push(`  • ${toFirstLast(stripMd(c.member))} — ${stripMd(c.calling)}`);
+            }
+            if (youthReleased.length) {
+              lines.push('The following have been released in their quorum or class:');
+              for (const c of youthReleased) lines.push(`  • ${toFirstLast(stripMd(c.member))} — ${stripMd(c.calling)}`);
+            }
           }
           break;
         case 'ward_business':  if (wardBusiness)  lines.push(`Ward Business: ${wardBusiness}`);   break;
@@ -985,6 +1005,22 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
             case 'thanksgivings':  return viewerMode ? null : <CallingsList key={kind} label={LABEL[kind]} callings={thanksgivings}
               onRemove={onRemoveCalling ? c => onRemoveCalling(c, 'thank') : undefined}
               script={"[Name] has been released as [position]. Those who would like to express thanks for [his or her] service may show it by the uplifted hand."} />;
+            case 'youth_callings':
+              if (viewerMode || youthCallings.length === 0) return null;
+              return (
+                <div key={kind}>
+                  {youthCalled.length > 0 && (
+                    <CallingsList label={LABEL[kind]} callings={youthCalled}
+                      onRemove={onRemoveCalling ? c => onRemoveCalling(c, 'youth') : undefined}
+                      script="The following have been called and sustained in their quorum or class: [names and callings]. No sustaining vote is needed." />
+                  )}
+                  {youthReleased.length > 0 && (
+                    <CallingsList label={youthCalled.length ? 'Youth Releases (for awareness)' : LABEL[kind]} callings={youthReleased}
+                      onRemove={onRemoveCalling ? c => onRemoveCalling(c, 'youth') : undefined}
+                      script="The following have been released in their quorum or class: [names and callings]." />
+                  )}
+                </div>
+              );
             case 'sustainings':    return viewerMode ? null : <CallingsList key={kind} label={LABEL[kind]} callings={sustainings}
               onRemove={onRemoveCalling ? c => onRemoveCalling(c, 'sustain') : undefined}
               script={"[Name] has been called as [position]. Those in favor of sustaining [him or her] may show it by the uplifted hand. [Pause briefly.] Those opposed, if any, may also show it. [Pause briefly.]"} />;
@@ -1038,8 +1074,14 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
 // ─── Page shell ───────────────────────────────────────────────────────────────
 
 function toAgendaCalling(c: CallingPipeline): AgendaCalling {
-  return { id: c.id, member: c.member, calling: c.calling || '', organization: c.organization || '' };
+  return { id: c.id, member: c.member, calling: c.calling || '', organization: c.organization || '', type: c.type };
 }
+
+// Youth quorum/class callings: announced once for awareness after they're sustained (or
+// released) in the quorum or class, instead of being sustained or thanked in sacrament meeting.
+const YOUTH_CALLED = new Set(['5. Sustained', '6. Set apart']);
+const YOUTH_RELEASED = new Set(['9. Need to thank at pulpit', '10. Released']);
+const isYouthCall = (c: CallingPipeline) => isYouthCallingName(c.calling, c.organization);
 
 function parseSnapshot(json: string): AgendaCalling[] {
   try { const r = JSON.parse(json); return Array.isArray(r) ? r : []; } catch { return []; }
@@ -1077,16 +1119,27 @@ export default function CurrentSacrament() {
   const excludedForDate = exclusions.rows.filter(e => dk(e.meeting_date) === date);
   const excludedThankIds = new Set(excludedForDate.filter(e => e.type === 'thank').map(e => e.calling_id));
   const excludedSustainIds = new Set(excludedForDate.filter(e => e.type === 'sustain').map(e => e.calling_id));
+  const excludedYouthIds = new Set(excludedForDate.filter(e => e.type === 'youth').map(e => e.calling_id));
 
   // For current/upcoming dates use live calling-pipeline data.
   // For past dates use the snapshot saved when the agenda was last saved.
   const displayThanksgivings: AgendaCalling[] = isCurrentDate
-    ? callings.rows.filter(c => c.status === '9. Need to thank at pulpit' && !excludedThankIds.has(c.id)).map(toAgendaCalling)
+    ? callings.rows.filter(c => c.status === '9. Need to thank at pulpit' && !isYouthCall(c) && !excludedThankIds.has(c.id)).map(toAgendaCalling)
     : parseSnapshot(wardBusinessForDate?.thanksgivings_snapshot ?? '[]');
 
   const displaySustainingsList: AgendaCalling[] = isCurrentDate
-    ? callings.rows.filter(c => c.status === '4. Called & accepted' && !excludedSustainIds.has(c.id)).map(toAgendaCalling)
+    ? callings.rows.filter(c => c.status === '4. Called & accepted' && !isYouthCall(c) && !excludedSustainIds.has(c.id)).map(toAgendaCalling)
     : parseSnapshot(wardBusinessForDate?.sustainings_snapshot ?? '[]');
+
+  // Live for current/upcoming Sundays (not yet announced, or announced this Sunday); past
+  // Sundays show what was announced then.
+  const displayYouthCallings: AgendaCalling[] = callings.rows.filter(c => {
+    if (!isYouthCall(c)) return false;
+    if (!isCurrentDate) return c.youth_announced === date;
+    if (c.youth_announced && c.youth_announced !== date) return false;
+    if (excludedYouthIds.has(c.id)) return false;
+    return c.type === 'Release' ? YOUTH_RELEASED.has(c.status) : YOUTH_CALLED.has(c.status);
+  }).sort((a, b) => (a.calling || '').localeCompare(b.calling || '')).map(toAgendaCalling);
 
   // When viewing the current week, lock any past meeting dates that have no snapshot yet
   // by saving empty snapshots for them, so future live data doesn't bleed through.
@@ -1112,7 +1165,14 @@ export default function CurrentSacrament() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCurrentDate, wardBusiness.isLoading, speakers.isLoading, music.isLoading, themes.isLoading]);
 
-  const onSaveSnapshot = async (s: AgendaCalling[], t: AgendaCalling[]) => {
+  const onSaveSnapshot = async (s: AgendaCalling[], t: AgendaCalling[], y: AgendaCalling[]) => {
+    // Saving this Sunday's agenda records its youth callings as announced, so they don't come back next week.
+    if (isCurrentDate) {
+      for (const c of y) {
+        const row = c.id !== undefined ? callings.rows.find(r => r.id === c.id) : undefined;
+        if (row && row.youth_announced !== date) await callings.update(row.id, { youth_announced: date }, { silent: true });
+      }
+    }
     const data = {
       meeting_date: date,
       sustainings_snapshot: JSON.stringify(s),
@@ -1125,8 +1185,15 @@ export default function CurrentSacrament() {
     }
   };
 
-  const handleRemoveCalling = async (c: AgendaCalling, type: 'sustain' | 'thank') => {
+  const handleRemoveCalling = async (c: AgendaCalling, type: 'sustain' | 'thank' | 'youth') => {
     if (c.id === undefined) return;
+    if (type === 'youth') {
+      if (!await confirm({ message: `Leave ${c.member} off this week’s youth callings? They’ll be listed again next week until announced.`, confirmLabel: 'Remove' })) return;
+      const row = callings.rows.find(r => r.id === c.id);
+      if (row?.youth_announced === date) await callings.update(row.id, { youth_announced: null }, { silent: true });
+      await exclusions.create({ meeting_date: date, calling_id: c.id, type }, { silent: true });
+      return;
+    }
     const action = type === 'sustain' ? 'sustaining' : 'thanking';
     if (!await confirm({
       message: `Remove ${c.member} from this week's ${action}? They'll stay off this week's agenda but will still appear again next week until they're actually ${type === 'sustain' ? 'sustained' : 'thanked'}.`,
@@ -1169,7 +1236,7 @@ export default function CurrentSacrament() {
           date={date}
           speakers={speakers} prayers={prayers} music={music} themes={themes}
           announcements={announcements} notes={notes}
-          thanksgivings={displayThanksgivings} sustainings={displaySustainingsList}
+          thanksgivings={displayThanksgivings} sustainings={displaySustainingsList} youthCallings={displayYouthCallings}
           onSaveSnapshot={onSaveSnapshot}
           onRemoveCalling={isCurrentDate ? handleRemoveCalling : undefined}
           viewerMode={viewerMode}
