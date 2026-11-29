@@ -369,6 +369,8 @@ const FULL_SECTIONS: Section[] = [
       <div className="space-y-2">
         <p>Agenda and minutes for weekly bishopric meetings. Record spiritual thought, opening and closing prayers, handbook training topic and section, and meeting notes.</p>
         <p>Check <strong>No meeting</strong> if the meeting is cancelled and note the reason.</p>
+        <p><strong>Rotation</strong> (on Bishopric Meeting Planning) sets which roles take turns with the opening prayer, closing prayer and handbook training, and in what order. Each week the opening prayer goes to the next role and the closing prayer and handbook training to the next two after it. Names come from LCR callings (the High Councilor from the hub’s High Councilor account), and on upcoming meetings they change automatically when someone new gets the calling; a vacant role keeps the last name. Typing a different name on a meeting takes that assignment out of the rotation. <strong>Save and apply</strong> fills in meetings from a start date, either only blanks or replacing names already there.</p>
+        <p><strong>+ Add Meetings</strong> adds a meeting every Sunday in a date range (for example all of next year), skipping Sundays that already have one, with the rotation filled in.</p>
         <p>The nightly LCR sync adds new move-ins and move-outs from LCR’s Members Moved In and Moved Out reports to the next meeting’s <strong>Move-ins</strong> and <strong>Move-outs</strong> lists, one line per household. Each move is added once, so check it off or delete it when you’re done.</p>
         <p><strong>Copy from last week</strong> brings forward last week’s agenda, move-in, move-out and other items, except ones that were checked off.</p>
       </div>

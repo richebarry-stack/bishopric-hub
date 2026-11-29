@@ -126,6 +126,7 @@ export async function handleAccount(ctx: Ctx, session: Session): Promise<Respons
       wc_discussion_col_widths: ['both', 'bh', 'wc'],
       wc_discussion_orgs: ['both', 'bh', 'wc'],
       speaking_invitation_settings: ['both', 'bh'],
+      bishopric_rotation: ['both', 'bh'],
       yc_discussion_orgs: ['both', 'bh', 'yc', 'wc'],
     };
     const allowedHubs = UI_SETTING_HUBS[key];

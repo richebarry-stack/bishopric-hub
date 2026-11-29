@@ -12,6 +12,7 @@ const WEEKDAYS = [
 
 const JOB_LABELS: Record<string, string> = {
   syncConduct: 'Sacrament conducting sync',
+  syncBishopricRotation: 'Bishopric meeting rotation names',
   syncPresiding: 'Sacrament presiding sync',
   cleanupSessions: 'Expired session cleanup',
   cleanupLoginAttempts: 'Login attempt log cleanup',

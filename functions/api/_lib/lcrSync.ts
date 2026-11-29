@@ -3,6 +3,7 @@ import { normCallingKey } from '../../../shared/callingNames';
 import { type RosterMember, type RosterMemberNames, matchRosterMember, matchRosterMemberExact, splitLastFirstCased, stripBold, toLastFirst } from '../nameMatch';
 import { buildMoveEntries, alreadyListed, type MovedInRow, type MovedOutRow } from '../../../shared/lcrMoves';
 import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
+import { syncBishopricRotationNames } from '../jobs';
 
 // Roster imports and the LCR sync endpoints (/api/ward-members/...).
 export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Response | null> {
@@ -414,6 +415,9 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       ).bind(row.calling, row.organization || '', now));
     }
     await db.batch(unfilledStmts);
+
+    // Bishopric meeting rotation names follow the callings just synced.
+    await syncBishopricRotationNames(db, now.slice(0, 10));
 
     return json({ ok: true, created, updated, released, changed, unmatched, lcr_changed: lcrChanged });
   }
