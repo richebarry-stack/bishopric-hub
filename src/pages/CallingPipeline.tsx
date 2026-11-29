@@ -173,7 +173,14 @@ const NEXT_STATUS: Record<'Calling' | 'Release', Record<string, string>> = {
 };
 /** Moving into these needs someone from the bishopric assigned. */
 const NEEDS_ASSIGNEE = new Set(['3. Approved and assigned', '8. Need to release']);
-const nextStatus = (r: CallingType) => NEXT_STATUS[r.type === 'Release' ? 'Release' : 'Calling'][r.status ?? ''];
+// Youth quorum and class callings are sustained in the quorum or class, and released there,
+// not in sacrament meeting (they're announced there once for awareness).
+const YOUTH_NEXT: Record<string, string> = {
+  '3. Approved and assigned': '4.5 Call & accepted, handle in class/quorum', '3.5 With stake': '4.5 Call & accepted, handle in class/quorum',
+  '8. Need to release': '10. Released',
+};
+const nextStatus = (r: CallingType) =>
+  (isYouthCallingName(r.calling, r.organization) && YOUTH_NEXT[r.status ?? '']) || NEXT_STATUS[r.type === 'Release' ? 'Release' : 'Calling'][r.status ?? ''];
 /** "3. Approved and assigned" → "Approved and assigned". */
 const statusLabel = (s: string) => s.replace(/^\d+(\.\d+)?\.?\s*/, '');
 

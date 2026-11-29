@@ -317,6 +317,8 @@ export interface CallingPipeline {
   release_recorded: number;
   organization: string;
   type: string; // 'Calling' | 'Release'
+  /** Youth callings: the Sunday it was announced for awareness in sacrament meeting. */
+  youth_announced?: string | null;
   ward_member_id: number | null;
   sustained_date: string | null;
   notes: string | null;
@@ -636,7 +638,7 @@ export interface SacramentAgendaExclusion {
   id: number;
   meeting_date: string;
   calling_id: number;
-  type: 'sustain' | 'thank';
+  type: 'sustain' | 'thank' | 'youth';
 }
 
 export interface SacramentAnnouncement {

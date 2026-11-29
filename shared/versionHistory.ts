@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Nov 29, 2026',
               items: [
+                'Youth quorum and class callings are no longer sustained or thanked in sacrament meeting. After they’re sustained (or released) in the quorum or class, they’re listed once on the sacrament agenda under Youth Callings (for awareness); saving that Sunday’s agenda records them as announced. On Youth Calling Pipeline, Approved and assigned now leads to 4.5 (handle in class/quorum), and Need to release leads to Released.',
                 'Youth Calling Pipeline: New Presidency adds an entry for every position; leave a name blank to fill it in later (the current holder is still released).',
                 'Youth Calling Pipeline: Calling suggestions list only youth callings, and Young Women class presidencies (e.g. Builders of Faith, Gatherers of Light) now count as youth callings. New Presidency reconstitutes a whole quorum or class presidency at once, showing who holds each position now and adding the calls and releases.',
                 'New page: Youth Calling Pipeline (Ward Care, Bishopric hub only). The same as Calling Pipeline, for callings for youth members (from January of the year they turn 12 until 18). Youth entries now show only there; adult entries stay on Calling Pipeline.',

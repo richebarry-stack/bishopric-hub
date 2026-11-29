@@ -266,6 +266,7 @@ const FULL_SECTIONS: Section[] = [
         ]} />
         <p>The <strong>Conducting</strong> field is auto-populated each month from the rotating assignments but can always be overridden.</p>
         <p>Callings at <em>Called &amp; accepted</em> status appear in To Be Sustained automatically. Callings at <em>Need to thank at pulpit</em> appear in To Be Thanked. Past dates show a saved snapshot instead of live data.</p>
+        <p>Youth quorum and class callings (presidencies, secretaries and priests quorum assistants) aren't sustained or thanked in sacrament meeting. Once one is marked <em>Sustained</em> (or a youth release is <em>Released</em>) in the quorum or class, it's listed once under <strong>Youth Callings (for awareness)</strong>. Saving that Sunday's agenda records it as announced, so it doesn't come back the next week; × leaves it for a later Sunday.</p>
       </div>
     ),
   },
@@ -294,6 +295,7 @@ const FULL_SECTIONS: Section[] = [
           '7. In release discussion → 8. Need to release → 9. Need to thank at pulpit → 10. Released',
         ]} />
         <p>Callings at <strong>4. Called &amp; accepted</strong> appear automatically in the "To Be Sustained" section of the sacrament agenda. Callings at <strong>9. Need to thank at pulpit</strong> appear in "To Be Thanked."</p>
+        <p>Youth quorum and class callings are sustained and released in the quorum or class instead: on Youth Calling Pipeline the next step after Approved and assigned is <strong>4.5 Call &amp; accepted, handle in class/quorum</strong>, and after Need to release it's <strong>10. Released</strong>. They're then announced once on the sacrament agenda for awareness.</p>
         <p>Three checkboxes track LCR record-keeping — sustaining, setting apart, and (once released) release — each surfaced to the clerk on My Actions until checked. Reaching <strong>5. Sustained</strong> also auto-creates a "Setting Apart" entry on Other Interviews, which clears itself once the setting apart box here is checked or the calling is deleted.</p>
       </div>
     ),
