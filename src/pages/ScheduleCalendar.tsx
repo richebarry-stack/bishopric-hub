@@ -31,7 +31,7 @@ const ORDINAL_NAMES = ['1st', '2nd', '3rd', '4th', '5th'];
 
 function buildSlots(): string[] {
   const slots: string[] = [];
-  for (let h = 7; h <= 21; h++) {
+  for (let h = 6; h <= 21; h++) {
     for (let m = 0; m < 60; m += 15) {
       if (h === 21 && m > 45) break;
       slots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
@@ -43,7 +43,7 @@ function buildSlots(): string[] {
 const TIME_SLOTS = buildSlots();
 
 // Fixed height of one 15-minute row. The calendar always shows its full
-// 7 AM–10 PM range (the page scrolls, not the calendar), and every row is
+// 6 AM–10 PM range (the page scrolls, not the calendar), and every row is
 // exactly this tall so an appointment block of N slots is N * ROW_HEIGHT.
 const ROW_HEIGHT = 20;
 // Grid lines are inset shadows rather than borders: a border adds height to
