@@ -365,6 +365,7 @@ const FULL_SECTIONS: Section[] = [
       <div className="space-y-2">
         <p>Agenda and minutes for weekly bishopric meetings. Record spiritual thought, opening and closing prayers, handbook training topic and section, and meeting notes.</p>
         <p>Check <strong>No meeting</strong> if the meeting is cancelled and note the reason.</p>
+        <p><strong>Copy from last week</strong> brings forward last week’s agenda, move-in, move-out and other items, except ones that were checked off.</p>
       </div>
     ),
   },

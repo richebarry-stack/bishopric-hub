@@ -218,7 +218,8 @@ export default function CurrentBishopricMeeting() {
 
   const priorAgendaItems = useMemo(() => {
     if (!priorDate) return [];
-    return items.filter(i => i.meeting_date === priorDate).sort((a, b) => a.position - b.position || a.id - b.id);
+    // Checked-off (done) items stay behind when copying forward.
+    return items.filter(i => i.meeting_date === priorDate && !i.done).sort((a, b) => a.position - b.position || a.id - b.id);
   }, [items, priorDate]);
 
   const appendPriorAgenda = async () => {
@@ -246,7 +247,7 @@ export default function CurrentBishopricMeeting() {
 
   const priorMoveItems = useMemo(() => {
     if (!priorDate) return [];
-    return allMoveItems.filter(i => i.meeting_date === priorDate);
+    return allMoveItems.filter(i => i.meeting_date === priorDate && !i.done);
   }, [allMoveItems, priorDate]);
 
   const thisWeekMoveItems = useMemo(
