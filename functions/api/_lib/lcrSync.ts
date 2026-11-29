@@ -1,7 +1,8 @@
 import { handbookOrganization } from '../../../shared/callingGroups';
 import { normCallingKey } from '../../../shared/callingNames';
 import { type RosterMember, type RosterMemberNames, matchRosterMember, matchRosterMemberExact, splitLastFirstCased, stripBold, toLastFirst } from '../nameMatch';
-import { type Ctx, type Session, json } from './core';
+import { buildMoveEntries, alreadyListed, type MovedInRow, type MovedOutRow } from '../../../shared/lcrMoves';
+import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 
 // Roster imports and the LCR sync endpoints (/api/ward-members/...).
 export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Response | null> {
@@ -587,6 +588,84 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
   // class rolls, with the latest Sunday each was marked present in any class (null if
   // none in the months LCR shows). The stored date never moves backward, so a member
   // last present in a month LCR no longer shows keeps that date.
+  // LCR's Members Moved In / Moved Out reports: adds each new household (one line each) to
+  // the Move-ins / Move-outs list of the next bishopric meeting, once. A household someone
+  // already typed into a recent meeting's list is logged but not added again.
+  if (routeParts[0] === 'ward-members' && routeParts[1] === 'sync-moves' && method === 'POST') {
+    const body = await request.json() as { moved_in?: MovedInRow[]; moved_out?: MovedOutRow[] };
+    const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+    const str = (v: unknown, max = 200) => typeof v === 'string' && v.length <= max;
+    const movedIn = (body.moved_in || []).slice(0, 500);
+    const movedOut = (body.moved_out || []).slice(0, 500);
+    for (const r of movedIn) {
+      if (!str(r.name, 160) || !r.name.trim() || !dateRe.test(r.move_date) || !str(r.prior_unit ?? '') || !str(r.position ?? '') || !str(r.address ?? '', 400)) {
+        return json({ error: `Bad moved-in row "${String(r.name)}"` }, 400);
+      }
+      if (r.age !== null && typeof r.age !== 'number') return json({ error: `Bad age for "${r.name}"` }, 400);
+    }
+    for (const r of movedOut) {
+      if (!str(r.name, 160) || !r.name.trim() || !dateRe.test(r.move_date) || !str(r.new_unit ?? '') || !(r.birth_date === '' || dateRe.test(r.birth_date))) {
+        return json({ error: `Bad moved-out row "${String(r.name)}"` }, 400);
+      }
+    }
+
+    type Member = RosterMember & { preferred_first_name: string | null; preferred_last_name: string | null };
+    const roster = (await db.prepare('SELECT id, first_name, last_name, preferred_first_name, preferred_last_name FROM ward_members').all<Member>()).results;
+    const display = (name: string) => {
+      const m = matchRosterMemberExact(name, roster) as Member | null;
+      return m ? { last: (m.preferred_last_name || m.last_name).trim(), first: (m.preferred_first_name || m.first_name).trim().split(/\s+/)[0] } : null;
+    };
+    const entries = buildMoveEntries(
+      movedIn.map(r => ({ ...r, prior_unit: r.prior_unit || '', position: r.position || '', address: r.address || '' })),
+      movedOut.map(r => ({ ...r, new_unit: r.new_unit || '' })),
+      display,
+    );
+
+    const logged = new Set((await db.prepare('SELECT move_key FROM lcr_move_log').all<{ move_key: string }>()).results.map(r => r.move_key));
+    const fresh = entries.filter(e => e.keys.some(k => !logged.has(k)));
+    if (fresh.length === 0) return json({ ok: true, added: [], meeting_date: null });
+
+    // The next bishopric meeting (today's counts until noon), else the coming Sunday.
+    const { date: today, time } = localNow(await getAppTimeZone(db));
+    const meeting = await db.prepare(
+      `SELECT substr(date, 1, 10) AS d FROM bishopric_meetings
+       WHERE COALESCE(no_meeting, 0) = 0 AND substr(date, 1, 10) ${time < '12:00' ? '>=' : '>'} ? ORDER BY substr(date, 1, 10) LIMIT 1`
+    ).bind(today).first<{ d: string }>();
+    let meetingDate = meeting?.d;
+    if (!meetingDate) {
+      const t = new Date(`${today}T12:00:00Z`);
+      t.setUTCDate(t.getUTCDate() + (7 - t.getUTCDay()));
+      meetingDate = t.toISOString().slice(0, 10);
+    }
+
+    const since = new Date(`${today}T12:00:00Z`);
+    since.setUTCDate(since.getUTCDate() - 120);
+    const recent = (await db.prepare(
+      "SELECT meeting_date, kind, item, position FROM bishopric_move_items WHERE kind IN ('move_in', 'move_out') AND meeting_date >= ?"
+    ).bind(since.toISOString().slice(0, 10)).all<{ meeting_date: string; kind: string; item: string; position: number }>()).results;
+
+    const now = new Date().toISOString();
+    const stmts = [];
+    const added: string[] = [];
+    const nextPos: Record<string, number> = {};
+    for (const kind of ['move_in', 'move_out']) {
+      nextPos[kind] = Math.max(0, ...recent.filter(r => r.kind === kind && r.meeting_date === meetingDate).map(r => r.position));
+    }
+    for (const e of fresh) {
+      if (!alreadyListed(e, recent.filter(r => r.kind === e.kind).map(r => r.item))) {
+        stmts.push(db.prepare(
+          'INSERT INTO bishopric_move_items (meeting_date, kind, item, done, position, updated_at, updated_by) VALUES (?, ?, ?, 0, ?, ?, ?)'
+        ).bind(meetingDate, e.kind, e.text, ++nextPos[e.kind], now, 'LCR sync'));
+        added.push(`${e.kind === 'move_in' ? 'Move-in' : 'Move-out'}: ${e.text}`);
+      }
+      for (const k of e.keys) {
+        if (!logged.has(k)) stmts.push(db.prepare('INSERT OR IGNORE INTO lcr_move_log (move_key, meeting_date, logged_at) VALUES (?, ?, ?)').bind(k, meetingDate, now));
+      }
+    }
+    for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));
+    return json({ ok: true, added, meeting_date: meetingDate });
+  }
+
   if (routeParts[0] === 'ward-members' && routeParts[1] === 'sync-class-attendance' && method === 'POST') {
     const body = await request.json() as { window_from?: string; rows?: { name: string; gender?: string | null; last_present: string | null }[] };
     const rows = (body.rows || []).slice(0, 3000);
