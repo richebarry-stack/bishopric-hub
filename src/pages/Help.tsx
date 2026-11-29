@@ -52,6 +52,7 @@ const VIEWER_SECTIONS: Section[] = [
         <p>This page shows the agenda for the current or upcoming sacrament meeting.</p>
         <p>Use the <strong>‹ ›</strong> arrow buttons at the top to navigate between Sundays, or click <strong>Next Sunday</strong> to jump to the upcoming meeting.</p>
         <p>The agenda displays in order: conducting, music, speakers, prayers, announcements, and ward business.</p>
+        <p><strong>Stake Business</strong> is Yes or No. Choose Yes and the agenda fills in the High Councilor’s name (“Brother [Last Name] from the stake high council”); No leaves the line off.</p>
         <p>Use <strong>Copy Text</strong> to copy the full agenda to your clipboard, or <strong>Export PDF</strong> to open a printable version.</p>
       </div>
     ),
