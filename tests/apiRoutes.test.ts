@@ -266,3 +266,30 @@ test('attendance household notes: Bishopric hub only, one record per household',
     assert.equal((await api.call('GET', '/api/attendance-household-notes', { user: other })).status, 403);
   }
 });
+
+test('LCR moves: added once to the next meeting, skipping households already typed in', async () => {
+  const api = createApi();
+  const u = api.addUser({ name: 'Clerk D', hub: 'both' });
+  api.DB.raw.prepare("INSERT INTO bishopric_meetings (date, no_meeting) VALUES ('2099-01-04', 0), ('2099-01-11', 0)").run();
+  api.DB.raw.prepare("INSERT INTO bishopric_move_items (meeting_date, kind, item, position) VALUES ('2099-01-04', 'move_in', 'Mark and Theo Lowell', 1)").run();
+  const body = {
+    moved_in: [
+      { name: 'Lowell, Mark', age: 30, move_date: '2098-12-01', prior_unit: 'Oak Ward', position: 'Primary Household Contact', address: '300 Test Rd' },
+      { name: 'Parker, Sam', age: 31, move_date: '2098-12-02', prior_unit: 'Riverside Ward', position: 'Primary Household Contact', address: '200 Sample St' },
+      { name: 'Parker, Jenna Marie', age: 27, move_date: '2098-12-02', prior_unit: 'Riverside Ward', position: 'Spouse', address: '200 Sample St' },
+    ],
+    moved_out: [{ name: 'Grant, Peter', birth_date: '1981-11-06', move_date: '2098-12-03', new_unit: 'Lakeview Ward' }],
+  };
+  // The 2099 meetings are the next ones; the Lowells were already typed in, so they're skipped.
+  const first = await api.call('POST', '/api/ward-members/sync-moves', { user: u, body });
+  assert.equal(first.status, 200);
+  assert.equal(first.data.meeting_date, '2099-01-04');
+  assert.deepEqual(first.data.added, [
+    'Move-in: Sam and Jenna Parker (from Riverside Ward, Dec 2)',
+    'Move-out: Peter Grant (to Lakeview Ward, Dec 3)',
+  ]);
+  const again = await api.call('POST', '/api/ward-members/sync-moves', { user: u, body });
+  assert.deepEqual(again.data.added, []);
+  assert.equal(api.DB.raw.prepare("SELECT COUNT(*) AS n FROM bishopric_move_items WHERE meeting_date = '2099-01-04'").get()!.n, 3);
+  assert.equal((await api.call('POST', '/api/ward-members/sync-moves', { user: u, body: { moved_in: [{ name: 'X', move_date: 'bad' }] } })).status, 400);
+});

@@ -365,6 +365,7 @@ const FULL_SECTIONS: Section[] = [
       <div className="space-y-2">
         <p>Agenda and minutes for weekly bishopric meetings. Record spiritual thought, opening and closing prayers, handbook training topic and section, and meeting notes.</p>
         <p>Check <strong>No meeting</strong> if the meeting is cancelled and note the reason.</p>
+        <p>The nightly LCR sync adds new move-ins and move-outs from LCR’s Members Moved In and Moved Out reports to the next meeting’s <strong>Move-ins</strong> and <strong>Move-outs</strong> lists, one line per household. Each move is added once, so check it off or delete it when you’re done.</p>
         <p><strong>Copy from last week</strong> brings forward last week’s agenda, move-in, move-out and other items, except ones that were checked off.</p>
       </div>
     ),

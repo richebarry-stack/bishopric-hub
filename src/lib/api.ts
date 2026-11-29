@@ -799,6 +799,7 @@ export interface LcrSyncRun {
   ordinances_unmatched: string | null; // JSON-stringified string[]
   attendance_matched?: number | null;
   attendance_unmatched?: string | null; // JSON-stringified string[]
+  moves_added?: string | null; // JSON-stringified string[]
   updated_by: string | null;
 }
 

@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Nov 29, 2026',
               items: [
+                'LCR sync: reads LCR’s Members Moved In and Members Moved Out reports each night and adds each new household, one line each, to the next bishopric meeting’s Move-ins or Move-outs list (e.g. “Sam, Jenna and Owen Parker (from Riverside Ward, Nov 2)”). Each move is added once; newborns aren’t counted as move-ins, and a household already typed into a recent meeting isn’t added again. The Automation page’s sync history lists what was added.',
                 'Bishopric Meeting: Copy from last week (and Copy everything from last week) no longer copies agenda, move-in, move-out or other items that were checked off.',
                 'Bishop and Counselor schedules: the calendar now starts at 6 AM (was 7 AM).',
                 'Bishop and Counselor schedules: recurring appointments are simpler to set up. A single Repeats list offers every day, every week, every other week, and every month on the 1st–4th or last weekday, plus Custom for every N days/weeks/months. Until defaults to 3 months out, and a line shows how many appointments will be created. Times now come right after the date in the appointment window.',
