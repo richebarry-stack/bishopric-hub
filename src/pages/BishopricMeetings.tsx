@@ -5,6 +5,7 @@ import Modal from '../components/Modal';
 import { Input, Textarea, Checkbox, Select } from '../components/FormFields';
 import { useConfirm } from '../components/ConfirmDialog';
 import { toast } from '../lib/toast';
+import { RotationModal, AddMeetingsModal } from './bishopricMeeting/RotationModals';
 
 const EMPTY: Partial<BishopricMeeting> = {
   date: '', spiritual_thought: '', opening_prayer: '', closing_prayer: '',
@@ -45,6 +46,8 @@ export default function BishopricMeetings() {
   const [viewDate, setViewDate] = useState(() => new Date());
   const [monthPicker, setMonthPicker] = useState(false);
   const [pickerYearView, setPickerYearView] = useState(() => new Date().getFullYear());
+  const [rotationOpen, setRotationOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
 
   const viewYear = viewDate.getFullYear();
   const viewMonth = viewDate.getMonth();
@@ -136,9 +139,17 @@ export default function BishopricMeetings() {
     <div>
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h1 className="text-2xl font-bold text-gray-900">Bishopric Meeting Planning</h1>
-        <button onClick={openNew} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
-          + New Meeting
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setRotationOpen(true)} className="border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-50">
+            Rotation
+          </button>
+          <button onClick={() => setAddOpen(true)} className="border border-blue-600 text-blue-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50">
+            + Add Meetings
+          </button>
+          <button onClick={openNew} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+            + New Meeting
+          </button>
+        </div>
       </div>
       <p className="text-sm text-gray-500 mb-4">Agenda and minutes for weekly bishopric meetings.</p>
 
@@ -212,6 +223,10 @@ export default function BishopricMeetings() {
         </div>
       )}
 
+      <RotationModal open={rotationOpen} onClose={() => setRotationOpen(false)} meetings={rows} update={update} />
+      <AddMeetingsModal open={addOpen} onClose={() => setAddOpen(false)} meetings={rows} create={create}
+        onAdded={first => { if (first) setViewDate(new Date(`${first}T12:00:00`)); }} />
+
       <Modal open={!!editing} onClose={() => setEditing(null)} title={editing?.id ? 'Edit Meeting' : 'New Meeting'}>
         {editing && (
           <form onSubmit={e => { e.preventDefault(); handleSave(); }} className="space-y-3">
@@ -244,9 +259,13 @@ export default function BishopricMeetings() {
             ) : (
               <>
                 <Input label="Spiritual Thought" value={editing.spiritual_thought || ''} onChange={v => setEditing({ ...editing, spiritual_thought: v })} />
-                <Input label="Opening Prayer" value={editing.opening_prayer || ''} onChange={v => setEditing({ ...editing, opening_prayer: v })} />
-                <Input label="Closing Prayer" value={editing.closing_prayer || ''} onChange={v => setEditing({ ...editing, closing_prayer: v })} />
-                <Input label="Handbook Training" value={editing.handbook_training || ''} onChange={v => setEditing({ ...editing, handbook_training: v })} />
+                {([['opening_prayer', 'Opening Prayer'], ['closing_prayer', 'Closing Prayer'], ['handbook_training', 'Handbook Training']] as const).map(([f, label]) => (
+                  <div key={f}>
+                    {/* Typing a name takes the assignment out of the rotation. */}
+                    <Input label={label} value={editing[f] || ''} onChange={v => setEditing({ ...editing, [f]: v, [`${f}_role`]: null })} />
+                    {editing[`${f}_role`] && <p className="text-xs text-gray-400 mt-0.5">From the rotation: {editing[`${f}_role`]}. Changes if someone new gets the calling.</p>}
+                  </div>
+                ))}
                 <Input label="Handbook Section" value={editing.handbook_section || ''} onChange={v => setEditing({ ...editing, handbook_section: v })} />
                 <Textarea label="Minutes" value={editing.minutes || ''} onChange={v => setEditing({ ...editing, minutes: v })} rows={6} />
                 <Textarea label="Updates / Announcements" value={editing.updates_announcements || ''} onChange={v => setEditing({ ...editing, updates_announcements: v })} rows={4} />

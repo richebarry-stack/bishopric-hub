@@ -305,3 +305,23 @@ test('youth callings: the announced Sunday saves without a history entry', async
   const history = await api.call('GET', `/api/calling-pipeline/${created.data.id}/history`, { user: u });
   assert.ok(!history.data.some((h: { field: string }) => /youth/i.test(h.field)));
 });
+
+test('bishopric rotation: typed names leave the rotation; the job follows the calling', async () => {
+  const api = createApi();
+  const u = api.addUser({ name: 'Clerk F', hub: 'both' });
+  api.DB.raw.prepare("INSERT INTO ward_members (id, first_name, last_name, active) VALUES (1, 'Sam', 'Roe', 1), (2, 'Al', 'Poe', 1)").run();
+  api.DB.raw.prepare("INSERT INTO member_callings (ward_member_id, calling, organization, synced_at) VALUES (2, 'Ward Clerk', 'Bishopric', 'x')").run();
+  const m = await api.call('POST', '/api/bishopric-meetings', { user: u, body: {
+    date: '2099-01-04', opening_prayer: 'Sam Roe', opening_prayer_role: 'Ward Clerk', closing_prayer: 'Sam Roe', closing_prayer_role: 'Ward Clerk',
+  } });
+  assert.equal(m.status, 201);
+  // Typing a different closing prayer takes it out of the rotation; the opening prayer stays in.
+  await api.call('PUT', `/api/bishopric-meetings/${m.data.id}`, { user: u, body: { closing_prayer: 'Someone Else' } });
+  const { syncBishopricRotationNames } = await import('../functions/api/jobs');
+  const result = await syncBishopricRotationNames(api.DB as unknown as D1Database, '2026-12-01');
+  assert.equal(result.updated, 1);
+  const row = api.DB.raw.prepare('SELECT * FROM bishopric_meetings WHERE id = ?').get(m.data.id)!;
+  assert.equal(row.opening_prayer, 'Al Poe');
+  assert.equal(row.closing_prayer, 'Someone Else');
+  assert.equal(row.closing_prayer_role, null);
+});

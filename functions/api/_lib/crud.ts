@@ -128,6 +128,16 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
     const clash = await scheduleClash(db, tableName, body, recordId);
     if (clash) return clash;
 
+    // Bishopric meetings: typing a different name for a rotation assignment takes it out
+    // of the rotation, so the name no longer follows the role.
+    if (tableName === 'bishopric-meetings') {
+      const fields = ['opening_prayer', 'closing_prayer', 'handbook_training'].filter(f => f in body && !(`${f}_role` in body));
+      if (fields.length) {
+        const cur = await db.prepare(`SELECT ${fields.join(', ')} FROM bishopric_meetings WHERE id = ?`).bind(recordId).first<Record<string, unknown>>();
+        for (const f of fields) if (cur && (cur[f] ?? '') !== (body[f] ?? '')) body[`${f}_role`] = null;
+      }
+    }
+
     body.updated_at = new Date().toISOString();
     body.updated_by = session.name;
     if (tableName === 'calling-pipeline') await linkCallingMember(db, body);

@@ -2,6 +2,8 @@
 // triggers this once per 24h on any authenticated request, since Cloudflare Pages
 // Functions don't support scheduled/cron triggers directly).
 
+import { ROTATION_FIELDS, roleHolder, type RotationPeople } from '../../shared/bishopricRotation';
+
 interface JobResult {
   ok: boolean;
   error?: string;
@@ -481,6 +483,40 @@ export async function syncTempleRecommendInterviews(db: D1Database): Promise<Job
   return { ok: true, created, updated, removed, changes };
 }
 
+/**
+ * Bishopric meeting rotation: on upcoming meetings, an assignment made from a role takes
+ * the name of whoever holds that role now. A vacant role keeps the last name.
+ */
+export async function syncBishopricRotationNames(db: D1Database, todayStr: string): Promise<JobResult> {
+  const meetings = (await db.prepare(
+    `SELECT id, date, opening_prayer, closing_prayer, handbook_training, opening_prayer_role, closing_prayer_role, handbook_training_role
+     FROM bishopric_meetings WHERE substr(date, 1, 10) >= ?
+       AND (opening_prayer_role IS NOT NULL OR closing_prayer_role IS NOT NULL OR handbook_training_role IS NOT NULL)`
+  ).bind(todayStr).all<Record<string, string | number | null>>()).results;
+  if (meetings.length === 0) return { ok: true, updated: 0 };
+  const people: RotationPeople = {
+    callings: (await db.prepare('SELECT calling, ward_member_id FROM member_callings').all<RotationPeople['callings'][number]>()).results,
+    members: (await db.prepare('SELECT id, first_name, last_name, preferred_first_name, preferred_last_name, active FROM ward_members').all<RotationPeople['members'][number]>()).results,
+    users: (await db.prepare("SELECT name, church_role FROM users WHERE church_role = 'High Councilor'").all<RotationPeople['users'][number]>()).results,
+  };
+  const now = new Date().toISOString();
+  const stmts = [];
+  const changes: string[] = [];
+  for (const m of meetings) {
+    for (const f of ROTATION_FIELDS) {
+      const role = m[`${f}_role`] as string | null;
+      if (!role) continue;
+      const name = roleHolder(role, people);
+      if (name && name !== m[f]) {
+        stmts.push(db.prepare(`UPDATE bishopric_meetings SET ${f} = ?, updated_at = ?, updated_by = 'Rotation' WHERE id = ?`).bind(name, now, m.id));
+        changes.push(`${String(m.date).slice(0, 10)} ${f.replace(/_/g, ' ')}: ${m[f] || '(blank)'} → ${name}`);
+      }
+    }
+  }
+  for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));
+  return { ok: true, updated: stmts.length, changes };
+}
+
 export async function runDailyJobs(db: D1Database): Promise<Record<string, JobResult>> {
   const todayStr = new Date().toISOString().slice(0, 10);
   const results: Record<string, JobResult> = {};
@@ -490,6 +526,9 @@ export async function runDailyJobs(db: D1Database): Promise<Record<string, JobRe
 
   try { results.syncPresiding = await syncPresiding(db, todayStr); }
   catch (e) { results.syncPresiding = { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+
+  try { results.syncBishopricRotation = await syncBishopricRotationNames(db, todayStr); }
+  catch (e) { results.syncBishopricRotation = { ok: false, error: e instanceof Error ? e.message : String(e) }; }
 
   try { results.cleanupSessions = await cleanupSessions(db); }
   catch (e) { results.cleanupSessions = { ok: false, error: e instanceof Error ? e.message : String(e) }; }

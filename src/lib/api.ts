@@ -426,6 +426,10 @@ export interface BishopricMeeting {
   reason_not_meeting: string;
   recurrence_id: string | null;
   recurrence_interval_weeks: number | null;
+  /** Rotation: the role (LCR calling, or High Councilor) each name follows; null when typed by hand. */
+  opening_prayer_role?: string | null;
+  closing_prayer_role?: string | null;
+  handbook_training_role?: string | null;
 }
 
 export interface BishopricAgendaItem {
