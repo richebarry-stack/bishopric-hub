@@ -41,16 +41,18 @@ test('youth presidencies include each Young Women class LCR lists', () => {
   assert.deepEqual(groups.map(g => g.name), ['Deacons Quorum', 'Teachers Quorum', 'Priests Quorum', 'Builders of Faith', 'Messengers of Hope']);
 });
 
-test('presidencyEntries: calls new people, releases those replaced, keeps the unchanged', () => {
+test('presidencyEntries: every position, blank names filled in later, unchanged people kept', () => {
   const deacons = QUORUM_PRESIDENCIES[0];
   assert.deepEqual(presidencyEntries(deacons, [
     { position: 'President', current: 'Doe, Sam', next: 'Roe, Ben' },
     { position: 'First Counselor', current: 'Roe, Ben', next: 'Roe, Ben' },
-    { position: 'Second Counselor', current: null, next: 'Poe, Al' },
+    { position: 'Second Counselor', current: null, next: '' },
     { position: 'Secretary', current: 'Lee, Tim', next: '' },
   ]), [
-    { type: 'Release', member: 'Doe, Sam', calling: 'Deacons Quorum President' },
-    { type: 'Calling', member: 'Roe, Ben', calling: 'Deacons Quorum President' },
-    { type: 'Calling', member: 'Poe, Al', calling: 'Deacons Quorum Second Counselor' },
+    { type: 'Release', member: 'Doe, Sam', calling: 'Deacons Quorum President', notes: '' },
+    { type: 'Calling', member: 'Roe, Ben', calling: 'Deacons Quorum President', notes: '' },
+    { type: 'Calling', member: '', calling: 'Deacons Quorum Second Counselor', notes: '' },
+    { type: 'Release', member: 'Lee, Tim', calling: 'Deacons Quorum Secretary', notes: '' },
+    { type: 'Calling', member: '', calling: 'Deacons Quorum Secretary', notes: 'Replacement for Lee, Tim' },
   ]);
 });
