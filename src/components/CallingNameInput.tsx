@@ -22,12 +22,14 @@ const pillClass = (on: boolean) =>
  * clicking into the empty field lists every matching calling.
  * Any other text can still be typed — it doesn't have to be a church-defined calling.
  */
-export default function CallingNameInput({ label, value, onChange, onPick }: {
+export default function CallingNameInput({ label, value, onChange, onPick, only }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   /** Called with the calling's handbook organization when a known calling is picked or typed exactly. */
   onPick: (organization: string) => void;
+  /** Limits the suggestions, e.g. to youth callings on the Youth Calling Pipeline. */
+  only?: (calling: string, organization: string) => boolean;
 }) {
   const { rows: filled } = useTable<MemberCalling>('member-callings');
   const { rows: unfilledRows } = useTable<UnfilledCalling>('unfilled-callings');
@@ -48,6 +50,7 @@ export default function CallingNameInput({ label, value, onChange, onPick }: {
       if (!calling) return;
       const organization = (rawOrg || '').trim();
       if (isStakeLeadership(calling, organization)) return;
+      if (only && !only(calling, organization)) return;
       const key = `${calling.toLowerCase()}|${organization.toLowerCase()}`;
       const prev = seen.get(key);
       if (prev) { if (unfilled) prev.unfilled = true; return; }
@@ -56,7 +59,7 @@ export default function CallingNameInput({ label, value, onChange, onPick }: {
     for (const c of filled) add(c.calling, c.organization, false);
     for (const c of unfilledRows) add(c.calling, c.organization, true);
     return [...seen.values()].sort((a, b) => a.calling.localeCompare(b.calling) || a.organization.localeCompare(b.organization));
-  }, [filled, unfilledRows]);
+  }, [filled, unfilledRows, only]);
 
   const orgs = useMemo(() => {
     const present = new Set(known.flatMap(k => k.groups));
