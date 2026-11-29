@@ -47,7 +47,7 @@ export default function MoveItemsSection({ kind, date, title, meetingDates, onAd
 
   const priorDate = priorMeetingDate(date, meetingDates);
   const priorItems = priorDate
-    ? allItems.filter(i => i.meeting_date === priorDate && i.kind === kind).sort((a, b) => a.position - b.position || a.id - b.id)
+    ? allItems.filter(i => i.meeting_date === priorDate && i.kind === kind && !i.done).sort((a, b) => a.position - b.position || a.id - b.id)
     : [];
 
   const handleAdd = async () => {
