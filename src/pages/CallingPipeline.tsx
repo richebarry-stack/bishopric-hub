@@ -17,7 +17,8 @@ import { NotOnWardListSection, NotOnWardListItem } from '../components/NotOnWard
 import { buildNameIndex, matchMember, normalizeNameKey, closestMember } from '../lib/nameMatch';
 import { displayName } from '../lib/displayName';
 import { toast } from '../lib/toast';
-import { isYouthEntry } from '../../shared/youthCallings';
+import { isYouthEntry, isYouthCallingName } from '../../shared/youthCallings';
+import NewPresidencyModal from '../components/NewPresidencyModal';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
 const FINISHED_STATUSES = new Set(['6. Set apart', '10. Released', '11. Declined']);
@@ -201,7 +202,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
   const nameIndex = useMemo(() => buildNameIndex(activeMembers), [activeMembers]);
   const entryIsYouth = useCallback((r: Partial<CallingType>) => {
     const m = r.ward_member_id ? wardMembers.find(w => w.id === r.ward_member_id) : matchMember(nameIndex, stripBold(r.member || '').trim());
-    return isYouthEntry(m, r.calling, new Date().toLocaleDateString('en-CA'));
+    return isYouthEntry(m, r.calling, new Date().toLocaleDateString('en-CA'), r.organization);
   }, [wardMembers, nameIndex]);
   const rows = useMemo(() => allRows.filter(r => entryIsYouth(r) === youth), [allRows, entryIsYouth, youth]);
   const { rows: memberCallings } = useTable<MemberCalling>('member-callings');
@@ -220,6 +221,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
     () => new Set(CALLING_STATUSES.filter(s => s !== '5. Sustained'))
   );
   const [saving, setSaving] = useState(false);
+  const [presidencyOpen, setPresidencyOpen] = useState(false);
   // Optional new calling to start for the person on a Release entry (hub suggestion #39).
   // Not stored on the release itself — saving creates a separate Calling entry.
   const [newCall, setNewCall] = useState(EMPTY_NEW_CALL);
@@ -476,9 +478,16 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
         <h1 className="text-2xl font-bold text-gray-900">{youth ? 'Youth Calling Pipeline' : 'Calling Pipeline'}</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
-          + New Calling / Release
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {youth && (
+            <button onClick={() => setPresidencyOpen(true)} className="border border-blue-600 text-blue-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50">
+              + New Presidency
+            </button>
+          )}
+          <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+            + New Calling / Release
+          </button>
+        </div>
       </div>
       <p className="text-sm text-gray-500 mb-4">
         {youth
@@ -646,6 +655,11 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
         </div>
       )}
 
+      {youth && (
+        <NewPresidencyModal open={presidencyOpen} onClose={() => setPresidencyOpen(false)} create={create}
+          assignees={bishopricOptions} wardMembers={wardMembers} memberCallings={memberCallings} nameIndex={nameIndex} />
+      )}
+
       <Modal open={!!editing} onClose={closeEditor} title={`${editing?.id ? 'Edit' : 'New'} ${editing?.type === 'Release' ? 'Release' : 'Calling'}`}>
         {editing && (
           <form onSubmit={e => { e.preventDefault(); handleSave(); }} className="space-y-2.5">
@@ -692,7 +706,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
             {editing.type === 'Release' && editingMember && editingMemberCallings.length === 0 && (
               <p className="text-xs text-gray-500 -mt-1">LCR shows no current callings for {stripBold(editing.member || '').trim()}.</p>
             )}
-            <CallingNameInput label={editing.type === 'Release' ? 'Calling they are being released from' : 'Calling'} value={editing.calling || ''}
+            <CallingNameInput only={youth ? isYouthCallingName : undefined} label={editing.type === 'Release' ? 'Calling they are being released from' : 'Calling'} value={editing.calling || ''}
               onChange={v => setEditing(e => e && { ...e, calling: v })}
               onPick={org => setEditing(e => e && { ...e, organization: org })} />
             <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
@@ -739,7 +753,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
                           {editingMember ? `LCR shows no current callings for ${who}.` : 'Pick the member from the list above to see their LCR callings, or type the calling.'}
                         </p>
                       )}
-                      <CallingNameInput label="Calling to release from" value={releasePicks.other.calling}
+                      <CallingNameInput only={youth ? isYouthCallingName : undefined} label="Calling to release from" value={releasePicks.other.calling}
                         onChange={v => patch('other', { calling: v })}
                         onPick={org => patch('other', { organization: org })} />
                       <Checkbox label="and find someone new for it" checked={releasePicks.other.findReplacement}
@@ -765,7 +779,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
                 {giveNewCall && (
                   <div className="ml-6 grid grid-cols-2 gap-x-3 gap-y-2.5">
                     <div className="col-span-2">
-                      <CallingNameInput label="New calling" value={newCall.calling}
+                      <CallingNameInput only={youth ? isYouthCallingName : undefined} label="New calling" value={newCall.calling}
                         onChange={v => setNewCall(n => ({ ...n, calling: v }))}
                         onPick={org => setNewCall(n => ({ ...n, organization: org }))} />
                     </div>
