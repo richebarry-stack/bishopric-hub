@@ -381,9 +381,8 @@ const RECOMMEND_TYPE_TO_INTERVIEW_TYPE: Record<string, string> = { Endowed: 'End
  * doesn't get undone. It only comes back if the recommend date changes to a new
  * value that's within the time horizon above.
  *
- * While a linked row exists, its date_recommend_expires is kept current with
- * ward_members.recommend_expires — otherwise an edited date would never show up
- * anywhere. Every resync also removes a linked row for anyone who no longer
+ * A linked row doesn't store the date: the API shows the member's
+ * ward_members.recommend_expires on it. Every resync also removes a linked row for anyone who no longer
  * belongs on the list: recommend renewed to a date beyond the 2-month horizon
  * (a fresh issuance is always 1-2 years out), recommend type/date cleared, the
  * member went inactive, or they aged into the youth interview track instead. */
@@ -411,7 +410,7 @@ export async function syncTempleRecommendInterviews(db: D1Database): Promise<Job
     const m = membersById.get(id);
     return m ? (m.first_name ? `${m.last_name}, ${m.first_name}` : m.last_name) : `member #${id}`;
   };
-  let created = 0, updated = 0, removed = 0;
+  let created = 0, removed = 0;
 
   // Pass 1: every existing linked row — keep it in sync, or remove it once its
   // owner no longer belongs on the list at all (inactive, recommend type/date
@@ -445,11 +444,6 @@ export async function syncTempleRecommendInterviews(db: D1Database): Promise<Job
       continue;
     }
 
-    if ((row.date_recommend_expires || '').slice(0, 7) !== expiresMonth) {
-      stmts.push(db.prepare('UPDATE interview_pipeline SET date_recommend_expires = ?, updated_at = ? WHERE id = ?').bind(expiresMonth, nowIso, row.id));
-      changes.push(`${nameOf(row.ward_member_id)}: expiration changed from ${(row.date_recommend_expires || '').slice(0, 7) || '(none)'} to ${expiresMonth}`);
-      updated++;
-    }
     if ((wm!.recommend_interview_synced_expires || '') !== expiresMonth) {
       stmts.push(db.prepare('UPDATE ward_members SET recommend_interview_synced_expires = ? WHERE id = ?').bind(expiresMonth, wm!.id));
     }
@@ -473,14 +467,14 @@ export async function syncTempleRecommendInterviews(db: D1Database): Promise<Job
     if (expiry.getTime() > cutoff.getTime()) continue;
     const legalName = wm.first_name ? `${wm.last_name}, ${wm.first_name}` : wm.last_name;
     stmts.push(db.prepare(
-      'INSERT INTO interview_pipeline (member, type_of_interview, status, assigned_to, date_recommend_expires, ward_member_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    ).bind(legalName, interviewType, 'Unassigned', '', expiresMonth, wm.id, nowIso, nowIso));
+      'INSERT INTO interview_pipeline (member, type_of_interview, status, assigned_to, ward_member_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).bind(legalName, interviewType, 'Unassigned', '', wm.id, nowIso, nowIso));
     stmts.push(db.prepare('UPDATE ward_members SET recommend_interview_synced_expires = ? WHERE id = ?').bind(expiresMonth, wm.id));
     changes.push(`${legalName}: added (${interviewType}, expires ${expiresMonth})`);
     created++;
   }
   if (stmts.length > 0) await db.batch(stmts);
-  return { ok: true, created, updated, removed, changes };
+  return { ok: true, created, removed, changes };
 }
 
 /**

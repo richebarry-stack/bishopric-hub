@@ -196,8 +196,8 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       } else {
         const legalName = member.first_name ? `${member.last_name}, ${member.first_name}` : member.last_name;
         stmts.push(db.prepare(
-          'INSERT INTO interview_pipeline (member, type_of_interview, status, assigned_to, date_recommend_expires, ward_member_id, with_stake, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)'
-        ).bind(legalName, interviewType, 'Unassigned', '', member.recommend_expires || '', member.id, now, now));
+          'INSERT INTO interview_pipeline (member, type_of_interview, status, assigned_to, ward_member_id, with_stake, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)'
+        ).bind(legalName, interviewType, 'Unassigned', '', member.id, now, now));
         flaggedNames.push(`${legalName} (new interview)`);
         flagged++;
       }
