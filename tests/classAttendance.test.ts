@@ -16,16 +16,19 @@ let id = 0;
 const m = (first: string, last: string, extra: Partial<AttendanceMember> = {}): AttendanceMember =>
   ({ id: ++id, first_name: first, last_name: last, class_roll_synced_at: SYNCED, ...extra });
 
-test('a household is listed only when nobody in it was present since the quarter began', () => {
+test('households are listed when anyone in them was not present since the quarter began', () => {
   const head = 'Smith, John';
   const members = [
     m('John', 'Smith', { head_of_house: head, household_position: 'Primary Household Contact', phone: '480-555-0101',
       address_street1: '1 Main St', address_city: 'Gilbert', address_state: 'Arizona', address_postal: '85296', class_last_present: '2026-05-03' }),
     m('Jane', 'Smith', { head_of_house: head, household_position: 'Spouse of Head of House', phone: '480-555-0102' }),
     m('Kid', 'Smith', { head_of_house: head, household_position: 'Son', class_last_present: '2026-06-28' }),
-    // Lee household: a child came in August, so the household is attending.
-    m('Ann', 'Lee', { head_of_house: 'Lee, Ann', household_position: 'Primary Household Contact' }),
+    // Lee household: a child came in August, but Ann and Cy (a different last name) haven't.
+    m('Ann', 'Lee', { head_of_house: 'Lee, Ann', household_position: 'Primary Household Contact', class_last_present: '2026-03-01' }),
     m('Bo', 'Lee', { head_of_house: 'Lee, Ann', household_position: 'Son', class_last_present: '2026-08-09' }),
+    m('Cy', 'Taylor', { head_of_house: 'Lee, Ann', household_position: 'Other' }),
+    // Kim household: everyone came, so it isn't listed.
+    m('Jo', 'Kim', { head_of_house: 'Kim, Jo', household_position: 'Primary Household Contact', class_last_present: '2026-09-06' }),
     // Not on the class rolls, or out of the ward: ignored.
     m('Gone', 'Away', { class_roll_synced_at: null }),
     m('Out', 'Ofward', { out_of_ward: 1 }),
@@ -33,14 +36,21 @@ test('a household is listed only when nobody in it was present since the quarter
     m('Sam', 'Solo', { phone: null }),
   ];
   const list = buildNotAttending(members, '2026-07-01');
-  assert.deepEqual(list.map(h => h.name), ['Smith, John', 'Solo, Sam']);
-  const smith = list[0];
+  assert.deepEqual(list.map(h => h.name), ['Lee, Ann', 'Smith, John', 'Solo, Sam']);
+  const lee = list[0];
+  assert.equal(lee.some_attending, true);
+  assert.deepEqual(lee.members, ['Ann', 'Bo', 'Cy Taylor']);
+  assert.deepEqual(lee.absent, ['Ann', 'Cy Taylor']);
+  assert.deepEqual(lee.present, ['Bo']);
+  assert.equal(lee.last_present, '2026-03-01');
+  const smith = list[1];
+  assert.equal(smith.some_attending, false);
   assert.deepEqual(smith.members, ['John', 'Jane', 'Kid']);
   assert.deepEqual(smith.address, ['1 Main St', 'Gilbert, Arizona 85296']);
   assert.equal(smith.phone, '480-555-0101');
   assert.equal(smith.last_present, '2026-06-28');
-  assert.equal(list[1].last_present, null);
-  assert.equal(list[1].phone, null);
+  assert.equal(list[2].last_present, null);
+  assert.equal(list[2].phone, null);
 });
 
 test('phone falls back to the spouse, never to a child', () => {

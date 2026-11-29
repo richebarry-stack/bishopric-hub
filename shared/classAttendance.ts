@@ -1,5 +1,6 @@
-// Not Attending Classes: households where nobody on LCR's class and quorum rolls has
-// been marked present since the start of the previous quarter. Used by the API
+// Not Attending Classes: households where someone on LCR's class and quorum rolls hasn't
+// been marked present since the start of the previous quarter (nobody in the household, or
+// only some of them). Used by the API
 // (functions/api/_lib/reports.ts) and tested in tests/classAttendance.test.ts.
 
 export interface AttendanceMember {
@@ -25,11 +26,17 @@ export interface NotAttendingHousehold {
   key: string;
   /** LCR's head of house, "Last, First". */
   name: string;
-  /** Everyone in the household on the class rolls, preferred first names, head first. */
+  /** Everyone in the household on the class rolls, head first: preferred first name, plus the
+   *  last name when it differs from the household's. */
   members: string[];
+  /** Those not present since the quarter began, and those who were. */
+  absent: string[];
+  present: string[];
+  /** True when some of the household attends (present isn't empty). */
+  some_attending: boolean;
   address: string[];
   phone: string | null;
-  /** Latest Sunday anyone in the household was marked present, or null if none on record. */
+  /** Latest Sunday anyone not attending was marked present, or null if none on record. */
   last_present: string | null;
 }
 
@@ -62,9 +69,17 @@ export function buildNotAttending(members: AttendanceMember[], since: string): N
   const rank = (m: AttendanceMember) => m.household_position === HEAD ? 0 : m.household_position === SPOUSE ? 1 : 2;
   const out: NotAttendingHousehold[] = [];
   for (const [key, list] of groups) {
-    const last = list.map(m => m.class_last_present || '').filter(Boolean).sort().pop() || null;
-    if (last && last >= since) continue;
+    const attended = (m: AttendanceMember) => !!m.class_last_present && m.class_last_present >= since;
+    if (list.every(attended)) continue;
+    const surname = key.split(',')[0].trim().toLowerCase();
+    const label = (m: AttendanceMember) => {
+      const first = (m.preferred_first_name || m.first_name).trim();
+      const last = (m.preferred_last_name || m.last_name).trim();
+      return last.toLowerCase() === surname ? first : `${first} ${last}`;
+    };
     const sorted = [...list].sort((a, b) => rank(a) - rank(b) || a.first_name.localeCompare(b.first_name));
+    const absentList = sorted.filter(m => !attended(m));
+    const last = absentList.map(m => m.class_last_present || '').filter(Boolean).sort().pop() || null;
     const withAddress = sorted.find(m => m.address_street1 || m.address_city);
     const address = withAddress ? [
       withAddress.address_street1, withAddress.address_street2,
@@ -74,7 +89,10 @@ export function buildNotAttending(members: AttendanceMember[], since: string): N
     out.push({
       key,
       name: key,
-      members: sorted.map(m => (m.preferred_first_name || m.first_name).trim()),
+      members: sorted.map(label),
+      absent: absentList.map(label),
+      present: sorted.filter(attended).map(label),
+      some_attending: absentList.length < sorted.length,
       address,
       phone,
       last_present: last,
