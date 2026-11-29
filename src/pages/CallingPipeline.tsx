@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTable } from '../lib/useTable';
 import { api } from '../lib/api';
@@ -17,6 +17,7 @@ import { NotOnWardListSection, NotOnWardListItem } from '../components/NotOnWard
 import { buildNameIndex, matchMember, normalizeNameKey, closestMember } from '../lib/nameMatch';
 import { displayName } from '../lib/displayName';
 import { toast } from '../lib/toast';
+import { isYouthEntry } from '../../shared/youthCallings';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
 const FINISHED_STATUSES = new Set(['6. Set apart', '10. Released', '11. Declined']);
@@ -185,9 +186,24 @@ const EMPTY: Partial<CallingType> = {
   sustain_recorded: 0, set_apart_recorded: 0, organization: '', type: 'Calling',
 };
 
+/**
+ * The Calling Pipeline, or with `youth` the Youth Calling Pipeline: the same page, split
+ * so entries for youth members (shared/youthCallings.ts) show only on the youth page.
+ */
 export default function CallingPipeline() {
-  const { rows, isLoading, create, update, remove } = useTable<CallingType>('calling-pipeline');
+  return <CallingPipelinePage />;
+}
+
+export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
+  const { rows: allRows, isLoading, create, update, remove } = useTable<CallingType>('calling-pipeline');
   const { rows: wardMembers } = useTable<WardMember>('ward-members');
+  const activeMembers = useMemo(() => wardMembers.filter(m => m.active), [wardMembers]);
+  const nameIndex = useMemo(() => buildNameIndex(activeMembers), [activeMembers]);
+  const entryIsYouth = useCallback((r: Partial<CallingType>) => {
+    const m = r.ward_member_id ? wardMembers.find(w => w.id === r.ward_member_id) : matchMember(nameIndex, stripBold(r.member || '').trim());
+    return isYouthEntry(m, r.calling, new Date().toLocaleDateString('en-CA'));
+  }, [wardMembers, nameIndex]);
+  const rows = useMemo(() => allRows.filter(r => entryIsYouth(r) === youth), [allRows, entryIsYouth, youth]);
   const { rows: memberCallings } = useTable<MemberCalling>('member-callings');
   const confirmMatch = useConfirm();
   const { data: allUsers = [] } = useQuery<User[]>({ queryKey: ['users'], queryFn: () => fetch('/api/users').then(r => r.json()) });
@@ -237,8 +253,6 @@ export default function CallingPipeline() {
 
   // Unfinished entries whose member name matches no active ward member, grouped by
   // the name as typed. Suggestions skip children under 8, like the Member field does.
-  const activeMembers = useMemo(() => wardMembers.filter(m => m.active), [wardMembers]);
-  const nameIndex = useMemo(() => buildNameIndex(activeMembers), [activeMembers]);
   // The ward member on the open entry (linked id, else matched by name) and their current LCR callings.
   const editingMember = useMemo(() => {
     if (!editing) return undefined;
@@ -365,6 +379,9 @@ export default function CallingPipeline() {
         }
         toast.success(`Also added a release from ${rc.calling.trim()}${rc.findReplacement ? ' and an entry to find someone new' : ''}`);
       }
+      if (entryIsYouth(editing) !== youth) {
+        toast.info(youth ? 'Saved. It’s not a youth calling, so it’s on the Calling Pipeline page.' : 'Saved. It’s a youth calling, so it’s on the Youth Calling Pipeline page.');
+      }
       closeEditor();
     } finally {
       setSaving(false);
@@ -458,12 +475,16 @@ export default function CallingPipeline() {
   return (
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
-        <h1 className="text-2xl font-bold text-gray-900">Calling Pipeline</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{youth ? 'Youth Calling Pipeline' : 'Calling Pipeline'}</h1>
         <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
           + New Calling / Release
         </button>
       </div>
-      <p className="text-sm text-gray-500 mb-4">Track callings from initial discussion through sustaining, setting apart, and release.</p>
+      <p className="text-sm text-gray-500 mb-4">
+        {youth
+          ? 'Callings for youth (from January of the year they turn 12 until 18), from initial discussion through sustaining, setting apart, and release. Adult callings are on the Calling Pipeline page.'
+          : 'Track callings from initial discussion through sustaining, setting apart, and release. Callings for youth are on the Youth Calling Pipeline page.'}
+      </p>
 
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search member or calling..."

@@ -14,6 +14,7 @@ import { ConfirmProvider } from './components/ConfirmProvider';
 
 const Dashboard = lazyWithReload(() => import('./pages/Dashboard'));
 const CallingPipeline = lazyWithReload(() => import('./pages/CallingPipeline'));
+const YouthCallingPipeline = lazyWithReload(() => import('./pages/YouthCallingPipeline'));
 const YouthInterviews = lazyWithReload(() => import('./pages/YouthInterviews'));
 const AdultTempleInterviews = lazyWithReload(() => import('./pages/AdultTempleInterviews'));
 const OtherInterviews = lazyWithReload(() => import('./pages/OtherInterviews'));
@@ -220,6 +221,7 @@ function AppRoutes() {
         <Route path="/my-actions" element={<MyActions />} />
         <Route path="/my-notes" element={<MyNotes />} />
         <Route path="/calling-pipeline" element={<CallingPipeline />} />
+        <Route path="/youth-calling-pipeline" element={<YouthCallingPipeline />} />
         <Route path="/youth-interviews" element={<YouthInterviews />} />
         <Route path="/temple-interviews" element={<AdultTempleInterviews />} />
         <Route path="/other-interviews" element={<OtherInterviews />} />
