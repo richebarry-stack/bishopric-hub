@@ -285,6 +285,7 @@ const FULL_SECTIONS: Section[] = [
     icon: '◉',
     content: (
       <div className="space-y-2">
+        <p><strong>Youth Calling Pipeline</strong> is the same page for callings for youth (from January of the year they turn 12 until 18), such as quorum and class presidencies, secretaries and assistants. Each entry shows on only one of the two pages: by the member's age, or, for an entry with no matched member, by whether the calling is one youth hold. Saving an entry that belongs on the other page moves it there.</p>
         <p>Track callings from initial discussion through completion. Statuses move in order:</p>
         <UL items={[
           '1. Discussion → 1.5 On hold (optional) → 2. Pray about → 3. Approved and assigned → 3.5 With stake (optional, while the stake handles it)',

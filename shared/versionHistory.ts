@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Nov 29, 2026',
               items: [
+                'New page: Youth Calling Pipeline (Ward Care, Bishopric hub only). The same as Calling Pipeline, for callings for youth members (from January of the year they turn 12 until 18). Youth entries now show only there; adult entries stay on Calling Pipeline.',
                 'LCR sync: reads LCR’s Members Moved In and Members Moved Out reports each night and adds each new household, one line each, to the next bishopric meeting’s Move-ins or Move-outs list (e.g. “Sam, Jenna and Owen Parker (from Riverside Ward, Nov 2)”). Each move is added once; newborns aren’t counted as move-ins, and a household already typed into a recent meeting isn’t added again. The Automation page’s sync history lists what was added.',
                 'Bishopric Meeting: Copy from last week (and Copy everything from last week) no longer copies agenda, move-in, move-out or other items that were checked off.',
                 'Bishop and Counselor schedules: the calendar now starts at 6 AM (was 7 AM).',
