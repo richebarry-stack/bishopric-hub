@@ -80,25 +80,27 @@ export interface PresidencyPick {
   position: string;
   /** Who holds it now in LCR (display name), if anyone. */
   current: string | null;
-  /** The new person typed in, or '' to leave the position alone. */
+  /** The new person typed in, or '' to add the position with the name to fill in later. */
   next: string;
 }
 
+export interface PresidencyEntry { type: 'Calling' | 'Release'; member: string; calling: string; notes: string }
+
 /**
- * What "New Presidency" creates: a Calling entry for each new person, and a Release
- * entry for each current holder being replaced. Blank positions are skipped, and someone
- * kept in the same position isn't released or called again.
+ * What "New Presidency" creates: a Calling entry for every position, and a Release entry
+ * for each current holder being replaced. A blank name makes a Calling entry with no
+ * member yet, to fill in later. Someone kept in the same position isn't released or called again.
  */
-export function presidencyEntries(group: YouthPresidency, picks: PresidencyPick[]): { type: 'Calling' | 'Release'; member: string; calling: string }[] {
+export function presidencyEntries(group: YouthPresidency, picks: PresidencyPick[]): PresidencyEntry[] {
   const norm = (s: string) => s.replace(/\*\*/g, '').trim().toLowerCase();
-  const out: { type: 'Calling' | 'Release'; member: string; calling: string }[] = [];
+  const out: PresidencyEntry[] = [];
   for (const p of picks) {
     const next = p.next.trim();
-    if (!next) continue;
-    if (p.current && norm(p.current) === norm(next)) continue;
+    if (next && p.current && norm(p.current) === norm(next)) continue;
     const calling = `${group.name} ${p.position}`;
-    if (p.current) out.push({ type: 'Release', member: p.current, calling });
-    out.push({ type: 'Calling', member: next, calling });
+    if (p.current) out.push({ type: 'Release', member: p.current, calling, notes: '' });
+    const plainCurrent = p.current ? p.current.replace(/\*\*/g, '').trim() : '';
+    out.push({ type: 'Calling', member: next, calling, notes: !next && plainCurrent ? `Replacement for ${plainCurrent}` : '' });
   }
   return out;
 }

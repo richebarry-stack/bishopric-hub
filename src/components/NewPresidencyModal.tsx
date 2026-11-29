@@ -53,9 +53,10 @@ export default function NewPresidencyModal({ open, onClose, create, assignees, w
     setSaving(true);
     try {
       for (const e of planned) {
-        const member = matchMember(nameIndex, stripBold(e.member).trim());
+        const member = e.member ? matchMember(nameIndex, stripBold(e.member).trim()) : undefined;
         await create({
           member: e.member,
+          notes: e.notes,
           calling: e.calling,
           organization: group.organization,
           status: e.type === 'Release' ? '7. In release discussion' : '1. Discussion',
@@ -93,7 +94,7 @@ export default function NewPresidencyModal({ open, onClose, create, assignees, w
               </select>
             </label>
           </div>
-          <p className="text-xs text-gray-500">Type the new person for each position. Leave a position blank to leave it alone; someone kept in the same position isn’t released.</p>
+          <p className="text-xs text-gray-500">Every position gets an entry. Type the new person, or leave it blank to fill in later. Whoever holds a position now is released, unless you keep them in the same position.</p>
           <div className="space-y-2.5">
             {picks.map(p => {
               const others = holders(p.position).slice(1);
@@ -106,7 +107,7 @@ export default function NewPresidencyModal({ open, onClose, create, assignees, w
                     </span>
                   </div>
                   <MemberNameInput value={p.next} onChange={v => setNext(n => ({ ...n, [p.position]: v }))} minAge={11}
-                    placeholder={p.current ? 'New person (blank to keep)' : 'New person'} className={INPUT} showNote={false} />
+                    placeholder="New person (or blank to fill in later)" className={INPUT} showNote={false} />
                 </div>
               );
             })}
@@ -116,7 +117,7 @@ export default function NewPresidencyModal({ open, onClose, create, assignees, w
               <p className="font-medium mb-0.5">Will add:</p>
               <ul className="list-disc pl-4 space-y-0.5">
                 {planned.map((e, i) => (
-                  <li key={i}>{e.type === 'Release' ? 'Release' : 'Call'} {stripBold(e.member)} {e.type === 'Release' ? 'from' : 'as'} {e.calling}</li>
+                  <li key={i}>{e.type === 'Release' ? `Release ${stripBold(e.member)} from` : e.member ? `Call ${stripBold(e.member)} as` : 'Open (name later):'} {e.calling}</li>
                 ))}
               </ul>
             </div>

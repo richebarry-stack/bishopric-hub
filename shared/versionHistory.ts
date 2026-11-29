@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Nov 29, 2026',
               items: [
+                'Youth Calling Pipeline: New Presidency adds an entry for every position; leave a name blank to fill it in later (the current holder is still released).',
                 'Youth Calling Pipeline: Calling suggestions list only youth callings, and Young Women class presidencies (e.g. Builders of Faith, Gatherers of Light) now count as youth callings. New Presidency reconstitutes a whole quorum or class presidency at once, showing who holds each position now and adding the calls and releases.',
                 'New page: Youth Calling Pipeline (Ward Care, Bishopric hub only). The same as Calling Pipeline, for callings for youth members (from January of the year they turn 12 until 18). Youth entries now show only there; adult entries stay on Calling Pipeline.',
                 'LCR sync: reads LCR’s Members Moved In and Members Moved Out reports each night and adds each new household, one line each, to the next bishopric meeting’s Move-ins or Move-outs list (e.g. “Sam, Jenna and Owen Parker (from Riverside Ward, Nov 2)”). Each move is added once; newborns aren’t counted as move-ins, and a household already typed into a recent meeting isn’t added again. The Automation page’s sync history lists what was added.',
