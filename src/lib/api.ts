@@ -694,7 +694,7 @@ export interface ScheduleEntry {
   updated_at?: string;
   updated_by?: string;
   recurrence_id?: string | null;
-  recurrence_frequency?: 'daily' | 'weekly' | 'monthly_nth_weekday' | null;
+  recurrence_frequency?: 'daily' | 'weekly' | 'monthly_nth_weekday' | 'monthly_last_weekday' | null;
   recurrence_interval?: number | null;
   recurrence_end_date?: string | null;
 }
