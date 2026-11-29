@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Nov 29, 2026',
               items: [
+                'Bishop and Counselor schedules: the calendar now starts at 6 AM (was 7 AM).',
                 'Current Sacrament: Stake Business is now a Yes/No choice. Yes fills in the High Councilor’s name on the agenda (“Brother [Last Name] from the stake high council”); No leaves the line off.',
               ],
             },
