@@ -36,6 +36,12 @@ export default function NotAttending() {
   const households = data?.households ?? [];
   const shown = households.filter(h => !noteByKey.get(h.key)?.ignored);
   const ignored = households.filter(h => !!noteByKey.get(h.key)?.ignored);
+  const nobody = shown.filter(h => !h.some_attending);
+  const some = shown.filter(h => h.some_attending);
+  /** Who's in the household: everyone, or for a mixed household who isn't and who is present. */
+  const whoText = (h: NotAttendingHousehold) => h.some_attending
+    ? `Not present: ${h.absent.join(', ')} · Present: ${h.present.join(', ')}`
+    : h.members.join(', ');
 
   const lastPresentText = (d: string | null) => d ? fmtDate(d) : data?.window_from ? `None since ${fmtMonth(data.window_from)}` : 'None on record';
   const since = data ? fmtDate(data.since) : '';
@@ -64,21 +70,24 @@ export default function NotAttending() {
 
   const handlePrint = () => {
     if (!data) return;
-    const rows = shown.map(h => `<tr>
-<td><strong>${esc(h.name)}</strong><div class="m">${esc(h.members.join(', '))}</div></td>
+    const rows = (list: NotAttendingHousehold[]) => list.map(h => `<tr>
+<td><strong>${esc(h.name)}</strong><div class="m">${esc(whoText(h))}</div></td>
 <td>${h.address.map(esc).join('<br>')}</td>
 <td style="white-space:nowrap">${esc(h.phone || '')}</td>
 <td style="white-space:nowrap">${esc(lastPresentText(h.last_present))}</td>
 <td class="n">${esc(noteByKey.get(h.key)?.note || '')}</td></tr>`).join('');
+    const head = '<thead><tr><th>Household</th><th>Address</th><th>Phone</th><th>Last present</th><th>Notes</th></tr></thead>';
+    const section = (title: string, list: NotAttendingHousehold[]) => list.length
+      ? `<h2>${esc(title)} (${list.length})</h2><table>${head}<tbody>${rows(list)}</tbody></table>` : '';
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not Attending Classes</title>
 <style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;font-size:10.5pt;margin:1.5rem}
-h1{font-size:15pt;margin:0 0 .2rem}p.note{color:#444;margin:0 0 .8rem;font-size:9.5pt}
+h1{font-size:15pt;margin:0 0 .2rem}h2{font-size:12pt;margin:1rem 0 .3rem}p.note{color:#444;margin:0 0 .8rem;font-size:9.5pt}
 table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9pt;text-transform:uppercase;color:#555;border-bottom:1.5px solid #333;padding:4px 6px}
 td{vertical-align:top;padding:5px 6px;border-bottom:1px solid #ddd}tr{page-break-inside:avoid}.m{color:#555;font-size:9pt}.n{white-space:pre-wrap;font-size:9.5pt;width:28%}
 @media print{@page{size:letter;margin:.6in}body{margin:0}}</style></head><body>
 <h1>Households Not Attending Classes</h1>
-<p class="note">No one in the household marked present in any class or quorum since ${esc(since)} (${esc(prevQuarter)} and the current quarter so far). Current-quarter attendance may not be fully entered yet. ${shown.length} households · printed ${esc(fmtDate(data.today))}.</p>
-<table><thead><tr><th>Household</th><th>Address</th><th>Phone</th><th>Last present</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="note">Not marked present in any class or quorum since ${esc(since)} (${esc(prevQuarter)} and the current quarter so far). Current-quarter attendance may not be fully entered yet. ${shown.length} households · printed ${esc(fmtDate(data.today))}.</p>
+${section('Nobody attending', nobody)}${section('Some attending', some)}
 <script>window.onload=function(){window.print()}</script></body></html>`;
     const w = window.open('', '_blank');
     if (w) { w.document.write(html); w.document.close(); }
@@ -98,7 +107,7 @@ td{vertical-align:top;padding:5px 6px;border-bottom:1px solid #ddd}tr{page-break
       {data && (
         <>
           <p className="text-sm text-gray-600 mb-1">
-            Households where no one was marked present in any class or quorum since <strong>{since}</strong> ({prevQuarter} and the current quarter so far).
+            Households with someone not marked present in any class or quorum since <strong>{since}</strong> ({prevQuarter} and the current quarter so far): first where nobody attends, then where only some do.
           </p>
           <p className="text-xs text-amber-700 mb-1">Current-quarter attendance is probably not fully entered in LCR yet, so a household may be here that has come recently.</p>
           <p className="text-xs text-gray-400 mb-4">
@@ -113,11 +122,12 @@ td{vertical-align:top;padding:5px 6px;border-bottom:1px solid #ddd}tr{page-break
         : !data?.synced_at ? <p className="text-gray-500 text-sm text-center py-8">Class attendance hasn’t synced from LCR yet. It comes in with the nightly LCR sync.</p>
         : (
           <>
-            {shown.length === 0 ? (
+            {shown.length === 0 && (
               <p className="text-gray-500 text-sm text-center py-8">No households to show{ignored.length ? ' (the rest are ignored)' : ''}.</p>
-            ) : (
-              <>
-                <p className="text-sm text-gray-700 font-medium mb-2">{shown.length} household{shown.length === 1 ? '' : 's'}</p>
+            )}
+            {([['Nobody attending', nobody], ['Some attending', some]] as const).map(([title, list]) => list.length > 0 && (
+              <div key={title} className="mb-6">
+                <h2 className="text-sm text-gray-700 font-semibold mb-2">{title} ({list.length})</h2>
                 <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
@@ -130,13 +140,20 @@ td{vertical-align:top;padding:5px 6px;border-bottom:1px solid #ddd}tr{page-break
                       </tr>
                     </thead>
                     <tbody>
-                      {shown.map(h => {
+                      {list.map(h => {
                         const rec = noteByKey.get(h.key);
                         return (
                           <tr key={h.key} className="border-t border-gray-100 align-top">
                             <td className="px-3 py-2">
                               <div className="font-medium text-gray-900">{h.name}</div>
-                              <div className="text-xs text-gray-500">{h.members.join(', ')}</div>
+                              {h.some_attending ? (
+                                <div className="text-xs">
+                                  <span className="text-gray-700">Not present: {h.absent.join(', ')}</span>
+                                  <span className="text-gray-400"> · Present: {h.present.join(', ')}</span>
+                                </div>
+                              ) : (
+                                <div className="text-xs text-gray-500">{h.members.join(', ')}</div>
+                              )}
                             </td>
                             <td className="px-3 py-2 text-gray-700">{h.address.length ? h.address.map((l, i) => <div key={i}>{l}</div>) : <span className="text-gray-300">—</span>}</td>
                             <td className="px-3 py-2 text-gray-700 whitespace-nowrap">
@@ -160,8 +177,8 @@ td{vertical-align:top;padding:5px 6px;border-bottom:1px solid #ddd}tr{page-break
                     </tbody>
                   </table>
                 </div>
-              </>
-            )}
+              </div>
+            ))}
 
             {ignored.length > 0 && (
               <div className="mt-6">
