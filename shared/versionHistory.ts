@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Nov 29, 2026',
               items: [
+                'Fixed: Youth Interviews and Adult Temple Interviews could show an old recommend expiration after a recommend was renewed. Interviews linked to a ward member now show that member’s temple recommend from the LCR sync (the same as Ward Members), and changing the date on an interview changes it for the member.',
                 'Bishopric Meeting Planning: Rotation assigns the opening prayer, closing prayer and handbook training on a rotating schedule through the roles you pick (LCR callings, plus the High Councilor). Names on upcoming meetings change automatically when someone new gets the calling. + Add Meetings adds a meeting every Sunday in a date range, such as all of next year, with the rotation filled in.',
                 'Youth quorum and class callings are no longer sustained or thanked in sacrament meeting. After they’re sustained (or released) in the quorum or class, they’re listed once on the sacrament agenda under Youth Callings (for awareness); saving that Sunday’s agenda records them as announced. On Youth Calling Pipeline, Approved and assigned now leads to 4.5 (handle in class/quorum), and Need to release leads to Released.',
                 'Youth Calling Pipeline: New Presidency adds an entry for every position; leave a name blank to fill it in later (the current holder is still released).',

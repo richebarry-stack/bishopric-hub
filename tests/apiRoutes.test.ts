@@ -325,3 +325,23 @@ test('bishopric rotation: typed names leave the rotation; the job follows the ca
   assert.equal(row.closing_prayer, 'Someone Else');
   assert.equal(row.closing_prayer_role, null);
 });
+
+test('interviews: linked rows show and save the ward member recommend; unlinked rows keep their own', async () => {
+  const api = createApi();
+  const u = api.addUser({ name: 'Clerk G', hub: 'both' });
+  api.DB.raw.prepare("INSERT INTO ward_members (id, first_name, last_name, active, birth_date, recommend_type, recommend_expires) VALUES (1, 'Ann', 'Doe', 1, '2011-03-01', 'Limited', '2027-11')").run();
+  const linked = await api.call('POST', '/api/interview-pipeline', { user: u, body: { member: 'Doe, Ann', type_of_interview: 'Youth 12-15', status: 'Unassigned', ward_member_id: 1 } });
+  assert.equal(linked.status, 201);
+  // The interview shows the member's recommend and stores no copy of its own.
+  assert.equal(linked.data.date_recommend_expires, '2027-11');
+  assert.equal(api.DB.raw.prepare('SELECT date_recommend_expires FROM interview_pipeline WHERE id = ?').get(linked.data.id)!.date_recommend_expires, null);
+  const list = await api.call('GET', '/api/interview-pipeline', { user: u });
+  assert.equal(list.data.find((r: { id: number }) => r.id === linked.data.id).date_recommend_expires, '2027-11');
+  // Editing the date on the interview saves it to the member.
+  await api.call('PUT', `/api/interview-pipeline/${linked.data.id}`, { user: u, body: { date_recommend_expires: '2028-01' } });
+  assert.equal(api.DB.raw.prepare('SELECT recommend_expires FROM ward_members WHERE id = 1').get()!.recommend_expires, '2028-01');
+  const one = await api.call('GET', `/api/interview-pipeline/${linked.data.id}`, { user: u });
+  assert.equal(one.data.date_recommend_expires, '2028-01');
+  const unlinked = await api.call('POST', '/api/interview-pipeline', { user: u, body: { member: 'Roe, Ben', type_of_interview: 'Limited', status: 'Unassigned', date_recommend_expires: '2027-03' } });
+  assert.equal(unlinked.data.date_recommend_expires, '2027-03');
+});

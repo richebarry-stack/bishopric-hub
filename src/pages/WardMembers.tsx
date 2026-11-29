@@ -1,12 +1,13 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTable } from '../lib/useTable';
 import { toast } from '../lib/toast';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../lib/auth';
 import { legalName } from '../lib/displayName';
-import type { WardMember, InterviewPipeline, MemberCalling, RosterReviewFlag } from '../lib/api';
+import type { WardMember, MemberCalling, RosterReviewFlag } from '../lib/api';
 import WardMemberImport from '../components/WardMemberImport';
-import { YOUTH_TYPES, formatRecommendDate } from '../components/interviews/shared';
+import { formatRecommendDate } from '../components/interviews/shared';
 
 // Most recent sustained date among a member's LCR-sourced callings, or null if none.
 function maxSustainedDate(lcr: MemberCalling[]): string | null {
@@ -369,7 +370,7 @@ export default function WardMembers() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const { rows, create, update, remove, refetch } = useTable<WardMember>('ward-members');
-  const { rows: interviews, update: updateInterview } = useTable<InterviewPipeline>('interview-pipeline');
+  const queryClient = useQueryClient();
   const { rows: lcrCallings } = useTable<MemberCalling>('member-callings');
   const { rows: reviewFlags, remove: removeReviewFlag } = useTable<RosterReviewFlag>('roster-review-flags');
   const [filter, setFilter] = useState('');
@@ -488,13 +489,11 @@ export default function WardMembers() {
     update(m.id, { out_of_ward: m.out_of_ward ? 0 : 1 } as unknown as Record<string, unknown>);
   }, [update]);
 
-  const saveRecommend = useCallback((m: WardMember, fields: { recommend_type: string; recommend_expires: string }) => {
-    update(m.id, fields as unknown as Record<string, unknown>);
-    const linkedYouthInterview = interviews.find(i => i.ward_member_id === m.id && YOUTH_TYPES.has(i.type_of_interview));
-    if (linkedYouthInterview && (linkedYouthInterview.date_recommend_expires || '').slice(0, 7) !== fields.recommend_expires) {
-      updateInterview(linkedYouthInterview.id, { date_recommend_expires: fields.recommend_expires } as unknown as Record<string, unknown>, { silent: true });
-    }
-  }, [update, interviews, updateInterview]);
+  // Interviews show the member's recommend, so refresh them after a change.
+  const saveRecommend = useCallback(async (m: WardMember, fields: { recommend_type: string; recommend_expires: string }) => {
+    await update(m.id, fields as unknown as Record<string, unknown>);
+    queryClient.invalidateQueries({ queryKey: ['interview-pipeline'] });
+  }, [update, queryClient]);
 
   const confirm = useConfirm();
   const handleDelete = useCallback(async (m: WardMember) => {

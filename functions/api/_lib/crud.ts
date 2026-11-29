@@ -13,6 +13,37 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
     return json(results.results);
   }
 
+  // Interviews linked to a ward member show that member's temple recommend expiration
+  // (ward_members.recommend_expires, kept current by the LCR sync) rather than a copy.
+  const withMemberRecommend = async <T,>(rows: T[]): Promise<T[]> => {
+    if (tableName !== 'interview-pipeline' || rows.length === 0) return rows;
+    const recs = (await db.prepare("SELECT id, recommend_expires FROM ward_members WHERE COALESCE(recommend_expires, '') <> ''")
+      .all<{ id: number; recommend_expires: string }>()).results;
+    const byId = new Map(recs.map(r => [r.id, r.recommend_expires.slice(0, 7)]));
+    for (const row of rows as Record<string, unknown>[]) {
+      if (row && row.ward_member_id) row.date_recommend_expires = byId.get(Number(row.ward_member_id)) ?? null;
+    }
+    return rows;
+  };
+  // Saving a recommend date on a linked interview saves it to the ward member instead.
+  const saveRecommendToMember = async (body: Record<string, unknown>, existingMemberId: unknown) => {
+    if (tableName !== 'interview-pipeline') return;
+    const memberId = body.ward_member_id !== undefined ? body.ward_member_id : existingMemberId;
+    if (!memberId) return;
+    if ('date_recommend_expires' in body) {
+      const expires = String(body.date_recommend_expires || '').slice(0, 7);
+      const member = await db.prepare('SELECT recommend_type, recommend_expires FROM ward_members WHERE id = ?').bind(memberId)
+        .first<{ recommend_type: string | null; recommend_expires: string | null }>();
+      if (member && expires && expires !== (member.recommend_expires || '').slice(0, 7)) {
+        const type = String(body.type_of_interview || '') === 'Endowed Temple Rec' ? 'Endowed'
+          : member.recommend_type === 'Endowed' ? 'Endowed' : 'Limited';
+        await db.prepare('UPDATE ward_members SET recommend_expires = ?, recommend_type = ?, updated_at = ?, updated_by = ? WHERE id = ?')
+          .bind(expires, member.recommend_type || type, new Date().toISOString(), session.name, memberId).run();
+      }
+    }
+    body.date_recommend_expires = null;
+  };
+
   // CRUD endpoints: /api/{table} and /api/{table}/{id}
   const tableName = routeParts[0];
   const recordId = routeParts[1];
@@ -61,7 +92,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
     const results = await db.prepare(
       `SELECT * FROM ${tableConfig.name} ORDER BY ${tableConfig.orderBy || 'id DESC'}`
     ).all();
-    return json(results.results);
+    return json(await withMemberRecommend(results.results));
   }
 
   if (method === 'GET' && recordId) {
@@ -69,7 +100,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       `SELECT * FROM ${tableConfig.name} WHERE id = ?`
     ).bind(recordId).first();
     if (!row) return json({ error: 'Not found' }, 404);
-    return json(row);
+    return json((await withMemberRecommend([row]))[0]);
   }
 
   if (method === 'POST') {
@@ -81,6 +112,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
     // meeting) may pass its original adder along.
     if (typeof body.created_by !== 'string' || !body.created_by.trim()) body.created_by = session.name;
     if (tableName === 'calling-pipeline') await linkCallingMember(db, body);
+    await saveRecommendToMember(body, null);
     const clash = await scheduleClash(db, tableName, body);
     if (clash) return clash;
     await keepKnownColumns(db, tableConfig.name, body);
@@ -105,7 +137,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       waitUntil(syncSettingApartInterviews(db).catch(() => {}));
       waitUntil(logCallingPipelineHistory(db, result.meta.last_row_id as number, null, body, session.name, new Date().toISOString()).catch(() => {}));
     }
-    return json(newRow, 201);
+    return json(newRow ? (await withMemberRecommend([newRow]))[0] : newRow, 201);
   }
 
   if (method === 'PUT' && recordId) {
@@ -127,6 +159,11 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
 
     const clash = await scheduleClash(db, tableName, body, recordId);
     if (clash) return clash;
+
+    if (tableName === 'interview-pipeline' && ('date_recommend_expires' in body || body.ward_member_id)) {
+      const cur = await db.prepare('SELECT ward_member_id FROM interview_pipeline WHERE id = ?').bind(recordId).first<{ ward_member_id: number | null }>();
+      if ('date_recommend_expires' in body || cur?.ward_member_id || body.ward_member_id) await saveRecommendToMember(body, cur?.ward_member_id ?? null);
+    }
 
     // Bishopric meetings: typing a different name for a rotation assignment takes it out
     // of the rotation, so the name no longer follows the role.
@@ -170,7 +207,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
         ).bind(new Date().toISOString(), row.calling_id).run().catch(() => {}));
       }
     }
-    return json(updated);
+    return json(updated ? (await withMemberRecommend([updated]))[0] : updated);
   }
 
   if (method === 'DELETE' && recordId) {
