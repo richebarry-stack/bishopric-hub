@@ -161,9 +161,9 @@ function computeYouthAge(birthDate: string, now: Date): number | null {
  * times — so new rows default assigned_to to the bishop as a starting point; the
  * bishopric reassigns to the counselor for the 12-15 group's alternate interview.
  * Adopts a matching unlinked legacy row by name if one exists, otherwise creates a
- * new one. Never touches status/dates/assigned_to on already-existing rows. */
-export async function syncYouthInterviews(db: D1Database): Promise<JobResult> {
-  const now = new Date();
+ * new one. Never touches status/dates/assigned_to on already-existing rows.
+ * In June, removes the row of anyone 18 or older; an 18-year-old never gets a new row. */
+export async function syncYouthInterviews(db: D1Database, now = new Date()): Promise<JobResult> {
   const nowIso = now.toISOString();
 
   const membersResult = await db.prepare(
@@ -188,6 +188,20 @@ export async function syncYouthInterviews(db: D1Database): Promise<JobResult> {
   const changes: string[] = [];
   let created = 0, updated = 0, linked = 0;
 
+  // Each June (the end of the school year), anyone 18 or older leaves the youth list.
+  const removedIds = new Set<number>();
+  if (now.getMonth() === 5) {
+    const linkedRows = await db.prepare(
+      "SELECT ip.id, ip.member, wm.birth_date FROM interview_pipeline ip JOIN ward_members wm ON wm.id = ip.ward_member_id WHERE ip.type_of_interview IN ('Youth 12-15', 'Youth 16-17') AND wm.birth_date IS NOT NULL AND wm.birth_date != ''"
+    ).all<{ id: number; member: string; birth_date: string }>();
+    for (const r of linkedRows.results) {
+      if (computeAge(r.birth_date, now) < 18) continue;
+      stmts.push(db.prepare('DELETE FROM interview_pipeline WHERE id = ?').bind(r.id));
+      changes.push(`${r.member}: removed (18, June)`);
+      removedIds.add(r.id);
+    }
+  }
+
   for (const wm of membersResult.results) {
     const age = computeYouthAge(wm.birth_date, now);
     if (age === null || age < 12) continue;
@@ -195,6 +209,7 @@ export async function syncYouthInterviews(db: D1Database): Promise<JobResult> {
     const legalName = wm.first_name ? `${wm.last_name}, ${wm.first_name}` : wm.last_name;
 
     const linkedRow = linkedByWardMemberId.get(wm.id);
+    if (linkedRow && removedIds.has(linkedRow.id)) continue;
     if (linkedRow) {
       if (linkedRow.type_of_interview !== type || linkedRow.member !== legalName) {
         stmts.push(db.prepare('UPDATE interview_pipeline SET type_of_interview = ?, member = ?, updated_at = ? WHERE id = ?').bind(type, legalName, nowIso, linkedRow.id));
@@ -206,6 +221,8 @@ export async function syncYouthInterviews(db: D1Database): Promise<JobResult> {
       continue;
     }
 
+    // An 18-year-old's row is never re-created once it's been removed (in June, or by hand).
+    if (age >= 18) continue;
     const unlinkedRow = unlinkedByName.get(legalName.trim().toLowerCase());
     if (unlinkedRow) {
       stmts.push(db.prepare('UPDATE interview_pipeline SET ward_member_id = ?, type_of_interview = ?, updated_at = ? WHERE id = ?').bind(wm.id, type, nowIso, unlinkedRow.id));
@@ -222,7 +239,7 @@ export async function syncYouthInterviews(db: D1Database): Promise<JobResult> {
   }
 
   if (stmts.length > 0) await db.batch(stmts);
-  return { ok: true, created, updated, linked, changes };
+  return { ok: true, created, updated, linked, removed: removedIds.size, changes };
 }
 
 /** Keeps a "Setting Apart" interview_pipeline row in sync with every calling_pipeline
