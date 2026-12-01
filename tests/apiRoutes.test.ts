@@ -349,15 +349,16 @@ test('interviews: linked rows show and save the ward member recommend; unlinked 
 test('youth interviews: in June anyone 18 or older is removed and not added back', async () => {
   const { syncYouthInterviews } = await import('../functions/api/jobs');
   const api = createApi();
+  const db = api.DB as unknown as Parameters<typeof syncYouthInterviews>[0];
   const add = (first: string, birth: string) => Number(api.DB.raw.prepare(
     "INSERT INTO ward_members (first_name, last_name, active, birth_date) VALUES (?, 'Test', 1, ?)").run(first, birth).lastInsertRowid);
   add('Grad', '2009-03-10'); // 18 by June 2027
   add('Summer', '2009-07-10'); // still 17 in June 2027
-  await syncYouthInterviews(api.DB as any, new Date(2027, 0, 15, 12)); // both 17 in January // eslint-disable-line @typescript-eslint/no-explicit-any
+  await syncYouthInterviews(db, new Date(2027, 0, 15, 12)); // both 17 in January
   const names = () => (api.DB.raw.prepare("SELECT member FROM interview_pipeline WHERE type_of_interview LIKE 'Youth%' ORDER BY member").all() as { member: string }[]).map(r => r.member);
   assert.deepEqual(names(), ['Test, Grad', 'Test, Summer']);
-  await syncYouthInterviews(api.DB as any, new Date(2027, 5, 2, 12)); // eslint-disable-line @typescript-eslint/no-explicit-any
+  await syncYouthInterviews(db, new Date(2027, 5, 2, 12));
   assert.deepEqual(names(), ['Test, Summer']);
-  await syncYouthInterviews(api.DB as any, new Date(2027, 6, 2, 12)); // eslint-disable-line @typescript-eslint/no-explicit-any
+  await syncYouthInterviews(db, new Date(2027, 6, 2, 12));
   assert.deepEqual(names(), ['Test, Summer']);
 });
