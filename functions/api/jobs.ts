@@ -385,7 +385,8 @@ const RECOMMEND_TYPE_TO_INTERVIEW_TYPE: Record<string, string> = { Endowed: 'End
  * ward_members.recommend_expires on it. Every resync also removes a linked row for anyone who no longer
  * belongs on the list: recommend renewed to a date beyond the 2-month horizon
  * (a fresh issuance is always 1-2 years out), recommend type/date cleared, the
- * member went inactive, or they aged into the youth interview track instead. */
+ * member went inactive, or they're still in the youth program (youth age, or they
+ * still have a Youth Interviews row — an 18-year-old stays there until it's deleted). */
 export async function syncTempleRecommendInterviews(db: D1Database): Promise<JobResult> {
   const now = new Date();
   const cutoff = new Date(now); cutoff.setMonth(cutoff.getMonth() + 2);
@@ -398,6 +399,15 @@ export async function syncTempleRecommendInterviews(db: D1Database): Promise<Job
     'SELECT id, first_name, last_name, active, birth_date, recommend_type, recommend_expires, recommend_interview_synced_expires FROM ward_members'
   ).all<{ id: number; first_name: string; last_name: string; active: number; birth_date: string | null; recommend_type: string | null; recommend_expires: string | null; recommend_interview_synced_expires: string | null }>();
   const membersById = new Map(membersResult.results.map(m => [m.id, m]));
+
+  // Still in the youth program: of youth age, or still has a Youth Interviews row (an
+  // 18-year-old stays there until the bishopric deletes that row).
+  const youthRows = await db.prepare(
+    "SELECT DISTINCT ward_member_id FROM interview_pipeline WHERE ward_member_id IS NOT NULL AND type_of_interview IN ('Youth 12-15', 'Youth 16-17')"
+  ).all<{ ward_member_id: number }>();
+  const hasYouthRow = new Set(youthRows.results.map(r => r.ward_member_id));
+  const inYouthProgram = (wm: { id: number; birth_date: string | null }) =>
+    hasYouthRow.has(wm.id) || (!!wm.birth_date && computeYouthAge(wm.birth_date, now) !== null);
 
   const existingResult = await db.prepare(
     "SELECT id, ward_member_id, type_of_interview, date_recommend_expires, with_stake FROM interview_pipeline WHERE ward_member_id IS NOT NULL AND type_of_interview IN ('Endowed Temple Rec', 'Limited')"
@@ -417,7 +427,7 @@ export async function syncTempleRecommendInterviews(db: D1Database): Promise<Job
   // cleared, aged into youth) or is simply outside the time horizon.
   for (const row of existingResult.results) {
     const wm = membersById.get(row.ward_member_id);
-    const isYouth = !!wm?.birth_date && computeYouthAge(wm.birth_date, now) !== null;
+    const isYouth = !!wm && inYouthProgram(wm);
     const interviewType = wm?.recommend_type ? RECOMMEND_TYPE_TO_INTERVIEW_TYPE[wm.recommend_type] : undefined;
     const validOwner = !!wm && !!wm.active && !isYouth && interviewType === row.type_of_interview && !!wm.recommend_expires;
 
@@ -454,7 +464,7 @@ export async function syncTempleRecommendInterviews(db: D1Database): Promise<Job
     if (!wm.active || !wm.recommend_type || !wm.recommend_expires) continue;
     const interviewType = RECOMMEND_TYPE_TO_INTERVIEW_TYPE[wm.recommend_type];
     if (!interviewType) continue;
-    if (wm.birth_date && computeYouthAge(wm.birth_date, now) !== null) continue;
+    if (inYouthProgram(wm)) continue;
     if (existingByKey.has(`${wm.id}|${interviewType}`)) continue; // already handled in pass 1
 
     const expiresMonth = wm.recommend_expires.slice(0, 7);

@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 1, 2026',
               items: [
+                'Adult Temple Interviews: 18-year-olds still in the youth program (they still have a Youth Interviews row) are no longer listed. Deleting their Youth Interviews row moves them to Adult Temple Interviews at the next sync.',
                 'Covenant Path: part-member households now say whose spouse isn’t a member when it isn’t the head couple’s (LCR lists a household when anyone in it has a non-member spouse, such as a parent living with them or a married child).',
               ],
             },
