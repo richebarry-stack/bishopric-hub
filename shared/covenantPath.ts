@@ -128,6 +128,46 @@ function nameKeys(m: CovenantMember): string[] {
   return keys.map(k => k.trim().toLowerCase());
 }
 
+/** "Last, First Middle" → "last|first" (first word of the first name), for loose name matches. */
+function looseKey(name: string): string {
+  const [last, first = ''] = name.split(',').map(s => s.trim().toLowerCase());
+  return `${last}|${first.split(/\s+/)[0]}`;
+}
+const memberLooseKeys = (m: CovenantMember) => [
+  looseKey(`${m.last_name}, ${m.first_name}`),
+  looseKey(`${(m.preferred_last_name || m.last_name)}, ${(m.preferred_first_name || m.first_name)}`),
+];
+
+/**
+ * LCR's relationships for a part-member household. LCR lists a household when anyone in it
+ * has a non-member spouse, even someone other than the head couple (a parent living with
+ * them, a married child). When the head couple are both members married to each other,
+ * "Spouse" becomes "spouse of <who>" for the household members whose spouse isn't on the roster.
+ */
+export function describePartMember(h: PartMemberHousehold, allMembers: CovenantMember[]): string {
+  const relationships = h.relationships.split(/;\s*/).map(s => s.trim()).filter(Boolean);
+  if (!relationships.some(r => /^spouse$/i.test(r))) return relationships.join('; ');
+  const [surname, firstsText = ''] = h.household.split(',').map(s => s.trim().toLowerCase());
+  const firsts = firstsText.split('&').map(s => s.trim().split(/\s+/)[0]).filter(Boolean);
+  const onRoster = new Set(allMembers.flatMap(memberLooseKeys));
+  // The roster household whose head matches LCR's household name.
+  const group = allMembers.filter(m => {
+    if (!m.head_of_house) return false;
+    const [last, first] = looseKey(m.head_of_house).split('|');
+    return last === surname && firsts.includes(first);
+  });
+  const couple = group.filter(m => m.last_name.trim().toLowerCase() === surname &&
+    memberLooseKeys(m).some(k => firsts.includes(k.split('|')[1])));
+  const coupleKeys = new Set(couple.flatMap(memberLooseKeys));
+  const coupleMarried = firsts.length >= 2 && couple.length >= 2 &&
+    couple.every(m => !!m.spouse_name && coupleKeys.has(looseKey(m.spouse_name)));
+  if (!coupleMarried) return relationships.join('; ');
+  const others = group.filter(m => !couple.includes(m) && m.spouse_name && !onRoster.has(looseKey(m.spouse_name)))
+    .map(m => `${(m.preferred_first_name || m.first_name).trim()} ${(m.preferred_last_name || m.last_name).trim()}`);
+  if (others.length === 0) return relationships.join('; ');
+  return relationships.map(r => /^spouse$/i.test(r) ? `Spouse of ${others.join(', ')}` : r).join('; ');
+}
+
 export function buildCovenantPath(
   allMembers: CovenantMember[],
   partMemberHouseholds: PartMemberHousehold[],
@@ -208,7 +248,8 @@ export function buildCovenantPath(
     .map(([head, list]) => ({ key: `household:${head}`, name: head, detail: `${list.length} ${list.length === 1 ? 'member' : 'members'}` }));
 
   const partMember: CovenantItem[] = partMemberHouseholds.map(h => ({
-    key: `household:${h.household}`, name: h.household, detail: `Non-member: ${h.relationships || 'not listed'}`,
+    key: `household:${h.household}`, name: h.household,
+    detail: `Non-member: ${describePartMember(h, allMembers) || 'not listed'}`,
   }));
 
   return [
@@ -220,7 +261,7 @@ export function buildCovenantPath(
     { id: 'married-not-sealed', title: 'Married but not sealed', description: 'Couples with both spouses in the ward who aren’t sealed to each other.', items: sorted(marriedNotSealed) },
     { id: 'no-recommend', title: 'Endowed without a current recommend', description: 'Endowed members whose recommend has expired or isn’t on record.', items: sorted(noRecommend) },
     { id: 'mission-age', title: 'Mission-age young men', description: 'Turning 18 within a year, or single men 18–25 who haven’t served. People already on the Missionary Pipeline aren’t listed.', items: sorted(missionAge) },
-    { id: 'part-member', title: 'Part-member households', description: 'From LCR’s Part-Member Households report.', items: sorted(partMember) },
+    { id: 'part-member', title: 'Part-member households', description: 'From LCR’s Part-Member Households report. LCR includes a household when anyone in it has a non-member spouse; when that isn’t the head couple, it says whose spouse.', items: sorted(partMember) },
     { id: 'no-mp-holder', title: 'Households without a Melchizedek Priesthood holder', description: 'Useful for ministering assignments.', items: sorted(noMp) },
   ];
 }

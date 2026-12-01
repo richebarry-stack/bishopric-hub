@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCovenantPath, ageOn, officeRank, DEFAULT_COVENANT_SETTINGS, type CovenantMember } from '../shared/covenantPath';
+import { buildCovenantPath, describePartMember, ageOn, officeRank, DEFAULT_COVENANT_SETTINGS, type CovenantMember } from '../shared/covenantPath';
 
 const TODAY = '2026-11-13';
 let nextId = 1;
@@ -69,4 +69,22 @@ test('households without a Melchizedek Priesthood holder', () => {
     person({ first_name: 'Ida', head_of_house: 'Jones, Ida' }),
   ];
   assert.deepEqual(listFor(members, 'no-mp-holder'), ['Jones, Ida']);
+});
+
+test('part-member households say whose spouse when the head couple are both members', () => {
+  const hh = 'Reed, Ken';
+  const members = [
+    person({ first_name: 'Ken', last_name: 'Reed', spouse_name: 'Reed, Amy Lou', head_of_house: hh }),
+    person({ first_name: 'Amy', last_name: 'Reed', spouse_name: 'Reed, Ken', head_of_house: hh }),
+    person({ first_name: 'Rosa', last_name: 'Vega', spouse_name: 'Vega, Tomas', head_of_house: hh }),
+    person({ first_name: 'Lia', last_name: 'Park', spouse_name: 'Park, Sam', head_of_house: 'Park, Lia' }),
+  ];
+  assert.equal(describePartMember({ household: 'Reed, Ken & Amy', relationships: 'Spouse' }, members), 'Spouse of Rosa Vega');
+  assert.equal(describePartMember({ household: 'Reed, Ken & Amy', relationships: 'Children Under Age 18; Spouse' }, members),
+    'Children Under Age 18; Spouse of Rosa Vega');
+  // The head's own spouse isn't a member: unchanged.
+  assert.equal(describePartMember({ household: 'Park, Sam & Lia', relationships: 'Spouse' }, members), 'Spouse');
+  const item = buildCovenantPath(members, [{ household: 'Reed, Ken & Amy', relationships: 'Spouse' }], new Set(), DEFAULT_COVENANT_SETTINGS, TODAY)
+    .find(c => c.id === 'part-member')!.items[0];
+  assert.equal(item.detail, 'Non-member: Spouse of Rosa Vega');
 });

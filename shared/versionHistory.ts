@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 1, 2026',
+              items: [
+                'Covenant Path: part-member households now say whose spouse isn’t a member when it isn’t the head couple’s (LCR lists a household when anyone in it has a non-member spouse, such as a parent living with them or a married child).',
+              ],
+            },
+            {
               date: 'Nov 29, 2026',
               items: [
                 'Not Attending Classes: also lists households where only some members attend, in a separate Some attending section naming who hasn’t been present and who has (on screen and the printout). Members whose last name differs from the household’s show their full name.',
