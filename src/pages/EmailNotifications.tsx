@@ -90,46 +90,56 @@ function SyncRun({ run }: { run: LcrSyncRun }) {
           <span className="text-red-600 text-xs" title={run.error || undefined}>✗ Failed{run.error ? `: ${run.error}` : ''}</span>
         )}
       </div>
-      {!!run.success && (
-        <div className="mt-1 text-xs text-gray-500 space-y-0.5">
-          <p>Roster: {run.roster_created ?? 0} created, {run.roster_filled ?? 0} filled in{parseNames(run.roster_missing).length > 0 ? `, ${parseNames(run.roster_missing).length} missing from LCR` : ''}</p>
-          <NameList label="Created" names={parseNames(run.roster_created_names)} />
-          <NameList label="Filled in" names={parseNames(run.roster_filled_names)} />
-          <NameList label="Missing from LCR roster" names={parseNames(run.roster_missing)} />
-          {unmatchedUsers.length > 0 && (
-            <p className="text-red-600">
-              <span className="font-medium">⚠ {unmatchedUsers.length} hub account name{unmatchedUsers.length === 1 ? '' : 's'} not found in the LCR roster</span> — assignments typed from LCR names won&apos;t reach them: {unmatchedUsers.join(', ')}
-            </p>
-          )}
-          <p>Recommends: {run.recommend_updated ?? 0} changed{parseNames(run.recommend_unmatched).length > 0 ? `, ${parseNames(run.recommend_unmatched).length} unmatched` : ''}</p>
-          <NameList label="Recommends changed" names={parseRecommendChanged(run.recommend_changed)} />
-          <NameList label="Unmatched recommends" names={parseNames(run.recommend_unmatched)} />
-          <p>Stake activations: {run.stake_flagged ?? 0} flagged, {run.stake_cleared ?? 0} cleared{parseNames(run.stake_unmatched).length > 0 ? `, ${parseNames(run.stake_unmatched).length} unmatched` : ''}</p>
-          <NameList label="Flagged as with the stake" names={parseNames(run.stake_flagged_names)} />
-          <NameList label="Cleared (activated)" names={parseNames(run.stake_cleared_names)} />
-          <NameList label="Unmatched stake activations" names={parseNames(run.stake_unmatched)} />
-          <p>Callings: {run.callings_created ?? 0} created, {run.callings_updated ?? 0} updated, {run.callings_released ?? 0} released{parseNames(run.callings_unmatched).length > 0 ? `, ${parseNames(run.callings_unmatched).length} unmatched` : ''}</p>
-          <NameList label="Calling Pipeline entries changed" names={parseChanged(run.callings_changed, 'calling')} />
-          <NameList label="All calling changes in LCR" names={parseChanged(run.callings_lcr_changed, 'calling')} />
-          <NameList label="Unmatched callings" names={parseNames(run.callings_unmatched)} />
-          <p>Missionary status: {run.missionary_created ?? 0} created, {run.missionary_updated ?? 0} updated{parseNames(run.missionary_unmatched).length > 0 ? `, ${parseNames(run.missionary_unmatched).length} unmatched` : ''}</p>
-          <NameList label="Missionary status changed" names={parseChanged(run.missionary_changed, 'section')} />
-          <NameList label="Unmatched missionaries" names={parseNames(run.missionary_unmatched)} />
-          {run.ordinances_updated !== null && run.ordinances_updated !== undefined && (
-            <p>Ordinances: {run.ordinances_updated} updated{parseNames(run.ordinances_unmatched).length > 0 ? `, ${parseNames(run.ordinances_unmatched).length} unmatched` : ''}</p>
-          )}
-          <NameList label="Ordinances changed" names={parseNames(run.ordinances_changed)} />
-          <NameList label="Unmatched ordinance rows" names={parseNames(run.ordinances_unmatched)} />
-          {run.attendance_matched !== null && run.attendance_matched !== undefined && (
-            <p>Class attendance: {run.attendance_matched} on the rolls{parseNames(run.attendance_unmatched ?? null).length > 0 ? `, ${parseNames(run.attendance_unmatched ?? null).length} unmatched` : ''}</p>
-          )}
-          <NameList label="Unmatched attendance names" names={parseNames(run.attendance_unmatched ?? null)} />
-          {run.moves_added !== null && run.moves_added !== undefined && (
-            <p>Moves: {parseNames(run.moves_added).length} added to the bishopric meeting</p>
-          )}
-          <NameList label="Added" names={parseNames(run.moves_added ?? null)} />
-        </div>
+      {!!run.success && <SyncRunDetails run={run} unmatchedUsers={unmatchedUsers} />}
+    </div>
+  );
+}
+
+/** "2 created, 1 updated" from the non-zero counts, plus how many were unmatched. */
+function countsText(parts: [number | null | undefined, string][], unmatched = 0): string {
+  const shown = parts.filter(([n]) => (n ?? 0) > 0).map(([n, label]) => `${n} ${label}`);
+  if (unmatched > 0) shown.push(`${unmatched} unmatched`);
+  return shown.join(', ');
+}
+
+/** One sync run's changes: only the categories where something changed (or needs a look). */
+function SyncRunDetails({ run, unmatchedUsers }: { run: LcrSyncRun; unmatchedUsers: string[] }) {
+  const n = (json: string | null | undefined) => parseNames(json ?? null);
+  type Section = { title: string; summary: string; lists: [string, string[]][] };
+  const allSections: Section[] = [
+    { title: 'Roster', summary: countsText([[run.roster_created, 'created'], [run.roster_filled, 'filled in'], [n(run.roster_missing).length, 'missing from LCR']]),
+      lists: [['Created', n(run.roster_created_names)], ['Filled in', n(run.roster_filled_names)], ['Missing from LCR roster', n(run.roster_missing)]] },
+    { title: 'Recommends', summary: countsText([[run.recommend_updated, 'changed']], n(run.recommend_unmatched).length),
+      lists: [['Recommends changed', parseRecommendChanged(run.recommend_changed)], ['Unmatched recommends', n(run.recommend_unmatched)]] },
+    { title: 'Stake activations', summary: countsText([[run.stake_flagged, 'flagged'], [run.stake_cleared, 'cleared']], n(run.stake_unmatched).length),
+      lists: [['Flagged as with the stake', n(run.stake_flagged_names)], ['Cleared (activated)', n(run.stake_cleared_names)], ['Unmatched stake activations', n(run.stake_unmatched)]] },
+    { title: 'Callings', summary: countsText([[run.callings_created, 'created'], [run.callings_updated, 'updated'], [run.callings_released, 'released']], n(run.callings_unmatched).length),
+      lists: [['Calling Pipeline entries changed', parseChanged(run.callings_changed, 'calling')], ['All calling changes in LCR', parseChanged(run.callings_lcr_changed, 'calling')], ['Unmatched callings', n(run.callings_unmatched)]] },
+    { title: 'Missionary status', summary: countsText([[run.missionary_created, 'created'], [run.missionary_updated, 'updated']], n(run.missionary_unmatched).length),
+      lists: [['Missionary status changed', parseChanged(run.missionary_changed, 'section')], ['Unmatched missionaries', n(run.missionary_unmatched)]] },
+    { title: 'Ordinances', summary: countsText([[run.ordinances_updated, 'updated']], n(run.ordinances_unmatched).length),
+      lists: [['Ordinances changed', n(run.ordinances_changed)], ['Unmatched ordinance rows', n(run.ordinances_unmatched)]] },
+    { title: 'Class attendance', summary: countsText([], n(run.attendance_unmatched).length),
+      lists: [['Unmatched attendance names', n(run.attendance_unmatched)]] },
+    { title: 'Moves', summary: n(run.moves_added).length > 0 ? `${n(run.moves_added).length} added to the bishopric meeting` : '',
+      lists: [['Added', n(run.moves_added)]] },
+  ];
+  const sections = allSections.filter(sec => sec.summary || sec.lists.some(([, names]) => names.length > 0));
+
+  return (
+    <div className="mt-1 text-xs text-gray-500 space-y-0.5">
+      {unmatchedUsers.length > 0 && (
+        <p className="text-red-600">
+          <span className="font-medium">⚠ {unmatchedUsers.length} hub account name{unmatchedUsers.length === 1 ? '' : 's'} not found in the LCR roster</span> — assignments typed from LCR names won&apos;t reach them: {unmatchedUsers.join(', ')}
+        </p>
       )}
+      {sections.length === 0 && unmatchedUsers.length === 0 && <p>No updates found.</p>}
+      {sections.map(sec => (
+        <div key={sec.title}>
+          {sec.summary && <p>{sec.title}: {sec.summary}</p>}
+          {sec.lists.map(([label, names]) => <NameList key={label} label={label} names={names} />)}
+        </div>
+      ))}
     </div>
   );
 }
