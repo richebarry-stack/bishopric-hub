@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 1, 2026',
               items: [
+                'LCR Sync History: each run lists only the categories where something changed (or a name didn’t match); a run with no changes says “No updates found.”',
                 'Not Attending Classes: class attendance now syncs from LCR weekly on Mondays instead of every night.',
                 'Youth Interviews: each June, anyone 18 or older is removed from the list automatically (and then shows on Adult Temple Interviews when their recommend is due). A removed 18-year-old isn’t added back.',
                 'Adult Temple Interviews: 18-year-olds still in the youth program (they still have a Youth Interviews row) are no longer listed. Deleting their Youth Interviews row moves them to Adult Temple Interviews at the next sync.',
