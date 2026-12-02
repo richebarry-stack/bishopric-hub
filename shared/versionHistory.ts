@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 1, 2026',
               items: [
+                'Not Attending Classes: class attendance now syncs from LCR weekly on Mondays instead of every night.',
                 'Youth Interviews: each June, anyone 18 or older is removed from the list automatically (and then shows on Adult Temple Interviews when their recommend is due). A removed 18-year-old isn’t added back.',
                 'Adult Temple Interviews: 18-year-olds still in the youth program (they still have a Youth Interviews row) are no longer listed. Deleting their Youth Interviews row moves them to Adult Temple Interviews at the next sync.',
                 'Covenant Path: part-member households now say whose spouse isn’t a member when it isn’t the head couple’s (LCR lists a household when anyone in it has a non-member spouse, such as a parent living with them or a married child).',
