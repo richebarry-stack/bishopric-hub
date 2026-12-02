@@ -119,7 +119,7 @@ ${section('Nobody attending', nobody)}${section('Some attending', some)}
 
       {isLoading ? <p className="text-gray-400 text-sm">Loading...</p>
         : error ? <p className="text-red-600 text-sm">Could not load the list.</p>
-        : !data?.synced_at ? <p className="text-gray-500 text-sm text-center py-8">Class attendance hasn’t synced from LCR yet. It comes in with the nightly LCR sync.</p>
+        : !data?.synced_at ? <p className="text-gray-500 text-sm text-center py-8">Class attendance hasn’t synced from LCR yet. It comes in with the Monday LCR sync.</p>
         : (
           <>
             {shown.length === 0 && (
