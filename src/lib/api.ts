@@ -109,6 +109,10 @@ export const api = {
       }),
   },
   musicSundays: (year: number) => request<MusicSunday[]>(`/music-sundays?year=${year}`),
+  musicSheet: {
+    status: () => request<{ configured: boolean; status: MusicSheetStatus | null }>('/music-sheet/status'),
+    newToken: () => request<{ token: string; sync_url: string }>('/music-sheet/token', { method: 'POST' }),
+  },
   wardName: {
     get: () => request<{ wardName: string }>('/ward-name'),
     save: (wardName: string) =>
@@ -519,6 +523,7 @@ export interface WcDiscussionTopic {
 }
 
 /** What the hub knows about a Sunday, for labels on the Sacrament Music page. */
+export interface MusicSheetStatus { at: string; changed_at: string | null; changes: string[] }
 export interface MusicSunday { date: string; is_fast_sunday: number | null; no_meeting: number | null; theme: string | null }
 
 export interface SacramentMusic {
