@@ -362,3 +362,30 @@ test('youth interviews: in June anyone 18 or older is removed and not added back
   await syncYouthInterviews(db, new Date(2027, 6, 2, 12));
   assert.deepEqual(names(), ['Test, Summer']);
 });
+
+test('music sheet sync: token required, fills blanks only', async () => {
+  const api = createApi();
+  const admin = api.addUser({ role: 'admin' });
+  const member = api.addUser();
+  assert.equal((await api.call('POST', '/api/music-sheet/token', { user: member })).status, 403);
+  const { data } = await api.call('POST', '/api/music-sheet/token', { user: admin });
+  assert.match(data.sync_url, /\/api\/music-sheet\/sync$/);
+  const send = (token: string) => onRequestWithHeader(api, token);
+  async function onRequestWithHeader(a: typeof api, token: string) {
+    const { onRequest } = await import('../functions/api/[[route]]');
+    const request = new Request('https://hub.test/api/music-sheet/sync', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Sync-Token': token },
+      body: JSON.stringify({ sheets: [{ name: '2099', values: [['', 'Organist/Chorister', 'Organist/Chorister', 'Opening', 'Sacrament', 'Rest/Special', 'Closing'], ['March', '', '', '', '', '', ''], ['1', 'Ann', 'Bo', '#1', '#2', '', '#3']] }] }),
+    });
+    const ctx = { request, env: { DB: a.DB }, params: { route: ['music-sheet', 'sync'] }, waitUntil: () => {} } as unknown as Parameters<typeof onRequest>[0];
+    return onRequest(ctx);
+  }
+  assert.equal((await send('wrong')).status, 401);
+  const res = await send(data.token);
+  assert.equal(res.status, 200);
+  const row = api.DB.raw.prepare("SELECT organist, chorister, opening_hymn, updated_by FROM sacrament_music WHERE meeting_date = '2099-03-01'").get() as Record<string, string>;
+  assert.deepEqual({ ...row }, { organist: 'Ann', chorister: 'Bo', opening_hymn: '#1', updated_by: 'Music sheet' });
+  const status = await api.call('GET', '/api/music-sheet/status', { user: admin });
+  assert.equal(status.data.configured, true);
+  assert.equal(status.data.status.changes.length, 1);
+});

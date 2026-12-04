@@ -14,6 +14,7 @@ import { handleAutomation } from './_lib/automation';
 import { handleLcrSync } from './_lib/lcrSync';
 import { handleReports } from './_lib/reports';
 import { handleCrud } from './_lib/crud';
+import { handleMusicSheet, handleMusicSheetPublic } from './_lib/musicSheet';
 
 export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, env, params, waitUntil } = context;
@@ -28,7 +29,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   };
 
   // No session needed (users checks its own).
-  for (const handle of [handleAuth, handlePublic, handleUsers]) {
+  for (const handle of [handleAuth, handlePublic, handleMusicSheetPublic, handleUsers]) {
     const res = await handle(ctx);
     if (res) return res;
   }
@@ -37,7 +38,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (!session) return json({ error: 'Unauthorized' }, 401);
   await maybeRunDailyJobs(ctx, session);
 
-  for (const handle of [handleAccount, handleAdmin, handleHubAccess, handleAutomation, handleLcrSync, handleReports]) {
+  for (const handle of [handleAccount, handleAdmin, handleMusicSheet, handleHubAccess, handleAutomation, handleLcrSync, handleReports]) {
     const res = await handle(ctx, session);
     if (res) return res;
   }

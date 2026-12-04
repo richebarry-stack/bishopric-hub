@@ -125,7 +125,9 @@ export function parseDateBlock(grid: string[][], year: number, startMonth?: numb
   const patches: Record<string, MusicPatch> = {};
   const skipped: string[] = [];
   const width = Math.max(...grid.map(r => r.length));
-  let cols: (MusicField | 'people' | null)[] = width >= 6
+  let cols: (MusicField | 'people' | null)[] = width >= 7
+    ? [null, 'people', 'people', 'opening_hymn', 'sacrament_hymn', 'rest_special', 'closing_hymn']
+    : width >= 6
     ? [null, 'people', 'opening_hymn', 'sacrament_hymn', 'rest_special', 'closing_hymn']
     : [null, 'opening_hymn', 'sacrament_hymn', 'rest_special', 'closing_hymn'];
   let month: number | null = startMonth ?? null;
@@ -157,10 +159,14 @@ export function parseDateBlock(grid: string[][], year: number, startMonth?: numb
     lastDay = day;
     const key = `${y}-${pad(mo + 1)}-${pad(day)}`;
     const patch: MusicPatch = patches[key] || {};
+    // Two Organist/Chorister columns (the 2026 layout): the first is the organist, the second the chorister.
+    const peopleCols = cols.flatMap((f, i) => (f === 'people' ? [i] : []));
     cols.forEach((field, i) => {
       const value = (row[i] || '').trim();
       if (!field || !value) return;
-      if (field === 'people') {
+      if (field === 'people' && peopleCols.length === 2) {
+        patch[i === peopleCols[0] ? 'organist' : 'chorister'] = value.replace(/\s+/g, ' ');
+      } else if (field === 'people') {
         const p = splitPeople(value);
         if (p.organist) patch.organist = p.organist;
         if (p.chorister) patch.chorister = p.chorister;

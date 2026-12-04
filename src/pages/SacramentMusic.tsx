@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, type SacramentMusic as MusicRow } from '../lib/api';
 import { useTable } from '../lib/useTable';
 import { toast } from '../lib/toast';
+import MusicSheetSync from '../components/MusicSheetSync';
 import {
   MUSIC_FIELDS, type MusicField, type MusicPatch,
   parseTsv, splitPeople, hasDateColumn, parseDateBlock, parseCellBlock,
@@ -166,6 +167,8 @@ export default function SacramentMusic() {
           <button type="button" onClick={() => { scrolled.current = true; setYear(y => y + 1); }} className="px-2 py-1 rounded-md border border-gray-300 text-sm hover:bg-gray-50" aria-label="Next year">›</button>
         </div>
       </div>
+
+      <MusicSheetSync />
 
       <div className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900 space-y-1">
         <p><b>Pasting from the spreadsheet:</b> copy rows <i>including the date column</i> (with or without the month rows), click any cell here, and paste. Each row lands on its own Sunday by date. Blank cells are skipped, so nothing already here is erased.</p>

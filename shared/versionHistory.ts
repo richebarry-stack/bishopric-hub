@@ -6,6 +6,13 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 4, 2026',
+              items: [
+                'Sacrament Music: syncs automatically from the ward’s music Google Sheet, on every edit to the sheet and once an hour. Only blank fields on upcoming Sundays are filled in, so nothing typed in the hub is overwritten. Admins set it up with Set up sheet sync on the page.',
+                'Sacrament Music: pasting from the 2026 sheet (separate Organist and Chorister columns) now puts the chorister in Chorister instead of over the organist.',
+              ],
+            },
+            {
               date: 'Dec 1, 2026',
               items: [
                 'LCR Sync History: each run lists only the categories where something changed (or a name didn’t match); a run with no changes says “No updates found.”',
