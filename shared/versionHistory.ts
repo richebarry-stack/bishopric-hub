@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 6, 2026',
+              items: [
+                'Fixed: on the Ward Council Dashboard, the From the Bishopric list was repeated inside every Upcoming Events row. It’s now its own card again.',
+              ],
+            },
+            {
               date: 'Dec 4, 2026',
               items: [
                 'Sacrament Music: syncs automatically from the ward’s music Google Sheet, on every edit to the sheet and once an hour. Only blank fields on upcoming Sundays are filled in, so nothing typed in the hub is overwritten. Admins set it up with Set up sheet sync on the page.',

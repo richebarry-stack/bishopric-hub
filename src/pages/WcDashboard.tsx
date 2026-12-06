@@ -414,21 +414,21 @@ export default function WcDashboard() {
                       {cfg.events.showDate && (
                         <span className="text-xs text-gray-400 whitespace-nowrap">{formatDate(e.dates)}</span>
                       )}
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          )}
 
           {cfg.covenantPath.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
                 <span className="text-xs font-bold uppercase tracking-widest text-gray-400">From the Bishopric</span>
-                <Link to="/wc-discussion-topics" className="text-xs text-blue-400 hover:text-blue-600">↗</Link>
+                <Link to="/wc-discussion-topics" className="text-xs text-emerald-500 hover:text-emerald-700">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-1 min-h-0">
                 <CouncilCovenantAgenda textClass={FONT_SIZE_CLASS[cfg.covenantPath.fontSize]} />
-              </div>
-            </div>
-          )}
-                    </div>
-                  ))
-                }
               </div>
             </div>
           )}
