@@ -12,6 +12,7 @@ export const NAV_ITEMS: { path: string; label: string; icon: string; adminOnly?:
   { path: '/member-care', label: 'New & Returning Members', icon: '✚' },
   { path: '/welfare', label: 'Welfare Follow-up', icon: '🔒' },
   { path: '/funerals', label: 'Funerals', icon: '✿' },
+  { path: '/gluten-free', label: 'Gluten Free', icon: '⊘' },
   { path: '/homebound-sacrament', label: 'Homebound Sacrament', icon: '⌂' },
   { path: '/interview-booking', label: 'Interview Booking', icon: '🗓' },
   { path: '/missionary-pipeline', label: 'Missionary Pipeline', icon: '✈' },
@@ -58,6 +59,7 @@ export const WC_NAV_CATEGORIES: { label: string; items: { path: string; label: s
       { path: '/member-care',     label: 'New & Returning Members', icon: '✚' },
       { path: '/funerals',        label: 'Funerals',      icon: '✿' },
       { path: '/babies',          label: 'Babies',        icon: '◌' },
+      { path: '/gluten-free',     label: 'Gluten Free',   icon: '⊘' },
     ],
   },
   {
@@ -87,6 +89,7 @@ export const WC_NAV_CATEGORIES: { label: string; items: { path: string; label: s
 export const YC_NAV_ITEMS = [
   { path: '/youth-activities', label: 'Youth Calendar', icon: '⬡' },
   { path: '/yc-meetings', label: 'Youth Council Meetings', icon: '▦' },
+  { path: '/gluten-free', label: 'Gluten Free', icon: '⊘' },
   { path: '/help', label: 'Help', icon: '?' },
   { path: '/privacy', label: 'Privacy Policy', icon: '🔒' },
 ];
@@ -149,6 +152,7 @@ export const BH_NAV_CATEGORIES: { label: string; items: { path: string; label: s
       { path: '/funerals',             label: 'Funerals',            icon: 'ti-flower'          },
       { path: '/missionary-pipeline',  label: 'Missionary Pipeline', icon: 'ti-compass'         },
       { path: '/babies',               label: 'Babies',              icon: 'ti-baby-carriage'   },
+      { path: '/gluten-free',          label: 'Gluten Free',         icon: 'ti-wheat-off'       },
     ],
   },
   {

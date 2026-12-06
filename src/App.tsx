@@ -63,6 +63,7 @@ const InterviewBooking = lazyWithReload(() => import('./pages/InterviewBooking')
 const MemberCare = lazyWithReload(() => import('./pages/MemberCare'));
 const Welfare = lazyWithReload(() => import('./pages/Welfare'));
 const Funerals = lazyWithReload(() => import('./pages/Funerals'));
+const GlutenFree = lazyWithReload(() => import('./pages/GlutenFree'));
 const HomeboundSacrament = lazyWithReload(() => import('./pages/HomeboundSacrament'));
 
 const FullScreenLoading = () => (
@@ -81,7 +82,7 @@ function WcGuard({ children }: { children: React.ReactNode }) {
     '/', '/my-actions', '/my-notes', '/wc-meetings', '/wc-wins', '/wc-family-needs', '/wc-discussion-topics',
     '/current-sacrament', '/calendaring',
     '/babies', '/youth-activities', '/tasks', '/wc-members', '/hub-suggestions', '/help',
-    '/yc-meetings', '/privacy', '/member-care', '/funerals',
+    '/yc-meetings', '/privacy', '/member-care', '/funerals', '/gluten-free',
   ];
   if (!wcPaths.includes(location.pathname)) {
     return <Navigate to="/" replace />;
@@ -174,6 +175,7 @@ function AppRoutes() {
           {!isYcGuest && <Route path="/yc-meetings" element={<YcMeetings />} />}
           {!isYcGuest && <Route path="/my-actions" element={<MyActions />} />}
           {!isYcGuest && <Route path="/my-notes" element={<MyNotes />} />}
+          {!isYcGuest && <Route path="/gluten-free" element={<GlutenFree />} />}
           {!isYcGuest && <Route path="/help" element={<Help />} />}
           {!isYcGuest && <Route path="/privacy" element={<PrivacyPolicy />} />}
           <Route path="*" element={<Navigate to="/youth-activities" replace />} />
@@ -196,6 +198,7 @@ function AppRoutes() {
           <Route path="/wc-family-needs" element={<MemberNeeds />} />
           <Route path="/member-care" element={<MemberCare />} />
           <Route path="/funerals" element={<Funerals />} />
+          <Route path="/gluten-free" element={<GlutenFree />} />
           <Route path="/wc-discussion-topics" element={<WcDiscussionTopics />} />
           <Route path="/current-sacrament" element={<CurrentSacrament />} />
           <Route path="/calendaring" element={<Calendaring />} />
@@ -235,6 +238,7 @@ function AppRoutes() {
         <Route path="/member-care" element={<MemberCare />} />
         <Route path="/welfare" element={<Welfare />} />
         <Route path="/funerals" element={<Funerals />} />
+        <Route path="/gluten-free" element={<GlutenFree />} />
         <Route path="/homebound-sacrament" element={<HomeboundSacrament />} />
         <Route path="/interview-booking" element={<InterviewBooking />} />
         <Route path="/missionary-pipeline" element={<MissionaryPipeline />} />

@@ -113,6 +113,11 @@ export const api = {
     status: () => request<{ configured: boolean; status: MusicSheetStatus | null }>('/music-sheet/status'),
     newToken: () => request<{ token: string; sync_url: string }>('/music-sheet/token', { method: 'POST' }),
   },
+  glutenFree: {
+    list: () => request<GlutenFreeMember[]>('/gluten-free'),
+    set: (id: number, glutenFree: boolean) =>
+      request<{ ok: true }>(`/gluten-free/${id}`, { method: 'PUT', body: JSON.stringify({ gluten_free: glutenFree }) }),
+  },
   wardName: {
     get: () => request<{ wardName: string }>('/ward-name'),
     save: (wardName: string) =>
@@ -395,6 +400,9 @@ export interface InterviewPipeline {
   with_stake?: number;
   flagged_for_meeting?: number;
 }
+
+/** A ward member on the Gluten Free page: names only (shared with the WC and YC hubs). */
+export interface GlutenFreeMember { id: number; name: string; gluten_free: boolean; current: boolean }
 
 export interface Task {
   id: number;

@@ -397,3 +397,26 @@ test('music sheet sync: token required, fills blanks only', async () => {
   assert.equal(status.data.configured, true);
   assert.equal(status.data.status.changes.length, 1);
 });
+
+test('gluten free: the Bishopric, Ward Council and Youth Council hubs can list and mark members', async () => {
+  const api = createApi();
+  api.DB.raw.prepare("INSERT INTO ward_members (first_name, last_name, preferred_first_name, active, birth_date, phone) VALUES ('Ann', 'Doe', 'Annie', 1, '1990-01-01', '555'), ('Ben', 'Roe', '', 0, NULL, NULL)").run();
+  const bishopric = api.addUser({ hub: 'both' });
+  const wc = api.addUser({ hub: 'wc', church_role: 'Primary President' });
+  const yc = api.addUser({ hub: 'yc', church_role: 'Priests Quorum Adviser' });
+  const cal = api.addUser({ hub: 'cal', church_role: 'Ward Bulletin Specialist' });
+  const guest = api.addUser({ role: 'guest', church_role: 'yc', hub: 'yc' });
+
+  for (const u of [cal, guest]) assert.equal((await api.call('GET', '/api/gluten-free', { user: u })).status, 403);
+
+  // Names only (no birthdates or phones); moved-out members aren't offered.
+  const list = await api.call('GET', '/api/gluten-free', { user: wc });
+  assert.deepEqual(list.data, [{ id: 1, name: 'Doe, Annie', gluten_free: false, current: true }]);
+
+  assert.equal((await api.call('PUT', '/api/gluten-free/1', { user: yc, body: { gluten_free: true } })).status, 200);
+  assert.equal((await api.call('PUT', '/api/gluten-free/2', { user: bishopric, body: { gluten_free: true } })).status, 200);
+  assert.equal((await api.call('PUT', '/api/gluten-free/1', { user: wc, body: { gluten_free: 'yes' } })).status, 400);
+  const after = await api.call('GET', '/api/gluten-free', { user: bishopric });
+  assert.deepEqual(after.data.filter((m: { gluten_free: boolean }) => m.gluten_free).map((m: { name: string; current: boolean }) => [m.name, m.current]),
+    [['Doe, Annie', true], ['Roe, Ben', false]]);
+});

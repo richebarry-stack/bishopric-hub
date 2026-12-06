@@ -156,6 +156,16 @@ const WC_SECTIONS: Section[] = [
     ),
   },
   {
+    title: 'Gluten Free',
+    icon: '⊘',
+    content: (
+      <div className="space-y-2">
+        <p>Ward members who are gluten free, shared by the Bishopric, Ward Council and Youth Council hubs. Type a name in <strong>Add a ward member</strong> and pick them from the ward list; <strong>Remove</strong> takes them off. The flag stays with the member when the ward list syncs from LCR. Someone who moves out stays listed, marked “No longer on the ward list”, until removed.</p>
+        <p><strong>Print</strong> opens a letter-size list; <strong>Download PDF</strong> saves it as a PDF file. Only names are shown here.</p>
+      </div>
+    ),
+  },
+  {
     title: 'Funerals',
     icon: '✿',
     content: (
@@ -181,6 +191,16 @@ const WC_SECTIONS: Section[] = [
 ];
 
 const YC_SECTIONS: Section[] = [
+  {
+    title: 'Gluten Free',
+    icon: '⊘',
+    content: (
+      <div className="space-y-2">
+        <p>Ward members who are gluten free, shared by the Bishopric, Ward Council and Youth Council hubs. Type a name in <strong>Add a ward member</strong> and pick them from the ward list; <strong>Remove</strong> takes them off. The flag stays with the member when the ward list syncs from LCR. Someone who moves out stays listed, marked “No longer on the ward list”, until removed.</p>
+        <p><strong>Print</strong> opens a letter-size list; <strong>Download PDF</strong> saves it as a PDF file. Only names are shown here.</p>
+      </div>
+    ),
+  },
   {
     title: 'Getting Started (Youth Council)',
     icon: '⌂',
@@ -467,6 +487,16 @@ const FULL_SECTIONS: Section[] = [
     content: (
       <div className="space-y-2">
         <p>Visible to everyone in the Bishopric hub (not the Ward Council hub). Track who is receiving help (fast offering, bishop's order, self-reliance plan, referral), its status and the next follow-up date. Keep amounts and details in the Church's own systems. Follow-ups due within a week show on the Bishop's My Actions (and in his email) as "Welfare follow-up: [name]" with no other details.</p>
+      </div>
+    ),
+  },
+  {
+    title: 'Gluten Free',
+    icon: '⊘',
+    content: (
+      <div className="space-y-2">
+        <p>Ward members who are gluten free, shared by the Bishopric, Ward Council and Youth Council hubs. Type a name in <strong>Add a ward member</strong> and pick them from the ward list; <strong>Remove</strong> takes them off. The flag stays with the member when the ward list syncs from LCR. Someone who moves out stays listed, marked “No longer on the ward list”, until removed.</p>
+        <p><strong>Print</strong> opens a letter-size list; <strong>Download PDF</strong> saves it as a PDF file. Only names are shown here.</p>
       </div>
     ),
   },
