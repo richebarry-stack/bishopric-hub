@@ -404,6 +404,7 @@ export interface Task {
   done: number;
   share_with: string;
   due_date: string;
+  notes?: string | null;
   updated_at?: string;
   updated_by?: string;
 }

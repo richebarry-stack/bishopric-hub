@@ -358,7 +358,7 @@ const FULL_SECTIONS: Section[] = [
     icon: '☑',
     content: (
       <div className="space-y-2">
-        <p>Action items for the bishopric. Assign tasks to individuals and check them off when done.</p>
+        <p>Action items for the bishopric. Assign tasks to individuals and check them off when done. Click an item to add <strong>Notes</strong> (progress, details); they show under the item and are included in search.</p>
         <p><strong>Assigned To</strong> is a "Select or type name…" list of accounts — picking a name here (rather than typing it freely) is what lets the task show up correctly on that person's My Actions page.</p>
         <p>The <strong>Share with</strong> field controls which group sees the task (Bishopric, Ward Council, or Youth Council).</p>
       </div>

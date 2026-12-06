@@ -338,6 +338,7 @@ export default function YcMeetings() {
                       <span className="text-gray-800">
                         {t.task}
                         <span className="text-gray-400">{t.assigned_to ? ` — ${t.assigned_to}` : ''}{t.due_date ? ` · due ${t.due_date.slice(0, 10)}` : ''}</span>
+                        {t.notes?.trim() && <span className="block text-xs text-gray-600 whitespace-pre-wrap">{t.notes}</span>}
                       </span>
                     </li>
                   ))}
