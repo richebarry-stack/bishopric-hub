@@ -10,7 +10,12 @@ export interface ActionItem {
   source: string;
   /** What My Actions can do with the item in place (no entry = link only). */
   manage?: ManageAction;
+  /** The source row's notes, shown and editable on My Actions (not emailed). */
+  notes?: { table: NotesTable; id: number; text: string };
 }
+
+export type NotesTable = 'tasks' | 'calling-pipeline' | 'interview-pipeline' | 'babies' | 'ordinances' | 'welfare-cases';
+const notesOf = (table: NotesTable, row: { id: number; notes?: string | null }) => ({ table, id: row.id, text: row.notes || '' });
 
 /** In-place actions on My Actions. `table` is the API table name; each is a plain update of that row. */
 export type ManageAction =
@@ -68,17 +73,17 @@ const CALLING_ACTION_STATUSES = new Set(['3. Approved and assigned', '8. Need to
 export interface TaskRow { id: number; task: string; assigned_to: string; due_date: string; done: number; share_with?: string | null; notes?: string | null }
 export interface CallingRow {
   id: number; calling: string; member: string; status: string; assigned_to: string; type: string;
-  release_recorded: number; sustain_recorded: number; set_apart_recorded: number;
+  release_recorded: number; sustain_recorded: number; set_apart_recorded: number; notes?: string | null;
 }
 export interface InterviewRow {
   id: number; member: string; setup_assigned_to: string; setup_status: string; status: string; type_of_interview: string;
-  ward_member_id?: number | null;
+  ward_member_id?: number | null; notes?: string | null;
 }
 export interface RotatingRow { id: number; month: string; plan_conduct: string; primary_message: string }
-export interface BabyRow { id: number; name: string; status: string; church_record_created: number }
+export interface BabyRow { id: number; name: string; status: string; church_record_created: number; notes?: string | null }
 export interface WcMeetingRow { id: number; date: string; opening_prayer: string | null; spiritual_thought: string | null; closing_prayer: string | null }
-export interface OrdinanceRow { id: number; member_name: string; ordinance_type: string; status: string }
-export interface WelfareRow { id: number; member_name: string; status: string; next_follow_up: string | null }
+export interface OrdinanceRow { id: number; member_name: string; ordinance_type: string; status: string; notes?: string | null }
+export interface WelfareRow { id: number; member_name: string; status: string; next_follow_up: string | null; notes?: string | null }
 export interface InterviewBookingRow {
   id: number; calendar: string; date: string; start_time: string;
   reserved_by: string | null; reserved_purpose: string | null; reserved_at: string | null;
@@ -169,6 +174,7 @@ export function computeActionItems(
           detail: t.due_date ? `Due ${t.due_date.slice(0, 10)}` : undefined,
           date: t.due_date, link: '/tasks', source: 'Action Item',
           manage: { kind: 'task', table: 'tasks', id: t.id, task: t.task || '', assigned_to: t.assigned_to || '', due_date: (t.due_date || '').slice(0, 10), notes: t.notes || '' },
+          notes: notesOf('tasks', t),
         });
       }
     }
@@ -201,6 +207,7 @@ export function computeActionItems(
           id: `calling-${c.id}`, label: stripBold(c.member || '').trim() ? `${c.calling} — ${stripBold(c.member)}` : (c.calling || ''),
           detail: c.status, link: '/calling-pipeline', source: 'Calling Pipeline',
           manage: { kind: 'calling-status', table: 'calling-pipeline', id: c.id, status: c.status, type: c.type || 'Calling' },
+          notes: notesOf('calling-pipeline', c),
         });
       }
     }
@@ -213,6 +220,7 @@ export function computeActionItems(
           detail: `${i.type_of_interview} — ${i.status || 'Unassigned'}, setup ${i.setup_status || 'Not started'}`,
           link: pageForInterviewType(i.type_of_interview), source: 'Interview Setup',
           manage: { kind: 'setup-status', table: 'interview-pipeline', id: i.id, setup_status: i.setup_status || 'Not started' },
+          notes: notesOf('interview-pipeline', i),
         });
       }
     }
@@ -228,6 +236,7 @@ export function computeActionItems(
               id: `clerk-release-${c.id}`, label: `Record release in LCR: ${stripBold(c.member)}`,
               detail: c.calling, link: '/calling-pipeline', source: 'Clerk',
               manage: { kind: 'mark', table: 'calling-pipeline', id: c.id, button: 'Recorded in LCR', patch: { release_recorded: 1 } },
+              notes: notesOf('calling-pipeline', c),
             });
           }
           continue;
@@ -237,6 +246,7 @@ export function computeActionItems(
             id: `clerk-sustain-${c.id}`, label: `Record sustaining in LCR: ${stripBold(c.member)}`,
             detail: c.calling, link: '/calling-pipeline', source: 'Clerk',
             manage: { kind: 'mark', table: 'calling-pipeline', id: c.id, button: 'Recorded in LCR', patch: { sustain_recorded: 1 } },
+            notes: notesOf('calling-pipeline', c),
           });
         }
         if (!c.set_apart_recorded && c.status === '6. Set apart') {
@@ -244,6 +254,7 @@ export function computeActionItems(
             id: `clerk-setapart-${c.id}`, label: `Record setting apart in LCR: ${stripBold(c.member)}`,
             detail: c.calling, link: '/calling-pipeline', source: 'Clerk',
             manage: { kind: 'mark', table: 'calling-pipeline', id: c.id, button: 'Recorded in LCR', patch: { set_apart_recorded: 1 } },
+            notes: notesOf('calling-pipeline', c),
           });
         }
       }
@@ -254,6 +265,7 @@ export function computeActionItems(
             link: '/babies', source: 'Clerk',
             // Same as checking "Church record created" on Babies: a Blessed baby becomes Recorded.
             manage: { kind: 'mark', table: 'babies', id: b.id, button: 'Record created', patch: { church_record_created: 1, status: 'Recorded' } },
+            notes: notesOf('babies', b),
           });
         }
       }
@@ -263,6 +275,7 @@ export function computeActionItems(
             id: `clerk-ordinance-${o.id}`, label: `Record in LCR: ${o.member_name} — ${o.ordinance_type}`,
             link: '/ordinances', source: 'Clerk',
             manage: { kind: 'mark', table: 'ordinances', id: o.id, button: 'Recorded in LCR', patch: { status: 'Recorded' } },
+            notes: notesOf('ordinances', o),
           });
         }
       }
@@ -282,6 +295,7 @@ export function computeActionItems(
           detail: due < today ? `Overdue since ${due}` : `Due ${due}`,
           date: due, link: '/welfare', source: 'Welfare',
           manage: { kind: 'follow-up', table: 'welfare-cases', id: w.id, date: due },
+          notes: notesOf('welfare-cases', w),
         });
       }
     }
