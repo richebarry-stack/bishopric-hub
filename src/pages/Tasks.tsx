@@ -29,7 +29,7 @@ function AssignedToField({ value, onChange, options }: { value: string; onChange
   );
 }
 
-const EMPTY: Partial<Task> = { task: '', assigned_to: '', done: 0, share_with: '', due_date: '' };
+const EMPTY: Partial<Task> = { task: '', assigned_to: '', done: 0, share_with: '', due_date: '', notes: '' };
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const IN_3_DAYS = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
@@ -98,7 +98,7 @@ export default function Tasks() {
     if (assigneeFilter && r.assigned_to !== assigneeFilter) return false;
     if (filter) {
       const q = filter.toLowerCase();
-      return r.task?.toLowerCase().includes(q) || r.assigned_to?.toLowerCase().includes(q);
+      return r.task?.toLowerCase().includes(q) || r.assigned_to?.toLowerCase().includes(q) || !!r.notes?.toLowerCase().includes(q);
     }
     return true;
   });
@@ -148,6 +148,7 @@ export default function Tasks() {
                 className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
               <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setEditing(t)}>
                 <p className={`text-sm ${t.done ? 'line-through text-gray-400' : 'text-gray-900'}`}>{t.task}</p>
+                {t.notes?.trim() && <p className="text-xs text-gray-600 whitespace-pre-wrap line-clamp-3 mt-0.5">{t.notes}</p>}
                 <div className="flex items-center gap-2 text-xs text-gray-400 mt-0.5 flex-wrap">
                   {t.assigned_to && <span>{t.assigned_to}</span>}
                   {t.due_date && (
@@ -178,6 +179,7 @@ export default function Tasks() {
               onChange={v => setEditing({ ...editing, share_with: v })}
               options={shareWithOptions}
             />
+            <Textarea label="Notes" value={editing.notes || ''} onChange={v => setEditing({ ...editing, notes: v })} />
             <LastEdited updatedBy={editing.updated_by} updatedAt={editing.updated_at} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>

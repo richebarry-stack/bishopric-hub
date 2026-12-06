@@ -81,6 +81,14 @@ test('hub access: Ward Council only sees tasks shared with the Ward Council', as
 
   const added = await api.call('POST', '/api/tasks', { user: wc, body: { task: 'From WC' } });
   assert.equal(added.data.share_with, 'Ward Council');
+
+  // Anyone who can edit the item can add notes to it.
+  const noted = await api.call('PUT', `/api/tasks/${added.data.id}`, { user: wc, body: { notes: 'Called the family' } });
+  assert.equal(noted.status, 200);
+  const bishopricNote = await api.call('PUT', `/api/tasks/${privateTask.data.id}`, { user: bishopric, body: { notes: 'Waiting on reply' } });
+  assert.equal(bishopricNote.status, 200);
+  const all = await api.call('GET', '/api/tasks', { user: wc });
+  assert.equal(all.data.find((t: { id: number }) => t.id === added.data.id).notes, 'Called the family');
 });
 
 test('hub access: Calendar hub roles and youth calendar guests are limited to their pages', async () => {
