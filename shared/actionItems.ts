@@ -8,6 +8,9 @@ export interface ActionItem {
   date?: string;
   link: string;
   source: string;
+  /** For Action Items (tasks): the task's id and notes, so My Actions can show and edit the notes. */
+  taskId?: number;
+  notes?: string;
 }
 
 // Twin of pageForInterviewType in src/components/interviews/shared.ts — duplicated
@@ -55,7 +58,7 @@ const INTERVIEW_SCHEDULED_STATUSES = new Set([
 
 const CALLING_ACTION_STATUSES = new Set(['3. Approved and assigned', '8. Need to release']);
 
-export interface TaskRow { id: number; task: string; assigned_to: string; due_date: string; done: number; share_with?: string | null }
+export interface TaskRow { id: number; task: string; assigned_to: string; due_date: string; done: number; share_with?: string | null; notes?: string | null }
 export interface CallingRow {
   id: number; calling: string; member: string; status: string; assigned_to: string; type: string;
   release_recorded: number; sustain_recorded: number; set_apart_recorded: number;
@@ -158,6 +161,7 @@ export function computeActionItems(
           id: `task-${t.id}`, label: t.task,
           detail: t.due_date ? `Due ${t.due_date.slice(0, 10)}` : undefined,
           date: t.due_date, link: '/tasks', source: 'Action Item',
+          taskId: t.id, notes: t.notes?.trim() || undefined,
         });
       }
     }

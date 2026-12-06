@@ -91,3 +91,13 @@ test('new action items go to the right callings', () => {
   assert.deepEqual(ids('Executive Secretary'), ['booking-7-x']);
   assert.deepEqual(ids('Second Counselor'), []);
 });
+
+test('action items carry their task id and notes for My Actions', () => {
+  const idx = buildNameIndex([]);
+  const sources = { ...baseSources(), tasks: [
+    { id: 5, task: 'Visit the Coles', assigned_to: 'Someone', due_date: '', done: 0, notes: '  Called once  ' },
+    { id: 6, task: 'No notes', assigned_to: 'Someone', due_date: '', done: 0, notes: null },
+  ] };
+  const items = computeActionItems('Someone', perms('Second Counselor'), sources, idx, 'nov');
+  assert.deepEqual(items.map(i => [i.taskId, i.notes]), [[5, 'Called once'], [6, undefined]]);
+});
