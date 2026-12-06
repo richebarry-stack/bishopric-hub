@@ -8,7 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 6, 2026',
               items: [
-                'Action Items: every action item has a Notes field (click the item to add or edit). Notes show under the item, on Youth Council meeting agendas too, and search includes them.',
+                'Action Items: every action item has a Notes field (click the item to add or edit). Notes show under the item, on Youth Council meeting agendas too, and search includes them. My Actions shows each action item’s notes and lets you add or edit them there.',
                 'Fixed: on the Ward Council Dashboard, the From the Bishopric list was repeated inside every Upcoming Events row. It’s now its own card again.',
               ],
             },
