@@ -8,7 +8,8 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 6, 2026',
               items: [
-                'Action Items: every action item has a Notes field (click the item to add or edit). Notes show under the item, on Youth Council meeting agendas too, and search includes them. My Actions shows each action item’s notes and lets you add or edit them there.',
+                'Action Items: every action item has a Notes field (click the item to add or edit). Notes show under the item, on Youth Council meeting agendas too, and search includes them.',
+                'My Actions: manage items in place instead of only linking to them. Check off or edit Action Items (task, assignee, due date, notes), change a calling’s status or an interview’s setup status, mark clerk items recorded in LCR, and move a welfare follow-up date. Finished items drop off right away.',
                 'Fixed: on the Ward Council Dashboard, the From the Bishopric list was repeated inside every Upcoming Events row. It’s now its own card again.',
               ],
             },

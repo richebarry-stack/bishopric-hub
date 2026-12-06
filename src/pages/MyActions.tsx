@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
-import { api, type Task } from '../lib/api';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { api, type User } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useMyActionItems, type ActionItem } from '../lib/myActions';
+import type { ManageAction } from '../../shared/actionItems';
 import { useTable } from '../lib/useTable';
 import Modal from '../components/Modal';
-import { Textarea } from '../components/FormFields';
+import { Input, Textarea } from '../components/FormFields';
+import AssignedToField from '../components/AssignedToField';
+import { CALLING_TYPE_STATUSES, RELEASE_TYPE_STATUSES, SETUP_STATUSES } from '../lib/constants';
 
 // Ward Council-only accounts can't open the Email Notifications page, so their
 // on/off switch for assignment emails lives here.
@@ -32,21 +35,125 @@ function EmailToggle() {
   );
 }
 
+type TaskEdit = Extract<ManageAction, { kind: 'task' }>;
+type Update = (table: ManageAction['table'], id: number, data: Record<string, unknown>) => Promise<unknown>;
+
+const selectClass = 'rounded-md border border-gray-300 px-2 py-1 text-xs text-gray-700';
+
+/** The in-place controls for one item: a status dropdown, a "done" button or a date. */
+function ItemControls({ m, save, onEditTask }: { m: ManageAction; save: (data: Record<string, unknown>) => void; onEditTask: () => void }) {
+  switch (m.kind) {
+    case 'task':
+      return (
+        <button type="button" onClick={onEditTask} className="text-xs text-blue-600 hover:text-blue-800">
+          Edit{m.notes.trim() ? '' : ' / add notes'}
+        </button>
+      );
+    case 'calling-status': {
+      const statuses = m.type === 'Release' ? RELEASE_TYPE_STATUSES : CALLING_TYPE_STATUSES;
+      return (
+        <label className="text-xs text-gray-500 flex items-center gap-1.5">
+          Status
+          <select value={m.status} onChange={e => save({ status: e.target.value })} className={selectClass}>
+            {(statuses.includes(m.status) ? statuses : [m.status, ...statuses]).map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+      );
+    }
+    case 'setup-status':
+      return (
+        <label className="text-xs text-gray-500 flex items-center gap-1.5">
+          Setup
+          <select value={m.setup_status} onChange={e => save({ setup_status: e.target.value })} className={selectClass}>
+            {(SETUP_STATUSES.includes(m.setup_status) ? SETUP_STATUSES : [m.setup_status, ...SETUP_STATUSES]).map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+      );
+    case 'mark':
+      return (
+        <button type="button" onClick={() => save(m.patch)}
+          className="text-xs font-medium px-2.5 py-1 rounded-md border border-green-300 text-green-700 hover:bg-green-50">
+          ✓ {m.button}
+        </button>
+      );
+    case 'follow-up':
+      return (
+        <label className="text-xs text-gray-500 flex items-center gap-1.5">
+          Next follow-up
+          <input type="date" defaultValue={m.date} className={selectClass}
+            onBlur={e => { if (e.target.value && e.target.value !== m.date) save({ next_follow_up: e.target.value }); }} />
+        </label>
+      );
+  }
+}
+
+function ItemCard({ item, update, onEditTask }: { item: ActionItem; update: Update; onEditTask: (t: TaskEdit) => void }) {
+  const m = item.manage;
+  const [busy, setBusy] = useState(false);
+  const save = async (data: Record<string, unknown>) => {
+    if (!m) return;
+    setBusy(true);
+    try { await update(m.table, m.id, data); } finally { setBusy(false); }
+  };
+  const notes = m?.kind === 'task' ? m.notes.trim() : '';
+  return (
+    <div className={`bg-white rounded-lg border border-gray-200 p-3 ${busy ? 'opacity-60' : ''}`}>
+      <div className="flex items-start gap-3">
+        {m?.kind === 'task' && (
+          <input type="checkbox" checked={false} disabled={busy} onChange={() => save({ done: 1 })}
+            title="Mark done" aria-label={`Mark "${item.label}" done`}
+            className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+        )}
+        <Link to={item.link} className="min-w-0 flex-1 group">
+          <p className="font-medium text-gray-900 group-hover:underline decoration-gray-300">{item.label}</p>
+          {item.detail && <p className="text-sm text-gray-500">{item.detail}</p>}
+        </Link>
+        <div className="text-right shrink-0">
+          {item.date && <p className="text-xs text-gray-400 whitespace-nowrap">{item.date.slice(0, 10)}</p>}
+          <Link to={item.link} className="text-xs text-blue-500 hover:text-blue-700 whitespace-nowrap">{item.source} ↗</Link>
+        </div>
+      </div>
+      {notes && <p className="text-sm text-gray-700 whitespace-pre-wrap mt-1">{notes}</p>}
+      {m && (
+        <div className={`mt-2 flex flex-wrap items-center gap-3 ${busy ? 'pointer-events-none' : ''}`}>
+          <ItemControls m={m} save={save} onEditTask={() => m.kind === 'task' && onEditTask(m)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function MyActions() {
   const { user } = useAuth();
   const { items, isLoading } = useMyActionItems();
-  // Action Items' notes can be added or edited right here (saved to the task itself).
-  const { update: updateTask } = useTable<Task>('tasks', { enabled: false });
-  const [noteFor, setNoteFor] = useState<{ item: ActionItem; text: string } | null>(null);
-  const [savingNote, setSavingNote] = useState(false);
-  const saveNote = async () => {
-    if (!noteFor?.item.taskId) return;
-    setSavingNote(true);
+
+  // Each table's update goes through useTable so it shares the cache the list is built
+  // from (and its "someone else changed this" check); a finished item drops off at once.
+  const off = { enabled: false };
+  const tables = {
+    'tasks': useTable('tasks', off).update,
+    'calling-pipeline': useTable('calling-pipeline', off).update,
+    'interview-pipeline': useTable('interview-pipeline', off).update,
+    'babies': useTable('babies', off).update,
+    'ordinances': useTable('ordinances', off).update,
+    'welfare-cases': useTable('welfare-cases', off).update,
+  };
+  const update: Update = (table, id, data) => tables[table](id, data);
+
+  const { data: allUsers = [] } = useQuery<User[]>({ queryKey: ['users'], queryFn: () => fetch('/api/users').then(r => r.json()) });
+  const assignableNames = useMemo(() => [...new Set(allUsers.map(u => u.name))].sort(), [allUsers]);
+  const [editing, setEditing] = useState<TaskEdit | null>(null);
+  const [saving, setSaving] = useState(false);
+  const saveTask = async () => {
+    if (!editing) return;
+    setSaving(true);
     try {
-      await updateTask(noteFor.item.taskId, { notes: noteFor.text.trim() });
-      setNoteFor(null);
+      await update('tasks', editing.id, {
+        task: editing.task, assigned_to: editing.assigned_to, due_date: editing.due_date, notes: editing.notes.trim(),
+      });
+      setEditing(null);
     } finally {
-      setSavingNote(false);
+      setSaving(false);
     }
   };
 
@@ -54,7 +161,7 @@ export default function MyActions() {
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-1">My Actions</h1>
       <p className="text-sm text-gray-500 mb-4">
-        Everything currently assigned to you{user?.church_role ? <> as <span className="font-medium text-gray-700">{user.church_role}</span></> : null}, gathered in one place.
+        Everything currently assigned to you{user?.church_role ? <> as <span className="font-medium text-gray-700">{user.church_role}</span></> : null}, gathered in one place. Update or finish items right here.
       </p>
       {user?.hub === 'wc' && <EmailToggle />}
 
@@ -66,50 +173,20 @@ export default function MyActions() {
         </div>
       ) : (
         <div className="space-y-2">
-          {items.map(item => item.taskId ? (
-            <div key={item.id} className="bg-white rounded-lg border border-gray-200 p-3">
-              <div className="flex items-start justify-between gap-3">
-                <Link to={item.link} className="min-w-0 hover:underline decoration-gray-300">
-                  <p className="font-medium text-gray-900">{item.label}</p>
-                  {item.detail && <p className="text-sm text-gray-500">{item.detail}</p>}
-                </Link>
-                <div className="text-right shrink-0">
-                  {item.date && <p className="text-xs text-gray-400 whitespace-nowrap">{item.date.slice(0, 10)}</p>}
-                  <p className="text-xs text-blue-500 whitespace-nowrap">{item.source}</p>
-                </div>
-              </div>
-              {item.notes && <p className="text-sm text-gray-700 whitespace-pre-wrap mt-1">{item.notes}</p>}
-              <button type="button" onClick={() => setNoteFor({ item, text: item.notes || '' })}
-                className="text-xs text-blue-600 hover:text-blue-800 mt-1">
-                {item.notes ? 'Edit notes' : '+ Add notes'}
-              </button>
-            </div>
-          ) : (
-            <Link key={item.id} to={item.link}
-              className="block bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-300 hover:shadow-sm transition-colors">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium text-gray-900">{item.label}</p>
-                  {item.detail && <p className="text-sm text-gray-500">{item.detail}</p>}
-                </div>
-                <div className="text-right shrink-0">
-                  {item.date && <p className="text-xs text-gray-400 whitespace-nowrap">{item.date.slice(0, 10)}</p>}
-                  <p className="text-xs text-blue-500 whitespace-nowrap">{item.source}</p>
-                </div>
-              </div>
-            </Link>
-          ))}
+          {items.map(item => <ItemCard key={item.id} item={item} update={update} onEditTask={setEditing} />)}
         </div>
       )}
 
-      <Modal open={!!noteFor} onClose={() => setNoteFor(null)} title="Action item notes">
-        {noteFor && (
-          <form onSubmit={e => { e.preventDefault(); saveNote(); }} className="space-y-3">
-            <p className="text-sm font-medium text-gray-900">{noteFor.item.label}</p>
-            <Textarea label="Notes" value={noteFor.text} onChange={v => setNoteFor({ ...noteFor, text: v })} />
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit Action Item">
+        {editing && (
+          <form onSubmit={e => { e.preventDefault(); saveTask(); }} className="space-y-3">
+            <Textarea label="Task" value={editing.task} onChange={v => setEditing({ ...editing, task: v })} />
+            <AssignedToField value={editing.assigned_to} onChange={v => setEditing({ ...editing, assigned_to: v })} options={assignableNames} />
+            <Input label="Due Date" type="date" value={editing.due_date} onChange={v => setEditing({ ...editing, due_date: v })} />
+            <Textarea label="Notes" value={editing.notes} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setNoteFor(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" disabled={savingNote} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
+              <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
+              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
             </div>
           </form>
         )}
