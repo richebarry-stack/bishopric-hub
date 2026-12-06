@@ -108,4 +108,11 @@ test('action items carry what My Actions needs to manage them in place', () => {
   assert.deepEqual(clerk[0].manage, { kind: 'mark', table: 'ordinances', id: 1, button: 'Recorded in LCR', patch: { status: 'Recorded' } });
   const bishop = computeActionItems('Someone', perms('Bishop'), baseSources(), idx, 'nov');
   assert.deepEqual(bishop[0].manage, { kind: 'follow-up', table: 'welfare-cases', id: 1, date: '2026-11-25' });
+  // Every manageable item carries its source row's notes for My Actions.
+  assert.deepEqual(items[0].notes, { table: 'tasks', id: 5, text: '  Called once  ' });
+  assert.deepEqual(clerk[0].notes, { table: 'ordinances', id: 1, text: '' });
+  assert.deepEqual(bishop[0].notes, { table: 'welfare-cases', id: 1, text: '' });
+  // Bookings have no notes to edit here.
+  const fc = computeActionItems('Someone', perms('First Counselor'), baseSources(), idx, 'nov');
+  assert.equal(fc[0].notes, undefined);
 });

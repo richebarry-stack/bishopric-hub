@@ -87,7 +87,9 @@ function ItemControls({ m, save, onEditTask }: { m: ManageAction; save: (data: R
   }
 }
 
-function ItemCard({ item, update, onEditTask }: { item: ActionItem; update: Update; onEditTask: (t: TaskEdit) => void }) {
+function ItemCard({ item, update, onEditTask, onEditNotes }: {
+  item: ActionItem; update: Update; onEditTask: (t: TaskEdit) => void; onEditNotes: (item: ActionItem) => void;
+}) {
   const m = item.manage;
   const [busy, setBusy] = useState(false);
   const save = async (data: Record<string, unknown>) => {
@@ -95,7 +97,7 @@ function ItemCard({ item, update, onEditTask }: { item: ActionItem; update: Upda
     setBusy(true);
     try { await update(m.table, m.id, data); } finally { setBusy(false); }
   };
-  const notes = m?.kind === 'task' ? m.notes.trim() : '';
+  const notes = item.notes?.text.trim() || '';
   return (
     <div className={`bg-white rounded-lg border border-gray-200 p-3 ${busy ? 'opacity-60' : ''}`}>
       <div className="flex items-start gap-3">
@@ -114,9 +116,15 @@ function ItemCard({ item, update, onEditTask }: { item: ActionItem; update: Upda
         </div>
       </div>
       {notes && <p className="text-sm text-gray-700 whitespace-pre-wrap mt-1">{notes}</p>}
-      {m && (
+      {(m || item.notes) && (
         <div className={`mt-2 flex flex-wrap items-center gap-3 ${busy ? 'pointer-events-none' : ''}`}>
-          <ItemControls m={m} save={save} onEditTask={() => m.kind === 'task' && onEditTask(m)} />
+          {m && <ItemControls m={m} save={save} onEditTask={() => m.kind === 'task' && onEditTask(m)} />}
+          {/* Action Items edit their notes in the Edit window; everything else gets its own button. */}
+          {item.notes && m?.kind !== 'task' && (
+            <button type="button" onClick={() => onEditNotes(item)} className="text-xs text-blue-600 hover:text-blue-800">
+              {notes ? 'Edit notes' : '+ Add notes'}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -139,6 +147,21 @@ export default function MyActions() {
     'welfare-cases': useTable('welfare-cases', off).update,
   };
   const update: Update = (table, id, data) => tables[table](id, data);
+
+  // Notes on any item, saved to its source record (the same notes as on that page).
+  const [notesFor, setNotesFor] = useState<{ item: ActionItem; text: string } | null>(null);
+  const [savingNotes, setSavingNotes] = useState(false);
+  const saveNotes = async () => {
+    const target = notesFor?.item.notes;
+    if (!notesFor || !target) return;
+    setSavingNotes(true);
+    try {
+      await update(target.table, target.id, { notes: notesFor.text.trim() });
+      setNotesFor(null);
+    } finally {
+      setSavingNotes(false);
+    }
+  };
 
   const { data: allUsers = [] } = useQuery<User[]>({ queryKey: ['users'], queryFn: () => fetch('/api/users').then(r => r.json()) });
   const assignableNames = useMemo(() => [...new Set(allUsers.map(u => u.name))].sort(), [allUsers]);
@@ -173,7 +196,8 @@ export default function MyActions() {
         </div>
       ) : (
         <div className="space-y-2">
-          {items.map(item => <ItemCard key={item.id} item={item} update={update} onEditTask={setEditing} />)}
+          {items.map(item => <ItemCard key={item.id} item={item} update={update} onEditTask={setEditing}
+            onEditNotes={i => setNotesFor({ item: i, text: i.notes?.text || '' })} />)}
         </div>
       )}
 
@@ -187,6 +211,22 @@ export default function MyActions() {
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
               <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      <Modal open={!!notesFor} onClose={() => setNotesFor(null)} title="Notes">
+        {notesFor && (
+          <form onSubmit={e => { e.preventDefault(); saveNotes(); }} className="space-y-3">
+            <div>
+              <p className="text-sm font-medium text-gray-900">{notesFor.item.label}</p>
+              <p className="text-xs text-gray-500">The same notes you see on this item’s own page.</p>
+            </div>
+            <Textarea label="Notes" rows={5} value={notesFor.text} onChange={v => setNotesFor({ ...notesFor, text: v })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setNotesFor(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
+              <button type="submit" disabled={savingNotes} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
             </div>
           </form>
         )}
