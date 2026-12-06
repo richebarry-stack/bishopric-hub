@@ -8,26 +8,7 @@ import { Input, Textarea } from '../components/FormFields';
 import { SHARE_WITH_OPTIONS } from '../lib/constants';
 import { useConfirm } from '../components/ConfirmDialog';
 import LastEdited from '../components/LastEdited';
-
-const ASSIGNED_DATALIST = 'task-assigned-to-options';
-
-function AssignedToField({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
-  return (
-    <label className="block">
-      <span className="text-sm font-medium text-gray-700">Assigned To</span>
-      <input
-        list={ASSIGNED_DATALIST}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        placeholder="Select or type name…"
-        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-      />
-      <datalist id={ASSIGNED_DATALIST}>
-        {options.map(o => <option key={o} value={o} />)}
-      </datalist>
-    </label>
-  );
-}
+import AssignedToField from '../components/AssignedToField';
 
 const EMPTY: Partial<Task> = { task: '', assigned_to: '', done: 0, share_with: '', due_date: '', notes: '' };
 

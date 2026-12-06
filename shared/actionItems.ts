@@ -8,10 +8,17 @@ export interface ActionItem {
   date?: string;
   link: string;
   source: string;
-  /** For Action Items (tasks): the task's id and notes, so My Actions can show and edit the notes. */
-  taskId?: number;
-  notes?: string;
+  /** What My Actions can do with the item in place (no entry = link only). */
+  manage?: ManageAction;
 }
+
+/** In-place actions on My Actions. `table` is the API table name; each is a plain update of that row. */
+export type ManageAction =
+  | { kind: 'task'; table: 'tasks'; id: number; task: string; assigned_to: string; due_date: string; notes: string }
+  | { kind: 'calling-status'; table: 'calling-pipeline'; id: number; status: string; type: string }
+  | { kind: 'setup-status'; table: 'interview-pipeline'; id: number; setup_status: string }
+  | { kind: 'mark'; table: 'calling-pipeline' | 'babies' | 'ordinances'; id: number; button: string; patch: Record<string, string | number> }
+  | { kind: 'follow-up'; table: 'welfare-cases'; id: number; date: string };
 
 // Twin of pageForInterviewType in src/components/interviews/shared.ts — duplicated
 // rather than imported so this module stays free of src/ paths (it's shared with
@@ -161,7 +168,7 @@ export function computeActionItems(
           id: `task-${t.id}`, label: t.task,
           detail: t.due_date ? `Due ${t.due_date.slice(0, 10)}` : undefined,
           date: t.due_date, link: '/tasks', source: 'Action Item',
-          taskId: t.id, notes: t.notes?.trim() || undefined,
+          manage: { kind: 'task', table: 'tasks', id: t.id, task: t.task || '', assigned_to: t.assigned_to || '', due_date: (t.due_date || '').slice(0, 10), notes: t.notes || '' },
         });
       }
     }
@@ -193,6 +200,7 @@ export function computeActionItems(
         out.push({
           id: `calling-${c.id}`, label: stripBold(c.member || '').trim() ? `${c.calling} — ${stripBold(c.member)}` : (c.calling || ''),
           detail: c.status, link: '/calling-pipeline', source: 'Calling Pipeline',
+          manage: { kind: 'calling-status', table: 'calling-pipeline', id: c.id, status: c.status, type: c.type || 'Calling' },
         });
       }
     }
@@ -204,6 +212,7 @@ export function computeActionItems(
           id: `interview-setup-${i.id}`, label: `Set up interview: ${i.member}`,
           detail: `${i.type_of_interview} — ${i.status || 'Unassigned'}, setup ${i.setup_status || 'Not started'}`,
           link: pageForInterviewType(i.type_of_interview), source: 'Interview Setup',
+          manage: { kind: 'setup-status', table: 'interview-pipeline', id: i.id, setup_status: i.setup_status || 'Not started' },
         });
       }
     }
@@ -218,6 +227,7 @@ export function computeActionItems(
             out.push({
               id: `clerk-release-${c.id}`, label: `Record release in LCR: ${stripBold(c.member)}`,
               detail: c.calling, link: '/calling-pipeline', source: 'Clerk',
+              manage: { kind: 'mark', table: 'calling-pipeline', id: c.id, button: 'Recorded in LCR', patch: { release_recorded: 1 } },
             });
           }
           continue;
@@ -226,12 +236,14 @@ export function computeActionItems(
           out.push({
             id: `clerk-sustain-${c.id}`, label: `Record sustaining in LCR: ${stripBold(c.member)}`,
             detail: c.calling, link: '/calling-pipeline', source: 'Clerk',
+            manage: { kind: 'mark', table: 'calling-pipeline', id: c.id, button: 'Recorded in LCR', patch: { sustain_recorded: 1 } },
           });
         }
         if (!c.set_apart_recorded && c.status === '6. Set apart') {
           out.push({
             id: `clerk-setapart-${c.id}`, label: `Record setting apart in LCR: ${stripBold(c.member)}`,
             detail: c.calling, link: '/calling-pipeline', source: 'Clerk',
+            manage: { kind: 'mark', table: 'calling-pipeline', id: c.id, button: 'Recorded in LCR', patch: { set_apart_recorded: 1 } },
           });
         }
       }
@@ -240,6 +252,8 @@ export function computeActionItems(
           out.push({
             id: `clerk-baby-${b.id}`, label: `Create church record: ${b.name}`,
             link: '/babies', source: 'Clerk',
+            // Same as checking "Church record created" on Babies: a Blessed baby becomes Recorded.
+            manage: { kind: 'mark', table: 'babies', id: b.id, button: 'Record created', patch: { church_record_created: 1, status: 'Recorded' } },
           });
         }
       }
@@ -248,6 +262,7 @@ export function computeActionItems(
           out.push({
             id: `clerk-ordinance-${o.id}`, label: `Record in LCR: ${o.member_name} — ${o.ordinance_type}`,
             link: '/ordinances', source: 'Clerk',
+            manage: { kind: 'mark', table: 'ordinances', id: o.id, button: 'Recorded in LCR', patch: { status: 'Recorded' } },
           });
         }
       }
@@ -266,6 +281,7 @@ export function computeActionItems(
           id: `welfare-${w.id}-${due}`, label: `Welfare follow-up: ${w.member_name}`,
           detail: due < today ? `Overdue since ${due}` : `Due ${due}`,
           date: due, link: '/welfare', source: 'Welfare',
+          manage: { kind: 'follow-up', table: 'welfare-cases', id: w.id, date: due },
         });
       }
     }
