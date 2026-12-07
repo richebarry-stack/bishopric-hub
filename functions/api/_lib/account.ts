@@ -67,6 +67,27 @@ export async function handleAccount(ctx: Ctx, session: Session): Promise<Respons
     return json({ others: others.results });
   }
 
+  // The caller's own pinned sidebar pages (up to 8 paths, in order).
+  if (routeParts[0] === 'nav-pins' && !routeParts[1]) {
+    if (session.role === 'guest') return json({ error: 'Forbidden' }, 403);
+    if (method === 'GET') {
+      const row = await db.prepare('SELECT paths FROM nav_pins WHERE user_id = ?').bind(session.user_id).first<{ paths: string }>();
+      try { return json(JSON.parse(row?.paths || '[]')); } catch { return json([]); }
+    }
+    if (method === 'PUT') {
+      const body = await request.json().catch(() => null) as unknown;
+      const paths = (Array.isArray(body) ? body : [])
+        .filter((p): p is string => typeof p === 'string' && /^\/[a-z0-9-]*$/.test(p))
+        .filter((p, i, a) => a.indexOf(p) === i).slice(0, 8);
+      await db.prepare(
+        `INSERT INTO nav_pins (user_id, paths, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(user_id) DO UPDATE SET paths = excluded.paths, updated_at = excluded.updated_at`
+      ).bind(session.user_id, JSON.stringify(paths), new Date().toISOString()).run();
+      return json(paths);
+    }
+    return json({ error: 'Method not allowed' }, 405);
+  }
+
   // Nav label customisation (admin writes, all authenticated users read)
   if (routeParts[0] === 'nav-labels') {
     if (method === 'GET') {

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Suspense, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth } from './lib/auth';
+import ScheduleTabs from './components/ScheduleTabs';
 import { AuthProvider } from './lib/AuthProvider';
 import { lazyWithReload } from './lib/lazyWithReload';
 import { useResumeRefresh } from './lib/useResumeRefresh';
@@ -241,13 +242,13 @@ function AppRoutes() {
         <Route path="/funerals" element={<Funerals />} />
         <Route path="/gluten-free" element={<GlutenFree />} />
         <Route path="/homebound-sacrament" element={<HomeboundSacrament />} />
-        <Route path="/interview-booking" element={<InterviewBooking />} />
+        <Route path="/interview-booking" element={<ScheduleTabs><InterviewBooking /></ScheduleTabs>} />
         <Route path="/missionary-pipeline" element={<MissionaryPipeline />} />
         <Route path="/babies" element={<Babies />} />
-        <Route path="/out-of-town" element={<OutOfTown />} />
+        <Route path="/out-of-town" element={<ScheduleTabs><OutOfTown /></ScheduleTabs>} />
         <Route path="/calendaring" element={<Calendaring />} />
-        <Route path="/bishop-schedule" element={<BishopSchedule />} />
-        <Route path="/counselor-schedule" element={<CounselorSchedule />} />
+        <Route path="/bishop-schedule" element={<ScheduleTabs><BishopSchedule /></ScheduleTabs>} />
+        <Route path="/counselor-schedule" element={<ScheduleTabs><CounselorSchedule /></ScheduleTabs>} />
         <Route path="/assignments" element={<Assignments />} />
         <Route path="/users" element={<Users />} />
         <Route path="/email-notifications" element={<EmailNotifications />} />
@@ -263,7 +264,7 @@ function AppRoutes() {
         <Route path="/not-attending" element={<NotAttending />} />
         <Route path="/annual-duties" element={<AnnualDuties />} />
         <Route path="/yc-meetings" element={<YcMeetings />} />
-        <Route path="/tithing-declarations" element={<TithingDeclarationSchedule />} />
+        <Route path="/tithing-declarations" element={<ScheduleTabs><TithingDeclarationSchedule /></ScheduleTabs>} />
         <Route path="/hub-suggestions" element={<HubSuggestions />} />
         <Route path="/help" element={<Help />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />

@@ -108,51 +108,63 @@ export const CAL_NAV_ITEMS = [
 ];
 
 export const BH_DASHBOARD_ITEM = { path: '/', label: 'Dashboard', icon: 'ti-home' };
-export const BH_NAV_CATEGORIES: { label: string; items: { path: string; label: string; icon: string; adminOnly?: boolean; roles?: string[] }[] }[] = [
+export type BhNavItem = { path: string; label: string; icon: string; adminOnly?: boolean; roles?: string[]; keywords?: string };
+export const BH_NAV_CATEGORIES: { label: string; items: BhNavItem[] }[] = [
   {
     label: 'Sacrament Meeting',
     items: [
       { path: '/sacrament-planning',   label: 'Sacrament Planning',        icon: 'ti-notebook'        },
-      { path: '/current-sacrament',    label: 'Current Sacrament Meeting', icon: 'ti-music'           },
-      { path: '/speakers-and-prayers', label: 'Speakers & Prayers',        icon: 'ti-microphone'      },
+      { path: '/current-sacrament',    label: 'Current Sacrament Meeting', icon: 'ti-music', keywords: 'program agenda conducting' },
+      { path: '/speakers-and-prayers', label: 'Speakers & Prayers',        icon: 'ti-microphone', keywords: 'talks' },
       { path: '/speaking-invitations', label: 'Speaking Invitations',      icon: 'ti-mail-forward'    },
-      { path: '/sacrament-music',      label: 'Sacrament Music',           icon: 'ti-playlist'        },
+      { path: '/sacrament-music',      label: 'Sacrament Music',           icon: 'ti-playlist', keywords: 'hymns' },
     ],
   },
   {
     label: 'Bishopric',
     items: [
-      { path: '/current-bishopric-meeting', label: 'Current Bishopric Meeting', icon: 'ti-clipboard-text' },
+      { path: '/current-bishopric-meeting', label: 'Current Bishopric Meeting', icon: 'ti-clipboard-text', keywords: 'agenda' },
       { path: '/bishopric-meetings',   label: 'Bishopric Meeting Planning', icon: 'ti-users'       },
       { path: '/assignments',          label: 'Bishopric Assignments',  icon: 'ti-list-check'      },
-      { path: '/bishop-schedule',      label: 'Bishop Schedule',        icon: 'ti-calendar-time'   },
-      { path: '/counselor-schedule',   label: 'Counselor Schedule',     icon: 'ti-calendar-time'   },
-      { path: '/interview-booking',    label: 'Interview Booking',      icon: 'ti-calendar-check'  },
-      { path: '/tasks',                label: 'Action Items',           icon: 'ti-checklist'       },
-      { path: '/out-of-town',          label: 'Out of Town',            icon: 'ti-plane-departure' },
-      { path: '/tithing-declarations', label: 'Tithing Declaration',    icon: 'ti-calendar-dollar' },
+      { path: '/bishop-schedule',      label: 'Schedule',               icon: 'ti-calendar-time', keywords: 'bishop counselor calendar appointments interview booking tithing declaration out of town' },
+      { path: '/tasks',                label: 'Action Items',           icon: 'ti-checklist', keywords: 'tasks to-do' },
     ],
   },
   {
-    label: 'Ward Care',
+    label: 'Callings',
     items: [
-      { path: '/calling-pipeline',     label: 'Calling Pipeline',    icon: 'ti-user-check'      },
+      { path: '/calling-pipeline',     label: 'Calling Pipeline',    icon: 'ti-user-check', keywords: 'release sustain set apart' },
       { path: '/youth-calling-pipeline', label: 'Youth Calling Pipeline', icon: 'ti-user-star' },
-      { path: '/all-callings',         label: 'All Callings',        icon: 'ti-list-details'    },
+      { path: '/all-callings',         label: 'All Callings',        icon: 'ti-list-details', keywords: 'lcr organizations' },
+    ],
+  },
+  {
+    label: 'Interviews',
+    items: [
       { path: '/youth-interviews',     label: 'Youth Interviews',        icon: 'ti-clipboard-list' },
-      { path: '/temple-interviews',    label: 'Adult Temple Interviews', icon: 'ti-building-church' },
+      { path: '/temple-interviews',    label: 'Adult Temple Interviews', icon: 'ti-building-church', keywords: 'recommend' },
       { path: '/other-interviews',     label: 'Other Interviews',        icon: 'ti-clipboard-text'  },
-      { path: '/ordinances',           label: 'Ordinances',          icon: 'ti-droplet'         },
-      { path: '/covenant-path',        label: 'Covenant Path',       icon: 'ti-route'           },
-      { path: '/not-attending',        label: 'Not Attending Classes', icon: 'ti-user-off'      },
+    ],
+  },
+  {
+    label: 'Members',
+    items: [
       { path: '/member-needs',         label: 'Member Needs',        icon: 'ti-heart'           },
-      { path: '/member-care',          label: 'New & Returning Members', icon: 'ti-user-plus'   },
-      { path: '/welfare',              label: 'Welfare Follow-up',   icon: 'ti-lock' },
+      { path: '/member-care',          label: 'New & Returning Members', icon: 'ti-user-plus', keywords: 'move in' },
+      { path: '/welfare',              label: 'Welfare Follow-up',   icon: 'ti-lock', keywords: 'fast offering' },
       { path: '/homebound-sacrament',  label: 'Homebound Sacrament', icon: 'ti-home'            },
       { path: '/funerals',             label: 'Funerals',            icon: 'ti-flower'          },
-      { path: '/missionary-pipeline',  label: 'Missionary Pipeline', icon: 'ti-compass'         },
-      { path: '/babies',               label: 'Babies',              icon: 'ti-baby-carriage'   },
-      { path: '/gluten-free',          label: 'Gluten Free',         icon: 'ti-wheat-off'       },
+      { path: '/babies',               label: 'Babies',              icon: 'ti-baby-carriage', keywords: 'blessing' },
+      { path: '/gluten-free',          label: 'Gluten Free',         icon: 'ti-wheat-off', keywords: 'bread' },
+    ],
+  },
+  {
+    label: 'Missionary & Covenant Path',
+    items: [
+      { path: '/missionary-pipeline',  label: 'Missionary Pipeline', icon: 'ti-compass', keywords: 'mission papers' },
+      { path: '/ordinances',           label: 'Ordinances',          icon: 'ti-droplet', keywords: 'baptism priesthood endowment' },
+      { path: '/covenant-path',        label: 'Covenant Path',       icon: 'ti-route'           },
+      { path: '/not-attending',        label: 'Not Attending Classes', icon: 'ti-user-off'      },
     ],
   },
   {
@@ -166,10 +178,10 @@ export const BH_NAV_CATEGORIES: { label: string; items: { path: string; label: s
   {
     label: 'Administration',
     items: [
-      { path: '/ward-members',         label: 'Ward Members',        icon: 'ti-address-book'              },
+      { path: '/ward-members',         label: 'Ward Members',        icon: 'ti-address-book', keywords: 'directory roster' },
       { path: '/annual-duties',        label: 'Annual Duties',       icon: 'ti-calendar-stats'            },
       { path: '/users',                label: 'Users',               icon: 'ti-user-cog'                  },
-      { path: '/email-notifications',  label: 'Automation & Notifications', icon: 'ti-mail', adminOnly: true },
+      { path: '/email-notifications',  label: 'Automation & Notifications', icon: 'ti-mail', adminOnly: true, keywords: 'email reminders' },
       { path: '/important-links',      label: 'Important Links',     icon: 'ti-link'                      },
       { path: '/hub-suggestions',      label: 'Hub Suggestions',     icon: 'ti-bulb'                      },
       { path: '/help',                 label: 'Help',                icon: 'ti-help-circle'               },
@@ -177,7 +189,25 @@ export const BH_NAV_CATEGORIES: { label: string; items: { path: string; label: s
     ],
   },
 ];
-export const BH_ALL_ITEMS = [BH_DASHBOARD_ITEM, ...BH_NAV_CATEGORIES.flatMap(cat => cat.items)];
+
+/** The Schedule sidebar link covers these pages; they share a tab bar. */
+export const SCHEDULE_TABS = [
+  { path: '/bishop-schedule',      label: 'Bishop' },
+  { path: '/counselor-schedule',   label: 'Counselors' },
+  { path: '/interview-booking',    label: 'Interview Booking' },
+  { path: '/tithing-declarations', label: 'Tithing Declaration' },
+  { path: '/out-of-town',          label: 'Out of Town' },
+];
+/** The sidebar link to highlight for a page (a schedule tab highlights Schedule). */
+export const navPathFor = (path: string) => (SCHEDULE_TABS.some(t => t.path === path) ? '/bishop-schedule' : path);
+
+/** Search: every word typed must appear in the label or its keywords. */
+export function matchesNavSearch(item: { label: string; keywords?: string }, query: string): boolean {
+  const hay = `${item.label} ${item.keywords || ''}`.toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+}
+
+export const BH_ALL_ITEMS: BhNavItem[] = [BH_DASHBOARD_ITEM, ...BH_NAV_CATEGORIES.flatMap(cat => cat.items)];
 
 // Flattened path → friendly label map (for the presence indicator), covering every hub's pages.
 const PATH_LABELS: Record<string, string> = {};
@@ -188,6 +218,7 @@ for (const item of [
 ]) {
   if (!(item.path in PATH_LABELS)) PATH_LABELS[item.path] = item.label;
 }
+for (const t of SCHEDULE_TABS) PATH_LABELS[t.path] = t.path === '/bishop-schedule' ? 'Bishop Schedule' : t.path === '/counselor-schedule' ? 'Counselor Schedule' : t.label;
 export function pathLabel(path: string): string {
   if (PATH_LABELS[path]) return PATH_LABELS[path];
   const segment = path.split('/').filter(Boolean).pop();

@@ -61,6 +61,10 @@ export const api = {
     setHub: (id: number, hub: string) =>
       request<User>(`/users/${id}/hub`, { method: 'PUT', body: JSON.stringify({ hub }) }),
   },
+  navPins: {
+    get: () => request<string[]>('/nav-pins'),
+    set: (paths: string[]) => request<string[]>('/nav-pins', { method: 'PUT', body: JSON.stringify(paths) }),
+  },
   navLabels: {
     get: () => request<{ path: string; label: string }[]>('/nav-labels'),
     set: (labels: Record<string, string>) =>
