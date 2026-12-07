@@ -9,7 +9,7 @@ export function labelCardTables(root: ParentNode) {
     if (!headRow) return;
     const labels: string[] = [];
     for (const th of Array.from(headRow.cells)) {
-      const text = (th.textContent || '').replace(/[▲▼↑↓⇅]/g, '').trim();
+      const text = (th.textContent || '').replace(/[^\p{L}\p{N}\s&/.,()#'’-]/gu, '').replace(/\s+/g, ' ').trim();
       for (let i = 0; i < (th.colSpan || 1); i++) labels.push(text);
     }
     for (const body of Array.from(table.tBodies)) {

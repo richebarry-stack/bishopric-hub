@@ -12,8 +12,8 @@ export default function ScheduleTabs({ children }: { children: ReactNode }) {
   if (!inBh) return <>{children}</>;
   return (
     <>
-      <nav aria-label="Schedule" className="-mt-1 mb-4 border-b border-gray-200 overflow-x-auto">
-        <div className="flex gap-1 min-w-max">
+      <nav aria-label="Schedule" className="-mt-1 mb-4 border-b border-gray-200">
+        <div className="flex flex-wrap gap-x-1">
           {SCHEDULE_TABS.map(t => {
             const active = pathname === t.path;
             return (
