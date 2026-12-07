@@ -3,6 +3,7 @@
 import { COUNCIL_TOPICS, type CovenantAgendaEntry, type CovenantMember, type CovenantSettings, DEFAULT_COVENANT_SETTINGS, buildCovenantPath } from '../../../shared/covenantPath';
 import { type RosterMemberNames, matchRosterMemberExact } from '../nameMatch';
 import { json } from './core';
+import type { ActivityRow } from '../../../shared/activityLog';
 import { datesBetween, entryLastDay, entryWindowOn, sqlEntryOverlaps, type ScheduleSpanFields } from '../../../shared/scheduleSpan';
 
 // Calendars members can book interviews on (/book-interview).
@@ -222,6 +223,15 @@ export async function completeFinishedCallings(db: D1Database, changedBy: string
   }
   await db.batch(stmts);
   return results.length;
+}
+
+/** Saves Dashboard "This Past Week" activity rows (see shared/activityLog.ts). */
+export async function logActivity(db: D1Database, rows: ActivityRow[]): Promise<void> {
+  if (rows.length === 0) return;
+  await db.batch(rows.map(r => db.prepare(
+    `INSERT INTO activity_log (table_name, record_id, label, detail, field, old_value, new_value, changed_at, changed_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(r.table_name, r.record_id, r.label, r.detail, r.field, r.old_value, r.new_value, r.changed_at, r.changed_by)));
 }
 
 export async function activeCovenantAgenda(db: D1Database): Promise<CovenantAgendaEntry[]> {

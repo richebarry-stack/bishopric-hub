@@ -5,6 +5,7 @@
 import { ROTATION_FIELDS, roleHolder, type RotationPeople } from '../../shared/bishopricRotation';
 import { planYouthScheduleSync, type YouthNameFields } from '../../shared/youthScheduleSync';
 import { getAppTimeZone, localNow } from './_lib/core';
+import type { ActivityRow } from '../../shared/activityLog';
 
 interface JobResult {
   ok: boolean;
@@ -565,6 +566,12 @@ export async function syncYouthInterviewsFromSchedule(db: D1Database): Promise<J
   const now = new Date().toISOString();
   const names = new Map(rows.results.map(r => [r.id, r.member]));
   const changes: string[] = [];
+  // A new Last interview date means the interview happened: note it for the Dashboard's week summary.
+  const lastBefore = new Map(rows.results.map(r => [r.id, r.last_interview_datetime || '']));
+  const activity: ActivityRow[] = updates.filter(u => u.last_interview_datetime).map(u => ({
+    table_name: 'interview-pipeline', record_id: u.id, label: names.get(u.id) || '', detail: 'Youth interview',
+    field: 'last_interview_datetime', old_value: lastBefore.get(u.id) || '', new_value: u.last_interview_datetime!, changed_at: now, changed_by: 'Calendar',
+  }));
   await db.batch(updates.map(u => {
     const sets: string[] = [];
     const vals: unknown[] = [];
@@ -576,6 +583,11 @@ export async function syncYouthInterviewsFromSchedule(db: D1Database): Promise<J
     ].filter(Boolean).join(', ')}`);
     return db.prepare(`UPDATE interview_pipeline SET ${sets.join(', ')}, updated_at = ?, updated_by = 'Calendar' WHERE id = ?`).bind(...vals, now, u.id);
   }));
+  if (activity.length) {
+    await db.batch(activity.map(a => db.prepare(
+      'INSERT INTO activity_log (table_name, record_id, label, detail, field, old_value, new_value, changed_at, changed_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    ).bind(a.table_name, a.record_id, a.label, a.detail, a.field, a.old_value, a.new_value, a.changed_at, a.changed_by)));
+  }
   return { ok: true, updated: updates.length, changes };
 }
 

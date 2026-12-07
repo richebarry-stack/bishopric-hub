@@ -1,7 +1,8 @@
 import { syncSettingApartInterviews, syncYouthInterviewsFromSchedule } from '../jobs';
 import { TABLES } from './access';
 import { type Ctx, type Session, checkConflict, isForeignKeyConstraintError, isUniqueConstraintError, json, keepKnownColumns } from './core';
-import { completeFinishedCallings, linkCallingMember, logCallingPipelineHistory, scheduleClash, syncMemberCareFromMoveIns } from './domain';
+import { TRACKED_TABLES, activityRowsForUpdate } from '../../../shared/activityLog';
+import { completeFinishedCallings, linkCallingMember, logActivity, logCallingPipelineHistory, scheduleClash, syncMemberCareFromMoveIns } from './domain';
 
 // Generic CRUD for every table in TABLES: /api/{table} and /api/{table}/{id}.
 export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> {
@@ -155,8 +156,10 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       if (conflictCheck) return conflictCheck;
     }
 
-    const beforeUpdate = tableName === 'calling-pipeline'
-      ? await db.prepare('SELECT * FROM calling_pipeline WHERE id = ?').bind(recordId).first<Record<string, unknown>>()
+    // Calling Pipeline keeps a field history; tracked tables also feed the Dashboard's
+    // "This Past Week" activity log, so read the row as it was before saving.
+    const beforeUpdate = tableName === 'calling-pipeline' || TRACKED_TABLES[tableName]
+      ? await db.prepare(`SELECT * FROM ${tableConfig.name} WHERE id = ?`).bind(recordId).first<Record<string, unknown>>()
       : null;
 
     const clash = await scheduleClash(db, tableName, body, recordId);
@@ -203,13 +206,22 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       waitUntil(logCallingPipelineHistory(db, Number(recordId), beforeUpdate, body, session.name, body.updated_at as string).catch(() => {}));
     }
     if (tableName === 'schedule-entries') waitUntil(syncYouthInterviewsFromSchedule(db).catch(() => {}));
+    if (TRACKED_TABLES[tableName]) {
+      waitUntil(logActivity(db, activityRowsForUpdate(tableName, Number(recordId), beforeUpdate, body, session.name, body.updated_at as string)).catch(() => {}));
+    }
     if (tableName === 'interview-pipeline') {
       const row = updated as { type_of_interview?: string; status?: string; calling_id?: number | null } | null;
       if (row?.type_of_interview === 'Setting Apart' && row.status === 'Complete' && row.calling_id) {
-        waitUntil(db.prepare(
-          "UPDATE calling_pipeline SET status = '7. Set apart', updated_at = ? WHERE id = ? AND status = '6. Sustained'"
-        ).bind(new Date().toISOString(), row.calling_id).run()
-          .then(() => completeFinishedCallings(db, 'Recorded in LCR', [row.calling_id!])).catch(() => {}));
+        const callingId = row.calling_id;
+        waitUntil((async () => {
+          const calling = await db.prepare('SELECT * FROM calling_pipeline WHERE id = ?').bind(callingId).first<Record<string, unknown>>();
+          const now = new Date().toISOString();
+          const res = await db.prepare(
+            "UPDATE calling_pipeline SET status = '7. Set apart', updated_at = ? WHERE id = ? AND status = '6. Sustained'"
+          ).bind(now, callingId).run();
+          if (res.meta.changes) await logActivity(db, activityRowsForUpdate('calling-pipeline', callingId, calling, { status: '7. Set apart' }, session.name, now));
+          await completeFinishedCallings(db, 'Recorded in LCR', [callingId]);
+        })().catch(() => {}));
       }
     }
     return json(updated ? (await withMemberRecommend([updated]))[0] : updated);

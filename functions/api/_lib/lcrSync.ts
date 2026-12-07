@@ -4,7 +4,8 @@ import { type RosterMember, type RosterMemberNames, matchRosterMember, matchRost
 import { buildMoveEntries, alreadyListed, type MovedInRow, type MovedOutRow } from '../../../shared/lcrMoves';
 import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 import { syncBishopricRotationNames } from '../jobs';
-import { completeFinishedCallings } from './domain';
+import { completeFinishedCallings, logActivity } from './domain';
+import type { ActivityRow } from '../../../shared/activityLog';
 
 // A release that's done, whether or not it has moved on to Release complete yet.
 const RELEASE_DONE = new Set(['12. Released', '13. Release complete']);
@@ -40,8 +41,6 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       ...deactivate.map(id => db.prepare('UPDATE ward_members SET active = 0, updated_at = ? WHERE id = ?').bind(now, id)),
     ];
     if (stmts.length > 0) await db.batch(stmts);
-    // Entries LCR now shows as fully recorded need no more tracking.
-    await completeFinishedCallings(db, 'LCR sync');
     return json({ ok: true, updated: updates.length, created: creates.length, deactivated: deactivate.length });
   }
 
@@ -292,6 +291,11 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
         normCalling(r.calling) === normCalling(c.calling) && RELEASE_DONE.has(r.status) && r.id > c.id);
 
     const stmts = [];
+    // Status changes LCR brings (sustained, set apart, released) for the Dashboard's week summary.
+    const activity: ActivityRow[] = [];
+    const logStatus = (id: number, member: string, calling: string, type: string, from: string, to: string) =>
+      activity.push({ table_name: 'calling-pipeline', record_id: id, label: [stripBold(member).trim(), calling.trim()].filter(Boolean).join(' — '),
+        detail: type, field: 'status', old_value: from, new_value: to, changed_at: now, changed_by: 'LCR sync' });
     const changed: { name: string; calling: string; action: string }[] = [];
     const unmatched: string[] = [];
     // Deliberately never creates new calling_pipeline rows — see comment
@@ -330,6 +334,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
           const setClause = Object.keys(updates).map(k => `${k} = ?`).join(', ');
           stmts.push(db.prepare(`UPDATE calling_pipeline SET ${setClause}, updated_at = ? WHERE id = ?`)
             .bind(...Object.values(updates), now, existing.id));
+          if (updates.status) logStatus(existing.id, existing.member, existing.calling, 'Calling', existing.status, String(updates.status));
           if (reportableChange) {
             updated++;
             changed.push({ name: legalName, calling: row.calling, action: updates.status === '7. Set apart' ? 'set apart' : updates.status === '6. Sustained' ? 'sustained' : 'updated' });
@@ -361,16 +366,22 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
 
       if (inProgressRelease) {
         stmts.push(db.prepare('UPDATE calling_pipeline SET status = ?, release_recorded = 1, updated_at = ? WHERE id = ?').bind('12. Released', now, inProgressRelease.id));
+        logStatus(inProgressRelease.id, inProgressRelease.member, inProgressRelease.calling, 'Release', inProgressRelease.status, '12. Released');
       } else {
         stmts.push(db.prepare(
           'INSERT INTO calling_pipeline (member, calling, organization, status, release_recorded, type, ward_member_id, assigned_to, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?)'
         ).bind(c.member, c.calling, c.organization || '', '12. Released', 'Release', c.ward_member_id, '', now, now));
+        // No release entry was being tracked; LCR shows they were released.
+        logStatus(0, c.member, c.calling, 'Release', '', '12. Released');
       }
       released++;
       changed.push({ name: c.member, calling: c.calling, action: 'released' });
     }
 
     if (stmts.length > 0) await db.batch(stmts);
+    await logActivity(db, activity);
+    // Entries LCR now shows as fully recorded need no more tracking.
+    await completeFinishedCallings(db, 'LCR sync');
 
     // Every change in LCR's full calling list since the last sync, tracked in the
     // pipeline or not (the pipeline report above only covers tracked callings).

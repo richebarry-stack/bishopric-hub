@@ -32,6 +32,7 @@ export interface TasksConfig extends SectionConfig {
 }
 
 export interface CallingsConfig extends SectionConfig {
+  /** On the This Past Week card (which replaced Callings Needing Action): show who made each change. */
   showStatusBadge: boolean;
 }
 
