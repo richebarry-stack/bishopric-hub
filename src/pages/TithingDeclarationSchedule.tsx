@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useTable } from '../lib/useTable';
 import type { TithingDeclarationSlot, ScheduleEntry } from '../lib/api';
 import { parseCalendars } from '../lib/scheduleCalendars';
+import { datesBetween, entryLastDay, gridSegment } from '../../shared/scheduleSpan';
 import Modal from '../components/Modal';
 import { Input, Textarea } from '../components/FormFields';
 import { useConfirm } from '../components/ConfirmDialog';
@@ -126,13 +127,18 @@ export default function TithingDeclarationSchedule() {
     return map;
   }, [rows]);
 
+  // The part of each day the Bishop's calendar is taken, including all-day and
+  // multi-day entries (shown on every day they cover).
   const bishopEntriesByDate = useMemo(() => {
-    const map = new Map<string, ScheduleEntry[]>();
+    const map = new Map<string, { entry: ScheduleEntry; startIdx: number; endIdx: number }[]>();
     for (const e of scheduleRows) {
       if (!parseCalendars(e.calendars).includes('Bishop')) continue;
-      const key = e.date.slice(0, 10);
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(e);
+      for (const key of datesBetween(e.date.slice(0, 10), entryLastDay(e))) {
+        const seg = gridSegment(e, key, TIME_SLOTS);
+        if (!seg) continue;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key)!.push({ entry: e, ...seg });
+      }
     }
     return map;
   }, [scheduleRows]);
@@ -331,7 +337,7 @@ export default function TithingDeclarationSchedule() {
                         return si > eStart && si < eEnd;
                       });
                       const bishopDayEntries = bishopEntriesByDate.get(dayKey) || [];
-                      const bishopStartingHere = bishopDayEntries.filter(e => e.start_time === slot);
+                      const bishopStartingHere = bishopDayEntries.filter(b => b.startIdx === si);
 
                       return (
                         <td
@@ -346,9 +352,7 @@ export default function TithingDeclarationSchedule() {
                             else if (startingHere.length === 0) handleSlotClick(dayKey, slot);
                           }}
                         >
-                          {bishopStartingHere.map(entry => {
-                            const startIdx = slotIndex(entry.start_time);
-                            const endIdx = slotIndex(entry.end_time);
+                          {bishopStartingHere.map(({ entry, startIdx, endIdx }) => {
                             const span = Math.max(1, endIdx - startIdx);
                             return (
                               <div

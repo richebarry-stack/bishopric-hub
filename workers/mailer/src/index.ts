@@ -303,7 +303,7 @@ function localDateLabel(tz: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date());
 }
 
-async function recordRun(db: D1Database, kind: 'new-items' | 'weekly' | 'seed' | 'updates', emailsSent: number, itemsNotified: number, errors: { recipient: string; error: string }[]): Promise<void> {
+async function recordRun(db: D1Database, kind: 'new-items' | 'weekly' | 'seed' | 'updates' | 'wc-reminder', emailsSent: number, itemsNotified: number, errors: { recipient: string; error: string }[]): Promise<void> {
   await db.prepare(
     'INSERT INTO mailer_runs (ran_at, kind, emails_sent, items_notified, errors) VALUES (?, ?, ?, ?, ?)'
   ).bind(new Date().toISOString(), kind, emailsSent, itemsNotified, errors.length > 0 ? JSON.stringify(errors) : null).run();
@@ -438,6 +438,87 @@ async function run(env: Env): Promise<void> {
 
     await sendHubUpdates(env, todayIso, live);
   }
+
+  await sendWcReminders(env, tz, todayIso, recipients, perUserItems, live);
+}
+
+// Hub suggestion #48: on the Saturday before a Ward Council meeting, everyone with an
+// opening prayer, spiritual thought or closing prayer gets a short email of its own so
+// they can prepare. Sent from 8 AM (ward time) on Saturday for meetings in the coming
+// week; a ledger in ui_settings makes sure each person hears about each part once.
+const WC_REMINDER_HOUR = 8;
+const WC_REMINDERS_SENT_KEY = 'mailer_wc_reminders_sent';
+
+function localWeekdayHour(tz: string): { weekday: string; hour: number } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, weekday: 'short', hour: '2-digit', hour12: false,
+  }).formatToParts(new Date());
+  return {
+    weekday: parts.find(p => p.type === 'weekday')?.value || '',
+    hour: Number(parts.find(p => p.type === 'hour')?.value) % 24,
+  };
+}
+
+async function sendWcReminders(
+  env: Env, tz: string, todayIso: string, recipients: UserRow[], perUserItems: Map<number, ActionItem[]>, live: boolean,
+): Promise<void> {
+  const { weekday, hour } = localWeekdayHour(tz);
+  if (!live || weekday !== 'Sat' || hour < WC_REMINDER_HOUR) return;
+  const db = env.DB;
+  const weekEnd = addDays(todayIso, 7);
+
+  const row = await db.prepare('SELECT value FROM ui_settings WHERE key = ?').bind(WC_REMINDERS_SENT_KEY).first<{ value: string }>();
+  let ledger: { date: string; keys: string[] } = { date: todayIso, keys: [] };
+  try {
+    const parsed = row?.value ? JSON.parse(row.value) as { date: string; keys: string[] } : null;
+    if (parsed?.date === todayIso && Array.isArray(parsed.keys)) ledger = parsed;
+  } catch { /* start fresh */ }
+  const sent = new Set(ledger.keys);
+
+  const errors: { recipient: string; error: string }[] = [];
+  let emailsSent = 0;
+  let itemsNotified = 0;
+  for (const user of recipients) {
+    if (!user.email) continue;
+    const due = (perUserItems.get(user.id) || []).filter(i =>
+      i.source === 'Ward Council Meeting' && !!i.date
+      && i.date.slice(0, 10) > todayIso && i.date.slice(0, 10) <= weekEnd
+      && !sent.has(`${user.id}:${i.id}`));
+    if (due.length === 0) continue;
+    try {
+      await sendWcReminderMail(env, user, due);
+      emailsSent++;
+      itemsNotified += due.length;
+      for (const i of due) sent.add(`${user.id}:${i.id}`);
+    } catch (err) {
+      errors.push({ recipient: user.name, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  if (emailsSent === 0 && errors.length === 0) return;
+
+  await db.prepare(
+    'INSERT INTO ui_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at'
+  ).bind(WC_REMINDERS_SENT_KEY, JSON.stringify({ date: todayIso, keys: [...sent] }), new Date().toISOString()).run();
+  await recordRun(db, 'wc-reminder', emailsSent, itemsNotified, errors);
+}
+
+async function sendWcReminderMail(env: Env, user: UserRow, items: ActionItem[]): Promise<void> {
+  // Item labels look like "Opening prayer — Ward Council meeting".
+  const part = (i: ActionItem) => i.label.replace(/\s*—\s*Ward Council meeting$/, '').toLowerCase();
+  const describe = (i: ActionItem) => `the ${part(i)} at Ward Council on ${formatIsoDateLabel(i.date!.slice(0, 10))}`;
+  const subject = items.length === 1
+    ? `Reminder: you have ${describe(items[0])}`
+    : `Reminder: your Ward Council assignments this week`;
+  const link = `${env.HUB_BASE_URL}/wc-meetings`;
+  const text = `This is a reminder so you can prepare:\n\n` +
+    items.map(i => `- You have ${describe(i)}.`).join('\n') +
+    `\n\nSee the Ward Council meetings schedule: ${link}`;
+  const html = `<p>This is a reminder so you can prepare:</p><ul>` +
+    items.map(i => `<li>You have <strong>${escapeHtml(describe(i))}</strong>.</li>`).join('') +
+    `</ul><p>See the <a href="${link}">Ward Council meetings schedule</a>.</p>`;
+  await sendMail(env, user, subject, text, html, {
+    'List-Unsubscribe': `<${env.HUB_BASE_URL}${user.hub === 'wc' ? '/my-actions' : '/email-notifications'}>`,
+  });
 }
 
 /** Weekly email to Bishopric Hub admins listing new Version History items. Skipped when there are none. */

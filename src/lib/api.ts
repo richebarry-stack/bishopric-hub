@@ -1,3 +1,4 @@
+import type { ScheduleEntryKind } from '../../shared/scheduleSpan';
 import type { NotAttendingHousehold } from '../../shared/classAttendance';
 const API_BASE = '/api';
 
@@ -717,6 +718,12 @@ export interface ScheduleEntry {
   recurrence_frequency?: 'daily' | 'weekly' | 'monthly_nth_weekday' | 'monthly_last_weekday' | null;
   recurrence_interval?: number | null;
   recurrence_end_date?: string | null;
+  /** 'appointment' (default) or 'unavailable'. */
+  kind?: ScheduleEntryKind | null;
+  /** 1 = all day; start_time/end_time are ignored. */
+  all_day?: number | null;
+  /** Last day of a multi-day entry; null/empty = same day as `date`. */
+  end_date?: string | null;
 }
 
 export interface PrayerOther {

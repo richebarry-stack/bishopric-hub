@@ -395,7 +395,7 @@ function EmailPreferenceSetting() {
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <h2 className="font-semibold text-gray-800 text-sm">My Email Notifications</h2>
       <p className="text-xs text-gray-400">
-        Email me at {user?.email} when I'm assigned a new action item, and the weekly digest of everything still open.
+        Email me at {user?.email} when I'm assigned a new action item, the weekly digest of everything still open, and a Saturday reminder when I have a prayer or spiritual thought at Ward Council that week.
       </p>
       <label className="flex items-center gap-2 text-sm text-gray-700">
         <input
@@ -436,7 +436,7 @@ function MailerStatus() {
               <div key={run.id} className="py-2 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-700">
-                    {formatWhen(run.ran_at)} — {run.kind === 'weekly' ? 'Weekly digest' : run.kind === 'updates' ? 'Hub updates (admins)' : run.kind === 'seed' ? 'Initial backlog recorded' : 'New assignments'}
+                    {formatWhen(run.ran_at)} — {run.kind === 'weekly' ? 'Weekly digest' : run.kind === 'updates' ? 'Hub updates (admins)' : run.kind === 'seed' ? 'Initial backlog recorded' : run.kind === 'wc-reminder' ? 'Ward Council reminders' : 'New assignments'}
                   </span>
                   <span className="text-gray-500 text-xs">{run.emails_sent} email{run.emails_sent === 1 ? '' : 's'} sent</span>
                 </div>

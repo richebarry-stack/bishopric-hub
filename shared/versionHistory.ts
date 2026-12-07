@@ -6,6 +6,15 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 7, 2026',
+              items: [
+                'Bishop and Counselor calendars: new Type choice, Appointment or Unavailable. Unavailable time shows gray and striped.',
+                'Bishop and Counselor calendars: entries can be All day, and can run over several days with an End date. They show in a new All day row above the times (click an empty spot there to add one). Online interview booking and tithing declaration slots treat that time as taken, and the calendar subscription feed shows them as all-day or multi-day events.',
+                'Ward Council: on the Saturday before a meeting, anyone with the opening prayer, spiritual thought or closing prayer gets a short reminder email so they can prepare. It goes to hub users who have email notifications turned on.',
+                'iPhone/Safari: switching back to the hub now refreshes the screen. If a new version came out or you were away more than 30 minutes, the page reloads by itself (not while you’re typing or have a window open).',
+              ],
+            },
+            {
               date: 'Dec 6, 2026',
               items: [
                 'New Gluten Free page (Ward Care in the Bishopric and Ward Council hubs, and in the Youth Council hub): pick ward members who are gluten free, remove them when needed, and print the list or download it as a PDF. The flag stays with the member through roster syncs.',
