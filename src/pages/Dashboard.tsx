@@ -5,10 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTable } from '../lib/useTable';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
-import type { CallingPipeline, CalendarEvent, Task, MemberNeed, MissionaryPipeline, BishopricMeeting, AnnualDuty, Baby } from '../lib/api';
-import StatusBadge from '../components/StatusBadge';
-import { CALLING_STATUS_COLORS, MISSIONARY_PRAYER_STATUSES } from '../lib/constants';
-import { renderRichText } from '../lib/richText';
+import type { CalendarEvent, Task, MemberNeed, MissionaryPipeline, BishopricMeeting, AnnualDuty, Baby } from '../lib/api';
+import { MISSIONARY_PRAYER_STATUSES } from '../lib/constants';
+import { type ActivityRow, sinceLastSunday, summarizeWeek } from '../../shared/activityLog';
 import {
   type DashboardConfig, type FontSize,
   DEFAULT_CONFIG, FONT_SIZE_LABELS, FONT_SIZE_CLASS,
@@ -20,7 +19,6 @@ import { responsiveGridCols } from '../lib/gridCols';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const DUE_SOON_CUTOFF = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
-const ACTION_STATUSES = new Set(['3. Approved and assigned', '10. Need to release']);
 const FONT_SIZES: FontSize[] = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl'];
 
 function formatEventDate(iso: string): string {
@@ -233,10 +231,10 @@ function DashboardSettingsModal({ config, onSave, onClose }: {
               onChange={v => upd('tasks', { showAssignedTo: v })} />
           </SettingsSection>
 
-          <SettingsSection title="Callings Needing Action"
+          <SettingsSection title="This Past Week"
             visible={draft.callings.visible} onVisibleChange={v => upd('callings', { visible: v })}
             fontSize={draft.callings.fontSize} onFontSizeChange={v => upd('callings', { fontSize: v })}>
-            <SubToggle label="Show status badge" checked={draft.callings.showStatusBadge}
+            <SubToggle label="Show who made each change" checked={draft.callings.showStatusBadge}
               onChange={v => upd('callings', { showStatusBadge: v })} />
           </SettingsSection>
 
@@ -274,7 +272,6 @@ export default function Dashboard() {
   const [config, setConfig] = useState<DashboardConfig>(loadDashboardConfig);
   const [showSettings, setShowSettings] = useState(false);
 
-  const { rows: callings } = useTable<CallingPipeline>('calling-pipeline');
   const { rows: events } = useTable<CalendarEvent>('calendaring');
   const { rows: tasks } = useTable<Task>('tasks');
   const { rows: needs, create: createNeed, update: updateNeed } = useTable<MemberNeed>('member-needs');
@@ -303,7 +300,14 @@ export default function Dashboard() {
   const supportNeeds = useMemo(() => needs.filter(n => n.type === 'Support' && n.pray_for), [needs]);
   // Prayer list: preparing (forms started) but not yet in the MTC, unless someone tapped 🙏 to remove them.
   const activeMissionaries = useMemo(() => missionaries.filter(m => MISSIONARY_PRAYER_STATUSES.has(m.status) && m.pray_for !== 0), [missionaries]);
-  const actionCallings = useMemo(() => callings.filter(c => ACTION_STATUSES.has(c.status)), [callings]);
+  // "This Past Week" (replaced Callings Needing Action): what moved forward since last Sunday.
+  const weekStart = useMemo(() => sinceLastSunday(), []);
+  const { data: weekRows = [] } = useQuery<ActivityRow[]>({
+    queryKey: ['weekly-activity', weekStart.toISOString()],
+    queryFn: () => fetch(`/api/weekly-activity?since=${encodeURIComponent(weekStart.toISOString())}`).then(r => (r.ok ? r.json() : [])),
+  });
+  const weekGroups = useMemo(() => summarizeWeek(weekRows), [weekRows]);
+  const weekCount = weekGroups.reduce((n, g) => n + g.lines.length, 0);
   const pendingTasks = useMemo(() => tasks.filter(t => !t.done), [tasks]);
   const upcomingEvents = useMemo(() => {
     const babyCutoff = new Date(); babyCutoff.setDate(babyCutoff.getDate() - 30);
@@ -545,20 +549,27 @@ export default function Dashboard() {
           {cfg.callings.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Callings Needing Action ({actionCallings.length})</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
+                  This Past Week ({weekCount}) <span className="normal-case tracking-normal font-normal">since {weekStart.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                </span>
                 <Link to="/calling-pipeline" className="text-xs text-blue-400 hover:text-blue-600">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
-                {actionCallings.length === 0
-                  ? <p className="text-xs text-gray-400 py-2">None</p>
-                  : actionCallings.map(c => (
-                    <div key={c.id} className="flex items-center justify-between py-1 gap-2 min-w-0">
-                      <span className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-700 truncate`}>
-                        {c.member?.trim() ? <>{renderRichText(c.member)} — </> : null}{c.calling}
-                      </span>
-                      {cfg.callings.showStatusBadge && (
-                        <div className="flex-shrink-0"><StatusBadge status={c.status} colors={CALLING_STATUS_COLORS} /></div>
-                      )}
+                {weekGroups.length === 0
+                  ? <p className="text-xs text-gray-400 py-2">Nothing has moved forward yet this week.</p>
+                  : weekGroups.map(g => (
+                    <div key={g.title} className="mb-2">
+                      <div className="text-xs font-semibold text-gray-500">{g.title} ({g.lines.length})</div>
+                      {g.lines.map(l => (
+                        <div key={l.key} className="flex items-baseline justify-between py-0.5 gap-2 min-w-0">
+                          <span className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-700 truncate`}>
+                            {l.text}{l.detail && <span className="text-gray-400"> · {l.detail}</span>}
+                          </span>
+                          {cfg.callings.showStatusBadge && (
+                            <span className="text-xs text-gray-400 whitespace-nowrap">{l.by}</span>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   ))
                 }
