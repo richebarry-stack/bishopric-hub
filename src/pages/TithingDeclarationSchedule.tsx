@@ -279,9 +279,9 @@ export default function TithingDeclarationSchedule() {
               ))}
             </div>
           )}
-          <button onClick={goToday} className="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm hover:bg-gray-50">Today</button>
-          <button onClick={goPrev} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">‹</button>
-          <button onClick={goNext} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">›</button>
+          <button onClick={goToday} className="btn btn-secondary btn-sm">Today</button>
+          <button onClick={goPrev} className="btn btn-secondary btn-sm">‹</button>
+          <button onClick={goNext} className="btn btn-secondary btn-sm">›</button>
           <div className="relative">
             <button onClick={() => { setPickerYearView(weekStart.getFullYear()); setMonthPicker(!monthPicker); }}
               className="font-semibold text-gray-800 text-sm px-2 py-1.5 hover:bg-gray-100 rounded-md sm:min-w-[220px] text-center">
@@ -315,7 +315,7 @@ export default function TithingDeclarationSchedule() {
         Slots can't overlap each other or a Bishop appointment. An open slot turns gray and is hidden from the public page when the Bishop books that time on his schedule.
       </p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto xl:overflow-visible">
           <table className="w-full border-collapse text-xs" style={{ minWidth: isPhone ? undefined : 800 }}>
             <thead className="sticky top-0 z-[15]">
@@ -340,8 +340,8 @@ export default function TithingDeclarationSchedule() {
                 const isHour = slot.endsWith(':00');
                 return (
                   <tr key={slot}>
-                    <td className="px-2 py-0 text-right text-gray-400 font-mono border-r border-gray-200 sticky left-0 bg-white z-10 overflow-hidden whitespace-nowrap"
-                      style={{ height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 11, boxShadow: isHour ? HOUR_LINE : undefined }}>
+                    <td className="px-2 py-0 text-right text-gray-500 font-mono border-r border-gray-200 sticky left-0 bg-white z-10 overflow-hidden whitespace-nowrap"
+                      style={{ height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 12, boxShadow: isHour ? HOUR_LINE : undefined }}>
                       {isHour ? formatTime12(slot) : ''}
                     </td>
                     {weekDays.map(d => {
@@ -439,10 +439,10 @@ export default function TithingDeclarationSchedule() {
       {!isLoading && (
         <div className="bg-white rounded-lg border border-gray-200 mt-4">
           <div className="bg-gray-50 px-4 py-2 font-medium text-gray-700 text-sm border-b border-gray-200">
-            Upcoming Reservations {reservations.length > 0 && <span className="text-gray-400 font-normal">({reservations.length})</span>}
+            Upcoming Reservations {reservations.length > 0 && <span className="text-gray-500 font-normal">({reservations.length})</span>}
           </div>
           {reservations.length === 0 ? (
-            <p className="text-sm text-gray-400 px-4 py-3">No upcoming reservations.</p>
+            <p className="text-sm text-gray-500 px-4 py-3">No upcoming reservations.</p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {reservations.map(r => (
@@ -450,7 +450,7 @@ export default function TithingDeclarationSchedule() {
                   onClick={() => { setWeekStart(startOfWeek(parseDateKey(r.date))); setPhoneStart(parseDateKey(r.date)); openEditor(r); }}>
                   <div>
                     <span className="font-medium text-gray-800">{r.reserved_by}</span>
-                    {r.reserved_contact && <span className="text-gray-400 text-sm ml-2">{r.reserved_contact}</span>}
+                    {r.reserved_contact && <span className="text-gray-500 text-sm ml-2">{r.reserved_contact}</span>}
                   </div>
                   <div className="text-sm text-gray-500 whitespace-nowrap">
                     {formatDateShort(r.date)} · {formatTime12(r.start_time)} · {r.location}
@@ -508,7 +508,7 @@ export default function TithingDeclarationSchedule() {
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-                <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saving} className="btn btn-primary">
                   {saving ? 'Saving…' : 'Save'}
                 </button>
               </div>

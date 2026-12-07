@@ -70,7 +70,7 @@ const HomeboundSacrament = lazyWithReload(() => import('./pages/HomeboundSacrame
 
 const FullScreenLoading = () => (
   <div className="min-h-dvh flex items-center justify-center bg-gray-50">
-    <p className="text-gray-400">Loading...</p>
+    <p className="text-gray-500">Loading...</p>
   </div>
 );
 

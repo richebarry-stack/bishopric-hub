@@ -47,7 +47,7 @@ export default function AnnualDuties() {
     <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-start justify-between gap-3">
       <div className="min-w-0 cursor-pointer" onClick={() => setEditing(d)}>
         <p className="font-medium text-gray-900">{d.title}</p>
-        <p className="text-xs text-gray-400">{windowLabel(d.month_start, d.month_end)}</p>
+        <p className="text-xs text-gray-500">{windowLabel(d.month_start, d.month_end)}</p>
         {d.notes && <p className="text-sm text-gray-600 mt-1">{d.notes}</p>}
       </div>
       <div className="flex items-center gap-2 shrink-0">
@@ -59,7 +59,7 @@ export default function AnnualDuties() {
         {showUndo && (
           <button onClick={() => markNotDone(d)} className="text-xs px-2 py-1 rounded text-gray-500 hover:bg-gray-100">Undo</button>
         )}
-        <button onClick={async () => { if (await confirm(`Delete "${d.title}"?`)) remove(d.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+        <button onClick={async () => { if (await confirm(`Delete "${d.title}"?`)) remove(d.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
       </div>
     </div>
   );
@@ -68,32 +68,32 @@ export default function AnnualDuties() {
     <div>
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-2xl font-bold text-gray-900">Annual Duties</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>
       </div>
       <p className="text-sm text-gray-500 mb-4">
         Recurring seasonal duties — tithing declaration, ward conference, annual budget, and similar. Each has a month window; mark it done once completed for the year.
       </p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : rows.length === 0 ? (
-        <p className="text-gray-400 text-sm text-center py-8">No annual duties tracked yet — use "+ Add" above.</p>
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : rows.length === 0 ? (
+        <p className="text-gray-500 text-sm text-center py-8">No annual duties tracked yet — use "+ Add" above.</p>
       ) : (
         <div className="space-y-6">
           <div>
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">In Window Now ({inWindowNow.length})</h2>
             {inWindowNow.length === 0
-              ? <p className="text-sm text-gray-400">None</p>
+              ? <p className="text-sm text-gray-500">None</p>
               : <div className="space-y-2">{inWindowNow.map(d => <DutyRow key={d.id} d={d} showMarkDone />)}</div>}
           </div>
           <div>
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Upcoming ({upcoming.length})</h2>
             {upcoming.length === 0
-              ? <p className="text-sm text-gray-400">None</p>
+              ? <p className="text-sm text-gray-500">None</p>
               : <div className="space-y-2">{upcoming.map(d => <DutyRow key={d.id} d={d} showMarkDone />)}</div>}
           </div>
           <div>
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Done This Year ({doneThisYear.length})</h2>
             {doneThisYear.length === 0
-              ? <p className="text-sm text-gray-400">None</p>
+              ? <p className="text-sm text-gray-500">None</p>
               : <div className="space-y-2">{doneThisYear.map(d => <DutyRow key={d.id} d={d} showUndo />)}</div>}
           </div>
         </div>
@@ -122,7 +122,7 @@ export default function AnnualDuties() {
             <Textarea label="Notes" value={editing.notes || ''} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}

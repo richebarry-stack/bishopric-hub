@@ -38,16 +38,16 @@ export default function ImportantLinks() {
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-900">Important Links</h1>
         <button onClick={() => setEditing({ ...EMPTY })}
-          className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+          className="btn btn-primary">
           + Add Link
         </button>
       </div>
       <p className="text-sm text-gray-500 mb-4">Frequently used URLs — handbooks, tools, and forms the bishopric references often.</p>
 
       {isLoading ? (
-        <p className="text-gray-400 text-sm">Loading…</p>
+        <p className="text-gray-500 text-sm">Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="text-gray-400 text-sm italic">No links yet. Add one to get started.</p>
+        <p className="text-gray-500 text-sm italic">No links yet. Add one to get started.</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(link => (
@@ -63,15 +63,15 @@ export default function ImportantLinks() {
                 </a>
                 <div className="flex gap-2 shrink-0">
                   <button onClick={() => setEditing({ ...link })}
-                    className="text-gray-400 hover:text-gray-600 text-xs">Edit</button>
+                    className="text-gray-500 hover:text-gray-600 text-xs">Edit</button>
                   <button onClick={async () => { if (await confirm({ message: `Delete "${link.title}"?` })) remove(link.id); }}
-                    className="text-gray-400 hover:text-red-500 text-xs">Del</button>
+                    className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                 </div>
               </div>
               {link.description && (
                 <p className="text-xs text-gray-500 leading-relaxed">{link.description}</p>
               )}
-              <p className="text-xs text-gray-300 truncate">{normalizeUrl(link.url)}</p>
+              <p className="text-xs text-gray-400 truncate">{normalizeUrl(link.url)}</p>
             </div>
           ))}
         </div>
@@ -85,7 +85,7 @@ export default function ImportantLinks() {
             <Textarea label="Description" value={editing.description || ''} onChange={v => setEditing({ ...editing, description: v })} rows={2} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="btn btn-primary">
                 {saving ? 'Saving…' : 'Save'}
               </button>
             </div>

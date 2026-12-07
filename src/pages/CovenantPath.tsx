@@ -166,7 +166,7 @@ export default function CovenantPath() {
         <AgeField key={`en-${settings.endowmentAge}`} label="Not endowed from age" value={settings.endowmentAge} onSave={v => changeSetting({ endowmentAge: v })} />
       </div>
 
-      {isLoading ? <p className="text-sm text-gray-400">Loading…</p> : categories.map(cat => {
+      {isLoading ? <p className="text-sm text-gray-500">Loading…</p> : categories.map(cat => {
         const visible = cat.items.filter(i => !excluded.has(`${cat.id}|${i.key}`));
         const hidden = cat.items.filter(i => excluded.has(`${cat.id}|${i.key}`));
         const isOpen = open.has(cat.id);
@@ -174,10 +174,10 @@ export default function CovenantPath() {
           <section key={cat.id} className="bg-white rounded-lg border border-gray-200">
             <button type="button" onClick={() => toggle(open, cat.id, setOpen)} aria-expanded={isOpen}
               className="w-full flex items-center gap-3 px-4 py-3 text-left">
-              <span className="text-gray-400 text-xs w-3">{isOpen ? '▼' : '▶'}</span>
+              <span className="text-gray-500 text-xs w-3">{isOpen ? '▼' : '▶'}</span>
               <span className="font-semibold text-gray-800">{cat.title}</span>
               <span className={`text-xs rounded-full px-2 py-0.5 ${visible.length ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{visible.length}</span>
-              {hidden.length > 0 && <span className="text-xs text-gray-400">{hidden.length} hidden</span>}
+              {hidden.length > 0 && <span className="text-xs text-gray-500">{hidden.length} hidden</span>}
             </button>
             {isOpen && (
               <div className="border-t border-gray-100">
@@ -186,7 +186,7 @@ export default function CovenantPath() {
                   {cat.id === 'part-member' && pmSynced ? ` Last updated ${pmSynced.slice(0, 10)}.` : ''}
                 </p>
                 {visible.length === 0 ? (
-                  <p className="px-4 py-3 text-sm text-gray-400">No one on this list right now.</p>
+                  <p className="px-4 py-3 text-sm text-gray-500">No one on this list right now.</p>
                 ) : (
                   <ul className="divide-y divide-gray-100 mt-1">{visible.map(it => renderItem(cat, it))}</ul>
                 )}

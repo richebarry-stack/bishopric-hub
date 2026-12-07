@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useConfirm } from '../ConfirmDialog';
 import type { InterviewPipeline as InterviewType } from '../../lib/api';
 import StatusBadge from '../StatusBadge';
 import { INTERVIEW_STATUS_COLORS, SETUP_STATUS_COLORS, SETTING_APART_STATUS_COLORS } from '../../lib/constants';
@@ -14,7 +15,7 @@ function Th({ col, label, sortKey, sortAsc, onSort }: {
     <th className="text-left px-3 py-2 font-medium text-gray-600 cursor-pointer select-none hover:text-gray-900 whitespace-nowrap"
       onClick={() => onSort(col)}>
       {label}
-      <span className="ml-1 text-gray-400">{sortKey === col ? (sortAsc ? '↑' : '↓') : '↕'}</span>
+      <span className="ml-1 text-gray-500">{sortKey === col ? (sortAsc ? '↑' : '↓') : '↕'}</span>
     </th>
   );
 }
@@ -54,6 +55,7 @@ export default function InterviewTable({ rows, onEdit, onDelete, showAge, showRe
   onQuickAssignSetup: (id: number, name: string) => void;
   onToggleFlag: (id: number) => void;
 }) {
+  const confirmDelete = useConfirm();
   const [sortKey, setSortKey] = useState<SortKey>('member');
   const [sortAsc, setSortAsc] = useState(true);
 
@@ -127,7 +129,7 @@ export default function InterviewTable({ rows, onEdit, onDelete, showAge, showRe
                 <td className="px-1 py-2" onClick={e => e.stopPropagation()}>
                   <button type="button" onClick={() => onToggleFlag(r.id)}
                     title={r.flagged_for_meeting ? 'Unflag from bishopric meeting' : 'Flag for bishopric meeting'}
-                    className={`text-sm ${r.flagged_for_meeting ? 'text-amber-500' : 'text-gray-300 hover:text-gray-400'}`}>
+                    className={`text-sm ${r.flagged_for_meeting ? 'text-amber-500' : 'text-gray-400 hover:text-gray-500'}`}>
                     🚩
                   </button>
                 </td>
@@ -167,7 +169,7 @@ export default function InterviewTable({ rows, onEdit, onDelete, showAge, showRe
                 </td>
                 <td className="px-3 py-2 text-gray-700">{r.comments}</td>
                 <td className="px-3 py-2">
-                  <button onClick={e => { e.stopPropagation(); onDelete(r.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                  <button onClick={async e => { e.stopPropagation(); if (await confirmDelete({ message: `Delete ${r.member || 'this entry'}?` })) onDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                 </td>
               </tr>
             );})}
@@ -194,11 +196,11 @@ export default function InterviewTable({ rows, onEdit, onDelete, showAge, showRe
                     <div className="flex items-center gap-2 shrink-0">
                       <button onClick={e => { e.stopPropagation(); onToggleFlag(r.id); }}
                         title={r.flagged_for_meeting ? 'Unflag from bishopric meeting' : 'Flag for bishopric meeting'}
-                        className={`text-sm ${r.flagged_for_meeting ? 'text-amber-500' : 'text-gray-300 hover:text-gray-400'}`}>
+                        className={`text-sm ${r.flagged_for_meeting ? 'text-amber-500' : 'text-gray-400 hover:text-gray-500'}`}>
                         🚩
                       </button>
-                      <button onClick={e => { e.stopPropagation(); onDelete(r.id); }}
-                        className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                      <button onClick={async e => { e.stopPropagation(); if (await confirmDelete({ message: `Delete ${r.member || 'this entry'}?` })) onDelete(r.id); }}
+                        className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                     </div>
                   </div>
                   {showCalling && meta?.calling && <p className="text-xs text-gray-500 mt-0.5">{meta.calling}</p>}

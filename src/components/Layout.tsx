@@ -42,7 +42,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
       <div className="bg-white rounded-lg shadow-xl w-full max-w-sm">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
           <h2 className="font-semibold text-gray-900">Change Password</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
         <form onSubmit={submit} className="p-4 space-y-3">
           {error && <p className="text-sm text-red-600 bg-red-50 rounded p-2">{error}</p>}
@@ -64,7 +64,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="submit" disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Save'}
             </button>
           </div>
@@ -105,7 +105,7 @@ function SecurityQuestionsModal({ onClose }: { onClose: () => void }) {
       <div className="bg-white rounded-lg shadow-xl w-full max-w-sm">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
           <h2 className="font-semibold text-gray-900">Security Questions</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
         <form onSubmit={submit} className="p-4 space-y-4">
           {error && <p className="text-sm text-red-600 bg-red-50 rounded p-2">{error}</p>}
@@ -127,11 +127,11 @@ function SecurityQuestionsModal({ onClose }: { onClose: () => void }) {
             <input type="text" placeholder="Your answer" value={a2} onChange={e => setA2(e.target.value)} required
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
           </div>
-          <p className="text-xs text-gray-400">Answers are not case-sensitive.</p>
+          <p className="text-xs text-gray-500">Answers are not case-sensitive.</p>
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="submit" disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Save'}
             </button>
           </div>
@@ -161,13 +161,13 @@ function RenameLinksModal({ labels, onSave, onClose }: {
       <div className="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90dvh] flex flex-col">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
           <h2 className="font-semibold text-gray-900">Rename Page Links</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
         <form onSubmit={submit} className="flex flex-col flex-1 overflow-hidden">
           <div className="p-4 space-y-2 overflow-y-auto">
             {BH_ALL_ITEMS.map(item => (
               <label key={item.path} className="flex items-center gap-3">
-                <i className={`ti ${item.icon} w-4 text-center text-gray-400 shrink-0 text-base`} aria-hidden="true" />
+                <i className={`ti ${item.icon} w-4 text-center text-gray-500 shrink-0 text-base`} aria-hidden="true" />
                 <input
                   value={draft[item.path] ?? item.label}
                   onChange={e => setDraft(d => ({ ...d, [item.path]: e.target.value }))}
@@ -176,7 +176,7 @@ function RenameLinksModal({ labels, onSave, onClose }: {
                 {draft[item.path] && draft[item.path] !== item.label && (
                   <button type="button" title="Reset to default"
                     onClick={() => setDraft(d => { const n = { ...d }; delete n[item.path]; return n; })}
-                    className="text-xs text-gray-400 hover:text-gray-600 shrink-0">↩</button>
+                    className="text-xs text-gray-500 hover:text-gray-600 shrink-0">↩</button>
                 )}
               </label>
             ))}
@@ -184,7 +184,7 @@ function RenameLinksModal({ labels, onSave, onClose }: {
           <div className="flex justify-end gap-2 p-4 border-t border-gray-200">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="submit" disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Save Labels'}
             </button>
           </div>
@@ -198,12 +198,12 @@ function PresenceOnlineList({ others }: { others: PresenceUser[] }) {
   if (others.length === 0) return null;
   return (
     <div className="px-3 py-2 border-t border-gray-100">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5">Online now</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-500 mb-1.5">Online now</p>
       <ul className="space-y-1">
         {others.map(o => (
           <li key={o.user_id} className="flex items-center gap-1.5 text-xs text-gray-600">
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${o.editing ? 'bg-amber-500' : 'bg-green-500'}`} title={o.editing ? 'Editing' : 'Viewing'} />
-            <span className="truncate">{o.user_name} <span className="text-gray-400">— {pathLabel(o.path)}</span></span>
+            <span className="truncate">{o.user_name} <span className="text-gray-500">— {pathLabel(o.path)}</span></span>
           </li>
         ))}
       </ul>
@@ -227,7 +227,7 @@ function PresenceBanner({ others, path }: { others: PresenceUser[]; path: string
 function MyActionsBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-semibold">
+    <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-semibold">
       {count}
     </span>
   );
@@ -501,7 +501,7 @@ export default function Layout() {
                 <>
                   {pins.length > 0 && (
                     <div className="mt-3">
-                      <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-widest text-gray-500 select-none">Pinned</p>
+                      <p className="px-3 pb-0.5 text-[12px] font-semibold uppercase tracking-widest text-gray-500 select-none">Pinned</p>
                       {pins.map(p => BH_ALL_ITEMS.find(i => i.path === p)).filter((i): i is BhNavItem => !!i && bhVisible(i)).map(item => (
                         <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls}
                           pinned onTogglePin={togglePin} onClick={() => setSidebarOpen(false)} />
@@ -510,7 +510,7 @@ export default function Layout() {
                   )}
                   {BH_NAV_CATEGORIES.map(cat => (
                     <div key={cat.label} className="mt-3">
-                      <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-widest text-gray-500 select-none">
+                      <p className="px-3 pb-0.5 text-[12px] font-semibold uppercase tracking-widest text-gray-500 select-none">
                         {cat.label}
                       </p>
                       {cat.items.filter(bhVisible).map(item => (
@@ -557,7 +557,7 @@ export default function Layout() {
               </Link>
               {WC_NAV_CATEGORIES.map(cat => (
                 <div key={cat.label} className="mt-3">
-                  <p className="px-3 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-gray-400 select-none">
+                  <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-widest text-gray-500 select-none">
                     {cat.label}
                   </p>
                   {cat.items.map(item => (
@@ -625,7 +625,7 @@ export default function Layout() {
                     }`}
                     draggable={false}
                   >
-                    {draggable && <span className="w-5 text-center text-gray-400 text-xs cursor-grab select-none" title="Drag to reorder">⠿</span>}
+                    {draggable && <span className="w-5 text-center text-gray-500 text-xs cursor-grab select-none" title="Drag to reorder">⠿</span>}
                     <span className="w-4 text-center">{item.icon}</span>
                     {getLabel(item)}
                   </Link>
@@ -682,7 +682,7 @@ export default function Layout() {
         <main className="p-4 lg:p-6">
           <PresenceBanner others={othersOnline} path={location.pathname} />
           <PageErrorBoundary>
-            <Suspense fallback={<p className="text-gray-400 text-sm">Loading…</p>}>
+            <Suspense fallback={<p className="text-gray-500 text-sm">Loading…</p>}>
               <Outlet />
             </Suspense>
           </PageErrorBoundary>

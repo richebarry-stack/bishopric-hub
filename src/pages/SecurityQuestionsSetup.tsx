@@ -61,15 +61,15 @@ export default function SecurityQuestionsSetup({ onSkip }: { onSkip: () => void 
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
           </div>
 
-          <p className="text-xs text-gray-400">Answers are not case-sensitive.</p>
+          <p className="text-xs text-gray-500">Answers are not case-sensitive.</p>
 
           <div className="flex gap-3 pt-1">
             <button type="button" onClick={onSkip}
-              className="flex-1 py-2 px-4 rounded-md text-sm text-gray-600 border border-gray-300 hover:bg-gray-50">
+              className="btn btn-secondary flex-1">
               Skip for now
             </button>
             <button type="submit" disabled={saving}
-              className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary flex-1">
               {saving ? 'Saving…' : 'Save Questions'}
             </button>
           </div>

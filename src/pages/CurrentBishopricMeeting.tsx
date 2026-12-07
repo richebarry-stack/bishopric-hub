@@ -30,7 +30,7 @@ function renderLine(line: string): React.ReactNode {
 }
 
 function renderRichContent(text: string): React.ReactNode {
-  if (!text?.trim()) return <span className="text-gray-300">—</span>;
+  if (!text?.trim()) return <span className="text-gray-400">—</span>;
   const lines = text.split('\n');
   const out: React.ReactNode[] = [];
   let bullets: string[] = [];
@@ -53,7 +53,7 @@ function renderRichContent(text: string): React.ReactNode {
     }
   });
   flushBullets(lines.length);
-  return out.length ? <div className="space-y-1 px-2 py-1.5">{out}</div> : <span className="text-gray-300">—</span>;
+  return out.length ? <div className="space-y-1 px-2 py-1.5">{out}</div> : <span className="text-gray-400">—</span>;
 }
 
 function AutoTextarea({ value, onSave, readOnly, placeholder, minRows = 1 }: {
@@ -128,7 +128,7 @@ function AgendaItemText({ item, onSave }: { item: BishopricAgendaItem; onSave: (
   }
   return (
     <button type="button" onClick={() => setEditing(true)}
-      className={`flex-1 text-left text-sm ${item.done ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+      className={`flex-1 text-left text-sm ${item.done ? 'line-through text-gray-500' : 'text-gray-800'}`}>
       {item.item}
     </button>
   );
@@ -330,13 +330,13 @@ export default function CurrentBishopricMeeting() {
       </p>
 
       <div className="flex items-center gap-2">
-        <button onClick={() => goToOffset(-1)} className="px-3 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">‹ Prev</button>
+        <button onClick={() => goToOffset(-1)} className="btn btn-secondary btn-sm">‹ Prev</button>
         <div className="flex-1 text-center font-semibold text-gray-800">{formatDate(date)}</div>
-        <button onClick={() => goToOffset(1)} className="px-3 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">Next ›</button>
+        <button onClick={() => goToOffset(1)} className="btn btn-secondary btn-sm">Next ›</button>
       </div>
       <div className="flex items-center justify-between gap-2 -mt-3">
         <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-400">Jump to date:</label>
+          <label className="text-xs text-gray-500">Jump to date:</label>
           <input type="date" value={date} onChange={e => setSelectedDate(e.target.value)}
             className="text-xs rounded border border-gray-300 px-2 py-1" />
         </div>
@@ -348,10 +348,10 @@ export default function CurrentBishopricMeeting() {
         )}
       </div>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading…</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading…</p> : (
         <>
           {!meeting ? (
-            <div className="bg-white rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-400">
+            <div className="bg-white rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-500">
               No meeting scheduled for this date yet — add it on Bishopric Meeting Planning. You can still add agenda items below to prep ahead.
             </div>
           ) : meeting.no_meeting ? (
@@ -385,7 +385,7 @@ export default function CurrentBishopricMeeting() {
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-sm font-semibold text-gray-600">Updates / Announcements</label>
                   {priorMeeting?.updates_announcements && (
-                    <button onClick={handleCopyUpdatesFromLastWeek} className="text-xs text-gray-400 hover:text-gray-600">
+                    <button onClick={handleCopyUpdatesFromLastWeek} className="text-xs text-gray-500 hover:text-gray-600">
                       Copy from last week
                     </button>
                   )}
@@ -425,7 +425,7 @@ export default function CurrentBishopricMeeting() {
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-sm font-semibold text-gray-700">Agenda</h2>
               {priorAgendaItems.length > 0 && (
-                <button onClick={handleCopyAgendaFromLastWeek} className="text-xs text-gray-400 hover:text-gray-600">
+                <button onClick={handleCopyAgendaFromLastWeek} className="text-xs text-gray-500 hover:text-gray-600">
                   Copy from last week ({priorAgendaItems.length})
                 </button>
               )}
@@ -436,13 +436,13 @@ export default function CurrentBishopricMeeting() {
                 placeholder="Add an agenda item..."
                 className="flex-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm" />
               <button onClick={handleAddItem} disabled={!newItem.trim()}
-                className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                className="btn btn-primary btn-sm">
                 Add
               </button>
             </div>
 
             {dateItems.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-4 bg-white rounded-lg border border-gray-200 border-dashed">
+              <p className="text-sm text-gray-500 text-center py-4 bg-white rounded-lg border border-gray-200 border-dashed">
                 No agenda items yet
               </p>
             ) : (
@@ -455,18 +455,18 @@ export default function CurrentBishopricMeeting() {
                       <div className="flex-1 min-w-0 flex flex-col">
                         <AgendaItemText item={item} onSave={v => saveItemText(item, v)} />
                         {item.created_by && (
-                          <span className="text-xs text-gray-400">Added by {item.created_by}</span>
+                          <span className="text-xs text-gray-500">Added by {item.created_by}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button onClick={() => moveItem(item, -1)} disabled={idx === 0}
-                          className="text-gray-400 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▲</button>
+                          className="text-gray-500 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▲</button>
                         <button onClick={() => moveItem(item, 1)} disabled={idx === dateItems.length - 1}
-                          className="text-gray-400 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▼</button>
+                          className="text-gray-500 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▼</button>
                         <button onClick={() => toggleNotes(item.id)}
-                          className="text-gray-400 hover:text-gray-600 text-xs px-1">{expandedNotes.has(item.id) ? 'Hide notes' : 'Notes'}</button>
+                          className="text-gray-500 hover:text-gray-600 text-xs px-1">{expandedNotes.has(item.id) ? 'Hide notes' : 'Notes'}</button>
                         <button onClick={() => deleteItem(item)}
-                          className="text-red-400 hover:text-red-600 text-xs px-1">Del</button>
+                          className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                       </div>
                     </div>
                     {expandedNotes.has(item.id) && (

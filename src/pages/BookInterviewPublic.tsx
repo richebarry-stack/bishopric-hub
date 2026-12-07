@@ -103,7 +103,7 @@ export default function BookInterviewPublic() {
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         {!calendar ? null : slots === null && !error ? (
-          <p className="text-gray-400 text-sm">Loading available times...</p>
+          <p className="text-gray-500 text-sm">Loading available times...</p>
         ) : shown.length === 0 ? (
           <p className="text-gray-500 text-sm">No open times with {LABELS[calendar]} right now. Please check back later or contact the executive secretary.</p>
         ) : (
@@ -117,9 +117,9 @@ export default function BookInterviewPublic() {
                       <div className="text-sm text-gray-800">
                         <div>{formatTime12(s.start_time)}–{formatTime12(s.end_time)}</div>
                         {s.location && <div className="text-xs text-gray-500"><span aria-hidden="true">📍</span> {s.location}</div>}
-                        {s.notes && <div className="text-xs text-gray-400">{s.notes}</div>}
+                        {s.notes && <div className="text-xs text-gray-500">{s.notes}</div>}
                       </div>
-                      <button onClick={() => openBooking(s)} className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm hover:bg-blue-700 whitespace-nowrap">Book</button>
+                      <button onClick={() => openBooking(s)} className="btn btn-primary btn-sm whitespace-nowrap">Book</button>
                     </li>
                   ))}
                 </ul>
@@ -154,12 +154,12 @@ export default function BookInterviewPublic() {
                 {PURPOSES.map(p => <option key={p} value={p}>{p}</option>)}
               </select>
             </label>
-            <p className="text-xs text-gray-400">Only the bishopric sees your booking. To cancel or change it later, contact them directly.</p>
+            <p className="text-xs text-gray-500">Only the bishopric sees your booking. To cancel or change it later, contact them directly.</p>
             {bookError && <p className="text-sm text-red-600">{bookError}</p>}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setBooking(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
               <button type="submit" disabled={saving || !name.trim() || !contact.trim() || !purpose}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+                className="btn btn-primary">
                 {saving ? 'Booking…' : 'Book'}
               </button>
             </div>

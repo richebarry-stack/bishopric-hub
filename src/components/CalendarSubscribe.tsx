@@ -55,7 +55,7 @@ export default function CalendarSubscribe() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} title="Show these appointments in Google, Apple or Outlook Calendar"
-        className="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm hover:bg-gray-50 whitespace-nowrap">
+        className="btn btn-secondary btn-sm whitespace-nowrap">
         <i className="ti ti-calendar-plus mr-1" aria-hidden="true" />Subscribe
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Subscribe on your phone or computer">
@@ -75,14 +75,14 @@ export default function CalendarSubscribe() {
             ))}
           </div>
 
-          {feed === null ? <p className="text-gray-400">Loading…</p> : !feed.token ? (
+          {feed === null ? <p className="text-gray-500">Loading…</p> : !feed.token ? (
             <button type="button" disabled={busy} onClick={() => save(false)}
-              className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">Create my link</button>
+              className="btn btn-primary">Create my link</button>
           ) : (
             <>
               {changed && (
                 <button type="button" disabled={busy} onClick={() => save(false)}
-                  className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">Save schedules</button>
+                  className="btn btn-primary btn-sm">Save schedules</button>
               )}
               <div className="bg-gray-50 border border-gray-200 rounded p-2">
                 <code className="text-xs break-all">{url}</code>

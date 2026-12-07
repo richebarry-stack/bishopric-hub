@@ -29,7 +29,7 @@ class Boundary extends Component<Props, State> {
           <p className="text-gray-500 text-sm mb-4">{this.state.error.message}</p>
           <div className="flex gap-2 justify-center">
             <button onClick={() => this.setState({ error: null })} className="px-3 py-1.5 text-sm rounded border border-gray-300 text-gray-700 hover:bg-gray-100">Try again</button>
-            <button onClick={() => window.location.reload()} className="px-3 py-1.5 text-sm rounded bg-blue-600 text-white hover:bg-blue-700">Reload page</button>
+            <button onClick={() => window.location.reload()} className="btn btn-primary btn-sm">Reload page</button>
           </div>
         </div>
       </div>

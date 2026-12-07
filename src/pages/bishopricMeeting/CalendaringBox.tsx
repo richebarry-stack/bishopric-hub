@@ -40,7 +40,7 @@ export default function CalendaringBox({ date }: { date?: string }) {
         </button>
       </div>
       {upcoming.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-3 bg-white rounded-lg border border-gray-200 border-dashed">
+        <p className="text-sm text-gray-500 text-center py-3 bg-white rounded-lg border border-gray-200 border-dashed">
           No upcoming events
         </p>
       ) : (

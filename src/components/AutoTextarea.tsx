@@ -14,7 +14,7 @@ function renderLine(line: string): React.ReactNode {
 }
 
 function renderRichContent(text: string): React.ReactNode {
-  if (!text?.trim()) return <span className="text-gray-300">—</span>;
+  if (!text?.trim()) return <span className="text-gray-400">—</span>;
   const lines = text.split('\n');
   const out: React.ReactNode[] = [];
   let bullets: string[] = [];
@@ -37,7 +37,7 @@ function renderRichContent(text: string): React.ReactNode {
     }
   });
   flushBullets(lines.length);
-  return out.length ? <div className="space-y-1 px-2 py-1.5">{out}</div> : <span className="text-gray-300">—</span>;
+  return out.length ? <div className="space-y-1 px-2 py-1.5">{out}</div> : <span className="text-gray-400">—</span>;
 }
 
 export default function AutoTextarea({ value, onSave, readOnly, placeholder, minRows = 1 }: {

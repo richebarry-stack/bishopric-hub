@@ -137,7 +137,7 @@ export default function Login() {
               <span className="text-xs text-gray-500">Ward council view</span>
             </button>
           </div>
-          <p className="text-xs text-gray-400">You can switch hubs at any time from the sidebar.</p>
+          <p className="text-xs text-gray-500">You can switch hubs at any time from the sidebar.</p>
         </div>
       </div>
     );
@@ -159,7 +159,7 @@ export default function Login() {
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
             </label>
             <button type="submit" disabled={forgotLoading}
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary w-full">
               {forgotLoading ? 'Looking up…' : 'Continue'}
             </button>
             <button type="button" onClick={resetForgot} className="w-full text-sm text-gray-500 hover:text-gray-700">
@@ -203,7 +203,7 @@ export default function Login() {
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
             </label>
             <button type="submit" disabled={forgotLoading}
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary w-full">
               {forgotLoading ? 'Resetting…' : 'Reset Password'}
             </button>
             <button type="button" onClick={resetForgot} className="w-full text-sm text-gray-500 hover:text-gray-700">
@@ -222,7 +222,7 @@ export default function Login() {
           <div className="text-4xl">✅</div>
           <h1 className="text-xl font-bold text-gray-900">Password Reset</h1>
           <p className="text-sm text-gray-600">Your password has been updated. You can now sign in.</p>
-          <button onClick={resetForgot} className="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700">
+          <button onClick={resetForgot} className="btn btn-primary w-full">
             Sign in
           </button>
         </div>
@@ -241,7 +241,7 @@ export default function Login() {
             Your access request has been submitted. An administrator will review it and activate your account.
           </p>
           <button onClick={() => { setMode('login'); setRegDone(false); setRegForm({ name: '', email: '', church_role: '', password: '', confirm: '' }); }}
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700">
+            className="btn btn-primary w-full">
             Back to Sign In
           </button>
         </div>
@@ -289,7 +289,7 @@ export default function Login() {
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
             </label>
             <button type="submit" disabled={regLoading}
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary w-full">
               {regLoading ? 'Submitting…' : 'Submit Request'}
             </button>
           </form>
@@ -324,7 +324,7 @@ export default function Login() {
               className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
           </label>
           <button type="submit" disabled={loading}
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+            className="btn btn-primary w-full">
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
@@ -347,7 +347,7 @@ export default function Login() {
               finally { setGuestLoading(false); }
             }}
             disabled={guestLoading}
-            className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50">
+            className="btn btn-secondary w-full">
             {guestLoading ? 'Loading…' : 'View Youth Schedule (no login required)'}
           </button>
           <button
@@ -358,7 +358,7 @@ export default function Login() {
               finally { setGuestLoading(false); }
             }}
             disabled={guestLoading}
-            className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50">
+            className="btn btn-secondary w-full">
             {guestLoading ? 'Loading…' : 'View Sacrament Program (no login required)'}
           </button>
         </div>

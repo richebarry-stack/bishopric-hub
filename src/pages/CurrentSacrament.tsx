@@ -114,7 +114,7 @@ export type AgendaCalling = { id?: number; member: string; calling: string; orga
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 py-2.5 border-b border-gray-100">
-      <div className="w-full sm:w-48 shrink-0 sm:pt-2 text-xs font-bold uppercase tracking-wide text-gray-400">{label}</div>
+      <div className="w-full sm:w-48 shrink-0 sm:pt-2 text-xs font-bold uppercase tracking-wide text-gray-500">{label}</div>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   );
@@ -128,7 +128,7 @@ function SimpleField({ label, value, onChange, readonly, placeholder, memberForm
   return (
     <Row label={label}>
       {readonly
-        ? <p className="text-sm text-gray-800 py-1.5">{value || <span className="text-gray-300 italic">—</span>}</p>
+        ? <p className="text-sm text-gray-800 py-1.5">{value || <span className="text-gray-400 italic">—</span>}</p>
         : memberFormat
           ? <MemberNameInput className={INPUT_CLS} value={value} onChange={onChange} placeholder={placeholder} format={memberFormat} />
           : <input className={INPUT_CLS} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} />}
@@ -155,7 +155,7 @@ function TextareaField({ label, value, onChange, readonly }: { label: string; va
   return (
     <Row label={label}>
       {readonly
-        ? <p className="text-sm text-gray-800 py-1.5 whitespace-pre-wrap">{value || <span className="text-gray-300 italic">—</span>}</p>
+        ? <p className="text-sm text-gray-800 py-1.5 whitespace-pre-wrap">{value || <span className="text-gray-400 italic">—</span>}</p>
         : <AutoTextarea className={INPUT_CLS} value={value} onChange={e => onChange(e.target.value)} />}
     </Row>
   );
@@ -176,18 +176,18 @@ function SpeakerItem({
   return (
     <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 py-2.5 border-b border-gray-100">
       <div className="w-full sm:w-48 shrink-0 sm:pt-2 flex items-center gap-1">
-        <span className="text-xs font-bold uppercase tracking-wide text-gray-400">Speaker {index + 1}</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-gray-500">Speaker {index + 1}</span>
         <div className="flex items-center gap-0.5 ml-auto sm:ml-1">
           <button type="button" onClick={onMoveUp} disabled={!canMoveUp}
-            className="text-gray-300 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move up">↑</button>
+            className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move up">↑</button>
           <button type="button" onClick={onMoveDown} disabled={!canMoveDown}
-            className="text-gray-300 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move down">↓</button>
+            className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move down">↓</button>
         </div>
       </div>
       <div className="flex-1 min-w-0">
         <div className="rounded-md border border-gray-200 p-2 relative">
           <button type="button" onClick={onRemove} aria-label="Remove"
-            className="absolute top-1 right-2 text-gray-300 hover:text-red-500 text-sm leading-none">×</button>
+            className="absolute top-1 right-2 text-gray-400 hover:text-red-500 text-sm leading-none">×</button>
           <div className="mb-1 pr-6">
             <MemberNameInput className={INPUT_CLS} placeholder="Speaker name" value={row.speaker} format="firstLast"
               onChange={v => onUpdate({ speaker: v })} />
@@ -220,13 +220,13 @@ function NoteItem({
       <div className="w-full sm:w-48 shrink-0 sm:pt-2 flex items-center gap-1">
         <span className="text-xs font-bold uppercase tracking-wide text-amber-500">Agenda Item</span>
         <div className="flex items-center gap-0.5 ml-auto sm:ml-0">
-          <button type="button" onClick={onMoveUp} title="Move up" className="text-gray-400 hover:text-gray-700 px-1 leading-none">↑</button>
-          <button type="button" onClick={onMoveDown} title="Move down" className="text-gray-400 hover:text-gray-700 px-1 leading-none">↓</button>
+          <button type="button" onClick={onMoveUp} title="Move up" className="text-gray-500 hover:text-gray-700 px-1 leading-none">↑</button>
+          <button type="button" onClick={onMoveDown} title="Move down" className="text-gray-500 hover:text-gray-700 px-1 leading-none">↓</button>
         </div>
       </div>
       <div className="flex-1 min-w-0 flex items-start gap-2">
         <AutoTextarea className={INPUT_CLS} placeholder="Additional note…" value={content} onChange={e => onContentChange(e.target.value)} />
-        <button type="button" onClick={onRemove} aria-label="Remove" className="text-gray-300 hover:text-red-500 text-lg leading-none pt-1">×</button>
+        <button type="button" onClick={onRemove} aria-label="Remove" className="text-gray-400 hover:text-red-500 text-lg leading-none pt-1">×</button>
       </div>
     </div>
   );
@@ -252,7 +252,7 @@ function CallingsList({ label, callings, script, onRemove }: {
             {onRemove && c.id !== undefined && (
               <button type="button" onClick={() => onRemove(c)} aria-label={`Not this week — remove ${c.member} from ${label}`}
                 title="Not this week — defer to a later Sunday"
-                className="text-gray-300 hover:text-red-500 text-xs leading-none shrink-0 pt-0.5">×</button>
+                className="text-gray-400 hover:text-red-500 text-xs leading-none shrink-0 pt-0.5">×</button>
             )}
           </p>
         ))}
@@ -273,7 +273,7 @@ function OptionalItem({ label, value, onChange, onRemove }: {
       <div className="w-full sm:w-48 shrink-0 sm:pt-2 flex items-center gap-1">
         <span className="text-xs font-bold uppercase tracking-wide text-indigo-500">{label}</span>
         <button type="button" onClick={onRemove}
-          className="ml-auto text-gray-300 hover:text-red-500 text-sm leading-none" title="Remove">×</button>
+          className="ml-auto text-gray-400 hover:text-red-500 text-sm leading-none" title="Remove">×</button>
       </div>
       <div className="flex-1 min-w-0">
         <MemberNameInput className={INPUT_CLS} placeholder="Name…" value={value} onChange={onChange} format="firstLast" />
@@ -291,11 +291,11 @@ function AnnouncementsSection({ rows, setRows, onCopyPrior, priorCount }: {
   return (
     <Row label={LABEL.announcements}>
       <div className="space-y-2">
-        {rows.length === 0 && <p className="text-xs text-gray-300 italic">None</p>}
+        {rows.length === 0 && <p className="text-xs text-gray-400 italic">None</p>}
         {rows.map((r, i) => (
           <div key={i} className="rounded-md border border-gray-200 p-2 relative">
             <button type="button" onClick={() => setRows(rs => rs.filter((_, idx) => idx !== i))} aria-label="Remove"
-              className="absolute top-1 right-2 text-gray-300 hover:text-red-500 text-sm leading-none">×</button>
+              className="absolute top-1 right-2 text-gray-400 hover:text-red-500 text-sm leading-none">×</button>
             <input className={INPUT_CLS + ' mb-1'} placeholder="Title" value={r.title}
               onChange={e => setRows(rs => rs.map((x, idx) => idx === i ? { ...x, title: e.target.value } : x))} />
             <AutoTextarea className={INPUT_CLS} placeholder="Details (optional)" value={r.notes}
@@ -328,16 +328,16 @@ function RecognizeSection({ rows, setRows, autoLines }: {
         {autoLines?.map((line, i) => (
           <div key={`auto-${i}`} className="flex items-start gap-2">
             <p className="flex-1 text-sm text-gray-600 italic py-1.5">{line}</p>
-            <span className="text-[10px] text-gray-300 shrink-0 mt-2" title="Automatically follows the High Councilor / Organist / Chorister fields above">auto</span>
+            <span className="text-[11px] text-gray-400 shrink-0 mt-2" title="Automatically follows the High Councilor / Organist / Chorister fields above">auto</span>
           </div>
         ))}
-        {rows.length === 0 && !autoLines?.length && <p className="text-xs text-gray-300 italic">None</p>}
+        {rows.length === 0 && !autoLines?.length && <p className="text-xs text-gray-400 italic">None</p>}
         {rows.map((r, i) => (
           <div key={i} className="flex items-start gap-2">
             <AutoTextarea className={INPUT_CLS} value={r}
               onChange={e => setRows(rs => rs.map((x, idx) => idx === i ? e.target.value : x))} />
             <button type="button" onClick={() => setRows(rs => rs.filter((_, idx) => idx !== i))} aria-label="Remove"
-              className="text-gray-300 hover:text-red-500 text-sm leading-none shrink-0 mt-2">×</button>
+              className="text-gray-400 hover:text-red-500 text-sm leading-none shrink-0 mt-2">×</button>
           </div>
         ))}
         <button type="button" onClick={() => setRows(rs => [...rs, ''])}
@@ -869,7 +869,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
               return (
                 <Row key={`speaker-${si}`} label={`Speaker ${speakerDisplayIndex(si) + 1}`}>
                   <div className="py-1">
-                    <p className="text-sm font-medium text-gray-800">{row.speaker || <span className="text-gray-300 italic">—</span>}</p>
+                    <p className="text-sm font-medium text-gray-800">{row.speaker || <span className="text-gray-400 italic">—</span>}</p>
                     {row.topic && <p className="text-sm text-gray-600 mt-0.5">Topic: {row.topic}</p>}
                   </div>
                 </Row>
@@ -896,7 +896,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
             if (viewerMode) {
               return (
                 <Row key={`opt-${optKind}`} label={OPTIONAL_ITEMS[optKind].label}>
-                  <p className="text-sm text-gray-800 py-1">{val || <span className="text-gray-300 italic">—</span>}</p>
+                  <p className="text-sm text-gray-800 py-1">{val || <span className="text-gray-400 italic">—</span>}</p>
                 </Row>
               );
             }
@@ -914,7 +914,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
             if (viewerMode) {
               return (
                 <Row key={`note-${ni}`} label="Agenda Item">
-                  <p className="text-sm text-gray-800 py-1 whitespace-pre-wrap">{noteRows[ni].content || <span className="text-gray-300 italic">—</span>}</p>
+                  <p className="text-sm text-gray-800 py-1 whitespace-pre-wrap">{noteRows[ni].content || <span className="text-gray-400 italic">—</span>}</p>
                 </Row>
               );
             }
@@ -1057,11 +1057,11 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
         </div>
         <div className="flex items-center gap-3">
           {dirty && !saving && <span className="text-xs text-amber-600">Unsaved changes…</span>}
-          {saving && <span className="text-xs text-gray-400">Saving…</span>}
+          {saving && <span className="text-xs text-gray-500">Saving…</span>}
           {savedAt && !dirty && !saving && <span className="text-xs text-green-600">Saved at {savedAt}</span>}
           {viewerMode === 'music' && (
             <button onClick={handleMusicSave} disabled={saving}
-              className="px-5 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Save Music'}
             </button>
           )}
@@ -1218,9 +1218,9 @@ export default function CurrentSacrament() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <h1 className="text-2xl font-bold text-gray-900">Current Sacrament Meeting</h1>
         <div className="flex items-center gap-2">
-          <button onClick={() => setDate(upcomingSunday())} className="px-3 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">Next Sunday</button>
-          <button onClick={() => shiftSunday(-1)} className="px-2 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">‹</button>
-          <button onClick={() => shiftSunday(1)} className="px-2 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">›</button>
+          <button onClick={() => setDate(upcomingSunday())} className="btn btn-secondary btn-sm">Next Sunday</button>
+          <button onClick={() => shiftSunday(-1)} className="btn btn-secondary btn-sm">‹</button>
+          <button onClick={() => shiftSunday(1)} className="btn btn-secondary btn-sm">›</button>
           <span className="font-semibold text-gray-800 ml-1">{label}</span>
           {!isCurrentDate && !wardBusinessForDate && (
             <span className="text-xs text-amber-600 italic ml-2">(no saved snapshot)</span>
@@ -1229,7 +1229,7 @@ export default function CurrentSacrament() {
       </div>
 
       {loading ? (
-        <p className="text-gray-400 text-sm">Loading…</p>
+        <p className="text-gray-500 text-sm">Loading…</p>
       ) : (
         <AgendaEditor
           key={date}

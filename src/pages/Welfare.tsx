@@ -87,18 +87,18 @@ export default function Welfare() {
     <div>
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-2xl font-bold text-gray-900">Welfare Follow-up</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>
       </div>
       <p className="text-sm text-gray-500 mb-1">
         Who the bishop is helping with temporal needs and when to follow up (General Handbook chapter 22).
       </p>
-      <p className="text-xs text-gray-400 mb-4">
+      <p className="text-xs text-gray-500 mb-4">
         🔒 Bishopric hub only — the ward council can't see this page. Keep amounts and details in the Church's own systems; follow-ups due within a week show
         in the Bishop's My Actions.
       </p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : open.length === 0 ? (
-        <p className="text-gray-400 text-sm text-center py-8">No open welfare follow-ups.</p>
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : open.length === 0 ? (
+        <p className="text-gray-500 text-sm text-center py-8">No open welfare follow-ups.</p>
       ) : table(open)}
 
       {closed.length > 0 && (
@@ -126,7 +126,7 @@ export default function Welfare() {
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+                <button type="submit" className="btn btn-primary">Save</button>
               </div>
             </div>
           </form>

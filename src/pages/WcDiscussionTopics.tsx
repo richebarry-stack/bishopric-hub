@@ -273,7 +273,7 @@ export default function WcDiscussionTopics() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Discussion Topics</h1>
         <button type="button" onClick={() => setManageOpen(o => !o)}
-          className="text-xs text-gray-400 hover:text-gray-700 flex items-center gap-1 px-2 py-1 rounded border border-gray-200 hover:bg-gray-50">
+          className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1 px-2 py-1 rounded border border-gray-200 hover:bg-gray-50">
           ⚙ Manage Categories
         </button>
       </div>
@@ -312,10 +312,10 @@ export default function WcDiscussionTopics() {
         </div>
       )}
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading…</p> : !nextMeeting ? (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading…</p> : !nextMeeting ? (
         <div className="text-center py-12">
-          <p className="text-gray-400 mb-2">No upcoming WC meetings scheduled.</p>
-          <p className="text-sm text-gray-400">Add a meeting in <a href="/wc-meetings" className="text-emerald-600 hover:underline">WC Meeting Assignments</a> first.</p>
+          <p className="text-gray-500 mb-2">No upcoming WC meetings scheduled.</p>
+          <p className="text-sm text-gray-500">Add a meeting in <a href="/wc-meetings" className="text-emerald-600 hover:underline">WC Meeting Assignments</a> first.</p>
         </div>
       ) : (
         <>
@@ -400,7 +400,7 @@ export default function WcDiscussionTopics() {
                       onDrop={isAdmin ? () => handleDrop(org) : undefined}
                       onDragLeave={isAdmin ? () => setDragOverOrg(null) : undefined}>
                       {isAdmin && (
-                        <td className="pl-3 pr-1 py-2 align-top text-gray-300 cursor-grab select-none">⠿</td>
+                        <td className="pl-3 pr-1 py-2 align-top text-gray-400 cursor-grab select-none">⠿</td>
                       )}
                       <td className="px-4 py-2 font-medium text-gray-800 align-top whitespace-nowrap">{org}</td>
                       <td className="px-2 py-1 align-top">

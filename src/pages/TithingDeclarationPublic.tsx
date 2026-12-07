@@ -94,7 +94,7 @@ export default function TithingDeclarationPublic() {
         )}
 
         {slots === null && !error ? (
-          <p className="text-gray-400 text-sm">Loading available times...</p>
+          <p className="text-gray-500 text-sm">Loading available times...</p>
         ) : slots && slots.length === 0 ? (
           <p className="text-gray-500 text-sm">No times right now — please check back later.</p>
         ) : (
@@ -110,14 +110,14 @@ export default function TithingDeclarationPublic() {
                         <div className="text-xs text-gray-500 flex items-center gap-1">
                           <span aria-hidden="true">📍</span>{slot.location}
                         </div>
-                        {slot.notes && <div className="text-xs text-gray-400">{slot.notes}</div>}
+                        {slot.notes && <div className="text-xs text-gray-500">{slot.notes}</div>}
                       </div>
                       {slot.reserved_by ? (
                         <span className="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-3 py-1.5 whitespace-nowrap">
                           Reserved — {slot.reserved_by}
                         </span>
                       ) : (
-                        <button onClick={() => openReserve(slot)} className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm hover:bg-blue-700 whitespace-nowrap">
+                        <button onClick={() => openReserve(slot)} className="btn btn-primary btn-sm whitespace-nowrap">
                           Reserve
                         </button>
                       )}
@@ -147,11 +147,11 @@ export default function TithingDeclarationPublic() {
               <input value={contact} onChange={e => setContact(e.target.value)}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
             </label>
-            <p className="text-xs text-gray-400">To cancel or change this later, contact the bishopric directly.</p>
+            <p className="text-xs text-gray-500">To cancel or change this later, contact the bishopric directly.</p>
             {reserveError && <p className="text-sm text-red-600">{reserveError}</p>}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setReserving(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" disabled={saving || !name.trim()} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              <button type="submit" disabled={saving || !name.trim()} className="btn btn-primary">
                 {saving ? 'Reserving…' : 'Reserve'}
               </button>
             </div>

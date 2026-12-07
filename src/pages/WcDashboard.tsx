@@ -26,7 +26,7 @@ function formatDate(iso: string): string {
 function SectionTitle({ children, link }: { children: React.ReactNode; link?: string }) {
   return (
     <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-gray-200">
-      <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">{children}</h2>
+      <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500">{children}</h2>
       {link && <Link to={link} className="text-xs text-emerald-500 hover:text-emerald-700">↗</Link>}
     </div>
   );
@@ -78,7 +78,7 @@ function SettingsSection({ title, visible, onVisibleChange, fontSize, onFontSize
       {visible && (
         <>
           <div className="flex items-center gap-3 pl-1">
-            <span className="text-xs text-gray-400 w-14 shrink-0">Font size</span>
+            <span className="text-xs text-gray-500 w-14 shrink-0">Font size</span>
             <FontSizePicker value={fontSize} onChange={onFontSizeChange} />
           </div>
           {children && <div className="pl-1 space-y-1.5">{children}</div>}
@@ -107,10 +107,10 @@ function SettingsModal({ config, onSave, onClose }: {
       <div className="bg-white rounded-xl shadow-xl w-full max-w-lg my-8">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <h2 className="font-bold text-gray-900">Dashboard Settings</h2>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-700 text-xl leading-none">×</button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-700 text-xl leading-none">×</button>
         </div>
         <div className="p-4 space-y-3 max-h-[70dvh] overflow-y-auto">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Top panels</p>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Top panels</p>
           <SettingsSection title="WC Meeting" visible={draft.meeting.visible} onVisibleChange={v => upd('meeting', { visible: v })}
             fontSize={draft.meeting.fontSize} onFontSizeChange={v => upd('meeting', { fontSize: v })}>
             <SubToggle label="Date" checked={draft.meeting.showDate} onChange={v => upd('meeting', { showDate: v })} />
@@ -126,7 +126,7 @@ function SettingsModal({ config, onSave, onClose }: {
             fontSize={draft.missionaries.fontSize} onFontSizeChange={v => upd('missionaries', { fontSize: v })}>
             <SubToggle label="Show status / mission" checked={draft.missionaries.showStatus} onChange={v => upd('missionaries', { showStatus: v })} />
           </SettingsSection>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider pt-1">Bottom panels</p>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider pt-1">Bottom panels</p>
           <SettingsSection title="Action Items" visible={draft.actionItems.visible} onVisibleChange={v => upd('actionItems', { visible: v })}
             fontSize={draft.actionItems.fontSize} onFontSizeChange={v => upd('actionItems', { fontSize: v })}>
             <SubToggle label="Show assigned to" checked={draft.actionItems.showAssignedTo} onChange={v => upd('actionItems', { showAssignedTo: v })} />
@@ -139,9 +139,9 @@ function SettingsModal({ config, onSave, onClose }: {
           </SettingsSection>
         </div>
         <div className="flex items-center justify-between px-4 py-3 border-t">
-          <button onClick={() => setDraft(WC_DEFAULT_CONFIG)} type="button" className="text-sm text-gray-400 hover:text-gray-700">Reset to defaults</button>
+          <button onClick={() => setDraft(WC_DEFAULT_CONFIG)} type="button" className="text-sm text-gray-500 hover:text-gray-700">Reset to defaults</button>
           <div className="flex gap-2">
-            <button onClick={onClose} type="button" className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+            <button onClick={onClose} type="button" className="btn btn-secondary">Cancel</button>
             <button onClick={handleSave} type="button" className="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Save</button>
           </div>
         </div>
@@ -231,7 +231,7 @@ export default function WcDashboard() {
       <div className="flex items-center justify-between mb-3">
         <span />
         <button onClick={() => setShowSettings(true)}
-          className="text-xs text-gray-400 hover:text-gray-700 flex items-center gap-1 px-2 py-1 rounded border border-gray-200 hover:bg-gray-50">
+          className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1 px-2 py-1 rounded border border-gray-200 hover:bg-gray-50">
           ⚙ Customize
         </button>
       </div>
@@ -246,7 +246,7 @@ export default function WcDashboard() {
                 <div className="space-y-4">
                   {cfg.meeting.showDate && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Date</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Date</p>
                       <p className={`${FONT_SIZE_CLASS[cfg.meeting.fontSize]} font-bold text-gray-900`}>
                         {new Date(nextMeeting.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                       </p>
@@ -254,32 +254,32 @@ export default function WcDashboard() {
                   )}
                   {cfg.meeting.showSpiritualThought && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Spiritual Thought</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Spiritual Thought</p>
                       <p className={`${FONT_SIZE_CLASS[cfg.meeting.fontSize]} font-bold text-gray-900`}>
-                        {nextMeeting.spiritual_thought || <span className="text-gray-300 font-normal">—</span>}
+                        {nextMeeting.spiritual_thought || <span className="text-gray-400 font-normal">—</span>}
                       </p>
                     </div>
                   )}
                   {cfg.meeting.showOpeningPrayer && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Opening Prayer</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Opening Prayer</p>
                       <p className={`${FONT_SIZE_CLASS[cfg.meeting.fontSize]} font-bold text-gray-900`}>
-                        {nextMeeting.opening_prayer || <span className="text-gray-300 font-normal">—</span>}
+                        {nextMeeting.opening_prayer || <span className="text-gray-400 font-normal">—</span>}
                       </p>
                     </div>
                   )}
                   {cfg.meeting.showClosingPrayer && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Closing Prayer</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Closing Prayer</p>
                       <p className={`${FONT_SIZE_CLASS[cfg.meeting.fontSize]} font-bold text-gray-900`}>
-                        {nextMeeting.closing_prayer || <span className="text-gray-300 font-normal">—</span>}
+                        {nextMeeting.closing_prayer || <span className="text-gray-400 font-normal">—</span>}
                       </p>
                     </div>
                   )}
                 </div>
               ) : (
                 <div className="flex items-center justify-center py-6">
-                  <p className="text-gray-300 text-lg">No upcoming meetings</p>
+                  <p className="text-gray-400 text-lg">No upcoming meetings</p>
                 </div>
               )}
             </div>
@@ -290,14 +290,14 @@ export default function WcDashboard() {
               <SectionTitle link="/wc-family-needs">Health Needs</SectionTitle>
               <div className="flex flex-col">
                 <div className="space-y-1.5">
-                  {healthPrayerNeeds.length === 0 && <p className="text-gray-300 text-lg italic">None</p>}
+                  {healthPrayerNeeds.length === 0 && <p className="text-gray-400 text-lg italic">None</p>}
                   {healthPrayerNeeds.map(n => (
                     <div key={n.id} className="flex items-center gap-2">
                       <button onClick={() => removePrayer(n.id)}
                         className="text-xl leading-none flex-shrink-0 opacity-100 hover:opacity-40 transition-opacity"
                         title="Remove from prayer list">🙏</button>
                       <span className={`${FONT_SIZE_CLASS[cfg.healthNeeds.fontSize]} font-medium text-gray-800 leading-tight`}>{n.who}</span>
-                      {n.what && <span className="text-xs text-gray-400 truncate">{n.what}</span>}
+                      {n.what && <span className="text-xs text-gray-500 truncate">{n.what}</span>}
                     </div>
                   ))}
                 </div>
@@ -315,14 +315,14 @@ export default function WcDashboard() {
               <SectionTitle link="/wc-family-needs">Other Needs</SectionTitle>
               <div className="flex flex-col">
                 <div className="space-y-1.5">
-                  {otherPrayerNeeds.length === 0 && <p className="text-gray-300 text-lg italic">None</p>}
+                  {otherPrayerNeeds.length === 0 && <p className="text-gray-400 text-lg italic">None</p>}
                   {otherPrayerNeeds.map(n => (
                     <div key={n.id} className="flex items-center gap-2">
                       <button onClick={() => removePrayer(n.id)}
                         className="text-xl leading-none flex-shrink-0 opacity-100 hover:opacity-40 transition-opacity"
                         title="Remove from prayer list">🙏</button>
                       <span className={`${FONT_SIZE_CLASS[cfg.otherNeeds.fontSize]} font-medium text-gray-800 leading-tight`}>{n.who}</span>
-                      {n.what && <span className="text-xs text-gray-400 truncate">{n.what}</span>}
+                      {n.what && <span className="text-xs text-gray-500 truncate">{n.what}</span>}
                     </div>
                   ))}
                 </div>
@@ -339,7 +339,7 @@ export default function WcDashboard() {
             <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col">
               <SectionTitle link="/missionary-pipeline">Missionaries</SectionTitle>
               <div className="space-y-2">
-                {missionPrayerNeeds.length === 0 && pipelinePrayerMissionaries.length === 0 && <p className="text-gray-300 italic">None</p>}
+                {missionPrayerNeeds.length === 0 && pipelinePrayerMissionaries.length === 0 && <p className="text-gray-400 italic">None</p>}
                 {missionPrayerNeeds.map(n => (
                   <div key={`need-${n.id}`} className="flex items-start gap-2">
                     <button onClick={() => removePrayer(n.id)}
@@ -347,7 +347,7 @@ export default function WcDashboard() {
                       title="Remove from prayer list">🙏</button>
                     <div className="min-w-0">
                       <p className={`${FONT_SIZE_CLASS[cfg.missionaries.fontSize]} font-medium text-gray-800 leading-tight`}>{n.who}</p>
-                      {cfg.missionaries.showStatus && n.what && <p className="text-sm text-gray-400">{n.what}</p>}
+                      {cfg.missionaries.showStatus && n.what && <p className="text-sm text-gray-500">{n.what}</p>}
                     </div>
                   </div>
                 ))}
@@ -363,7 +363,7 @@ export default function WcDashboard() {
                     <div className="min-w-0">
                       <p className={`${FONT_SIZE_CLASS[cfg.missionaries.fontSize]} font-medium text-gray-800 leading-tight`}>{m.who}</p>
                       {cfg.missionaries.showStatus && (
-                        <p className="text-sm text-gray-400">{m.status.replace(/^\d+-/, '')}{m.mission_call ? ` — ${m.mission_call}` : ''}</p>
+                        <p className="text-sm text-gray-500">{m.status.replace(/^\d+-/, '')}{m.mission_call ? ` — ${m.mission_call}` : ''}</p>
                       )}
                     </div>
                   </div>
@@ -380,17 +380,17 @@ export default function WcDashboard() {
           {cfg.actionItems.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Action Items ({pendingTasks.length})</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Action Items ({pendingTasks.length})</span>
                 <Link to="/tasks" className="text-xs text-emerald-500 hover:text-emerald-700">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
                 {pendingTasks.length === 0
-                  ? <p className="text-xs text-gray-400 py-2">All done!</p>
+                  ? <p className="text-xs text-gray-500 py-2">All done!</p>
                   : pendingTasks.map(t => (
                     <div key={t.id} className="flex items-baseline justify-between py-1 gap-2">
                       <span className={`${FONT_SIZE_CLASS[cfg.actionItems.fontSize]} text-gray-800 truncate`}>{t.task}</span>
                       {cfg.actionItems.showAssignedTo && t.assigned_to && (
-                        <span className="text-xs text-gray-400 whitespace-nowrap">{t.assigned_to}</span>
+                        <span className="text-xs text-gray-500 whitespace-nowrap">{t.assigned_to}</span>
                       )}
                     </div>
                   ))
@@ -402,17 +402,17 @@ export default function WcDashboard() {
           {cfg.events.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Upcoming Events</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Upcoming Events</span>
                 <Link to="/calendaring" className="text-xs text-emerald-500 hover:text-emerald-700">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
                 {upcomingEvents.length === 0
-                  ? <p className="text-xs text-gray-400 py-2">None</p>
+                  ? <p className="text-xs text-gray-500 py-2">None</p>
                   : upcomingEvents.map(e => (
                     <div key={e.id} className="flex items-baseline justify-between py-1 gap-2">
                       <span className={`${FONT_SIZE_CLASS[cfg.events.fontSize]} text-gray-800 truncate`}>{e.name}</span>
                       {cfg.events.showDate && (
-                        <span className="text-xs text-gray-400 whitespace-nowrap">{formatDate(e.dates)}</span>
+                        <span className="text-xs text-gray-500 whitespace-nowrap">{formatDate(e.dates)}</span>
                       )}
                     </div>
                   ))
@@ -424,7 +424,7 @@ export default function WcDashboard() {
           {cfg.covenantPath.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">From the Bishopric</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-500">From the Bishopric</span>
                 <Link to="/wc-discussion-topics" className="text-xs text-emerald-500 hover:text-emerald-700">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-1 min-h-0">

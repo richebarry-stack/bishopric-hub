@@ -63,7 +63,7 @@ function SuggestionModal({ initial, isAdmin, onSave, onClose }: {
           <h2 className="font-semibold text-gray-900">
             {initial.title ? 'Edit Suggestion' : 'Submit Suggestion'}
           </h2>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
         <form onSubmit={submit} className="flex flex-col flex-1 overflow-hidden">
           <div className="p-4 space-y-4 overflow-y-auto">
@@ -107,7 +107,7 @@ function SuggestionModal({ initial, isAdmin, onSave, onClose }: {
           <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-200 shrink-0">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="submit" disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Submit'}
             </button>
           </div>
@@ -145,10 +145,10 @@ function SuggestionCard({ row, isAdmin, onEdit, onDelete }: {
             confirmDel ? (
               <>
                 <button onClick={onDelete} className="text-xs text-red-600 hover:text-red-800">Confirm</button>
-                <button onClick={() => setConfirmDel(false)} className="text-xs text-gray-400">Cancel</button>
+                <button onClick={() => setConfirmDel(false)} className="text-xs text-gray-500">Cancel</button>
               </>
             ) : (
-              <button onClick={() => setConfirmDel(true)} className="text-xs text-gray-400 hover:text-red-500">Delete</button>
+              <button onClick={() => setConfirmDel(true)} className="text-xs text-gray-500 hover:text-red-500">Delete</button>
             )
           )}
         </div>
@@ -160,7 +160,7 @@ function SuggestionCard({ row, isAdmin, onEdit, onDelete }: {
           <span className="font-medium">Response: </span>{row.admin_notes}
         </div>
       )}
-      <p className="text-xs text-gray-400">Submitted by {row.submitted_by}</p>
+      <p className="text-xs text-gray-500">Submitted by {row.submitted_by}</p>
     </div>
   );
 }
@@ -180,7 +180,7 @@ function Section({ title, rows, isAdmin, onEdit, onDelete, defaultOpen = true }:
       <button onClick={() => setOpen(o => !o)}
         className="flex items-center gap-2 text-base font-semibold text-gray-700 hover:text-gray-900 mb-3">
         {title}
-        <span className="text-sm font-normal text-gray-400">({rows.length})</span>
+        <span className="text-sm font-normal text-gray-500">({rows.length})</span>
         <span className="text-xs">{open ? '▲' : '▼'}</span>
       </button>
       {open && (
@@ -223,7 +223,7 @@ export default function HubSuggestions() {
   const done        = rows.filter(r => r.status === 'done');
   const declined    = rows.filter(r => r.status === 'declined');
 
-  if (isLoading) return <p className="text-gray-400 text-sm">Loading…</p>;
+  if (isLoading) return <p className="text-gray-500 text-sm">Loading…</p>;
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -242,13 +242,13 @@ export default function HubSuggestions() {
           <p className="text-sm text-gray-500 mt-0.5">Submit ideas for new features or report bugs</p>
         </div>
         <button onClick={() => setModal({})}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 shrink-0">
+          className="btn btn-primary shrink-0">
           + New Suggestion
         </button>
       </div>
 
       {rows.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-gray-500">
           <p className="text-lg">No suggestions yet</p>
           <p className="text-sm mt-1">Be the first to submit one!</p>
         </div>

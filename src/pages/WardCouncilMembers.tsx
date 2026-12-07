@@ -118,7 +118,7 @@ export default function WardCouncilMembers() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (isLoading) return <p className="text-gray-400 text-sm">Loading…</p>;
+  if (isLoading) return <p className="text-gray-500 text-sm">Loading…</p>;
 
   return (
     <div>
@@ -142,7 +142,7 @@ export default function WardCouncilMembers() {
       {editing && <EditMemberModal member={editing} onClose={() => setEditing(null)} />}
 
       {members.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-8">No ward council members yet.</p>
+        <p className="text-sm text-gray-500 text-center py-8">No ward council members yet.</p>
       ) : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
           <table className="cards-sm w-full text-sm">
@@ -156,20 +156,18 @@ export default function WardCouncilMembers() {
             </thead>
             <tbody>
               {members.map(m => (
-                <tr key={m.id} className="border-b border-gray-50 hover:bg-gray-50">
+                <tr key={m.id} className={`border-b border-gray-50 hover:bg-gray-50 ${isAdmin ? 'cursor-pointer' : ''}`} onClick={isAdmin ? () => setEditing(m) : undefined}>
                   <td className="px-4 py-3 font-medium text-gray-900">{m.name}</td>
-                  <td className="px-4 py-3 text-gray-600">{m.church_role || <span className="text-gray-300 italic">—</span>}</td>
+                  <td className="px-4 py-3 text-gray-600">{m.church_role || <span className="text-gray-400 italic">—</span>}</td>
                   <td className="px-4 py-3 text-gray-600">{m.email}</td>
                   {isAdmin && (
-                    <td className="px-4 py-3">
-                      <div className="flex gap-2">
-                        <button onClick={() => setEditing(m)}
-                          className="text-blue-600 hover:text-blue-800 text-xs font-medium">Edit</button>
+                    <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                      <div className="flex gap-2 items-center">
                         <button onClick={() => resetMutation.mutate({ id: m.id, name: m.name })}
                           className="text-yellow-600 hover:text-yellow-800 text-xs font-medium">Reset PW</button>
                         {m.id !== user?.id && (
                           <button onClick={async () => { if (await confirmDialog({ message: `Delete ${m.name}?` })) deleteMutation.mutate(m.id); }}
-                            className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                            className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                         )}
                       </div>
                     </td>

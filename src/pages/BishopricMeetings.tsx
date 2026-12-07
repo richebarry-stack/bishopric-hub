@@ -140,13 +140,13 @@ export default function BishopricMeetings() {
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h1 className="text-2xl font-bold text-gray-900">Bishopric Meeting Planning</h1>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setRotationOpen(true)} className="border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-50">
+          <button onClick={() => setRotationOpen(true)} className="btn btn-secondary">
             Rotation
           </button>
           <button onClick={() => setAddOpen(true)} className="border border-blue-600 text-blue-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50">
             + Add Meetings
           </button>
-          <button onClick={openNew} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+          <button onClick={openNew} className="btn btn-primary">
             + New Meeting
           </button>
         </div>
@@ -155,9 +155,9 @@ export default function BishopricMeetings() {
 
       {/* Month navigation */}
       <div className="flex items-center gap-2 mb-4">
-        <button onClick={goToday} className="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm hover:bg-gray-50">Today</button>
-        <button onClick={goPrev} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">‹</button>
-        <button onClick={goNext} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">›</button>
+        <button onClick={goToday} className="btn btn-secondary btn-sm">Today</button>
+        <button onClick={goPrev} className="btn btn-secondary btn-sm">‹</button>
+        <button onClick={goNext} className="btn btn-secondary btn-sm">›</button>
         <div className="relative">
           <button onClick={() => { setPickerYearView(viewYear); setMonthPicker(!monthPicker); }}
             className="font-semibold text-gray-800 text-sm px-2 py-1.5 hover:bg-gray-100 rounded-md">
@@ -184,10 +184,10 @@ export default function BishopricMeetings() {
         </div>
       </div>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="space-y-3">
           {monthMeetings.length === 0 && (
-            <div className="bg-white rounded-lg border border-gray-200 border-dashed p-8 text-center text-gray-400 text-sm">
+            <div className="bg-white rounded-lg border border-gray-200 border-dashed p-8 text-center text-gray-500 text-sm">
               No meetings in {MONTH_NAMES[viewMonth]} {viewYear}
             </div>
           )}
@@ -216,7 +216,7 @@ export default function BishopricMeetings() {
                 </div>
                 <button
                   onClick={async e => { e.stopPropagation(); if (await confirm(`Delete the ${formatDate(m.date)} meeting?`)) remove(m.id); }}
-                  className="text-red-400 hover:text-red-600 text-xs shrink-0">Del</button>
+                  className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
               </div>
             </div>
           ))}
@@ -248,7 +248,7 @@ export default function BishopricMeetings() {
             )}
 
             {editing.id && editing.recurrence_id && (
-              <p className="text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
+              <p className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
                 Part of a recurring series (every {editing.recurrence_interval_weeks ?? 1} week{editing.recurrence_interval_weeks === 1 ? '' : 's'}). Saving below only changes this meeting.
               </p>
             )}
@@ -263,7 +263,7 @@ export default function BishopricMeetings() {
                   <div key={f}>
                     {/* Typing a name takes the assignment out of the rotation. */}
                     <Input label={label} value={editing[f] || ''} onChange={v => setEditing({ ...editing, [f]: v, [`${f}_role`]: null })} />
-                    {editing[`${f}_role`] && <p className="text-xs text-gray-400 mt-0.5">From the rotation: {editing[`${f}_role`]}. Changes if someone new gets the calling.</p>}
+                    {editing[`${f}_role`] && <p className="text-xs text-gray-500 mt-0.5">From the rotation: {editing[`${f}_role`]}. Changes if someone new gets the calling.</p>}
                   </div>
                 ))}
                 <Input label="Handbook Section" value={editing.handbook_section || ''} onChange={v => setEditing({ ...editing, handbook_section: v })} />
@@ -280,7 +280,7 @@ export default function BishopricMeetings() {
                   Save + apply to future meetings
                 </button>
               )}
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="btn btn-primary">
                 {saving ? 'Saving…' : 'Save'}
               </button>
             </div>

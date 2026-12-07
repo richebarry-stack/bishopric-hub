@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useConfirm } from '../components/ConfirmDialog';
 import { useTable } from '../lib/useTable';
 import type { CalendarEvent } from '../lib/api';
 import CalendarEventModal from '../components/CalendarEventModal';
@@ -26,7 +27,7 @@ function Th({ col, label, className, sortKey, sortAsc, onSort }: {
       onClick={() => onSort(col)}
     >
       {label}
-      <span className="ml-1 text-gray-400 text-xs">{sortKey === col ? (sortAsc ? '↑' : '↓') : '↕'}</span>
+      <span className="ml-1 text-gray-500 text-xs">{sortKey === col ? (sortAsc ? '↑' : '↓') : '↕'}</span>
     </th>
   );
 }
@@ -39,6 +40,7 @@ function EventTable({ rows, onEdit, onDelete, defaultSortKey, defaultAsc, readOn
   defaultAsc?: boolean;
   readOnly?: boolean;
 }) {
+  const confirmDelete = useConfirm();
   const [sortKey, setSortKey] = useState<SortKey>(defaultSortKey ?? 'dates');
   const [sortAsc, setSortAsc] = useState(defaultAsc ?? true);
 
@@ -60,7 +62,7 @@ function EventTable({ rows, onEdit, onDelete, defaultSortKey, defaultAsc, readOn
   }), [rows, sortKey, sortAsc]);
 
   if (sorted.length === 0) {
-    return <p className="text-gray-400 text-sm italic py-2">None</p>;
+    return <p className="text-gray-500 text-sm italic py-2">None</p>;
   }
 
   return (
@@ -85,7 +87,7 @@ function EventTable({ rows, onEdit, onDelete, defaultSortKey, defaultAsc, readOn
               <td className="px-3 py-2 text-center">{r.announce_in_sacrament ? '✓' : ''}</td>
               {!readOnly && (
                 <td className="px-3 py-2">
-                  <button onClick={e => { e.stopPropagation(); onDelete(r.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                  <button onClick={async e => { e.stopPropagation(); if (await confirmDelete({ message: `Delete ${r.name || 'this event'}?` })) onDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                 </td>
               )}
             </tr>
@@ -117,16 +119,16 @@ export default function Calendaring() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Calendar Events</h1>
-        {!isWcReadOnly && <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>}
+        {!isWcReadOnly && <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>}
       </div>
       <p className="text-sm text-gray-500 mb-4">Ward events — flag "Announce in sacrament" for items that need a pulpit mention.</p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="space-y-8">
           <section>
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-2">
               Upcoming
-              <span className="text-gray-400 font-normal normal-case tracking-normal">({upcoming.length})</span>
+              <span className="text-gray-500 font-normal normal-case tracking-normal">({upcoming.length})</span>
             </h2>
             <EventTable rows={upcoming} onEdit={setEditing} onDelete={remove} defaultSortKey="dates" defaultAsc={true} readOnly={isWcReadOnly} />
           </section>
@@ -134,7 +136,7 @@ export default function Calendaring() {
           <section>
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-2">
               Past
-              <span className="text-gray-400 font-normal normal-case tracking-normal">({past.length})</span>
+              <span className="text-gray-500 font-normal normal-case tracking-normal">({past.length})</span>
             </h2>
             <EventTable rows={past} onEdit={setEditing} onDelete={remove} defaultSortKey="dates" defaultAsc={false} readOnly={isWcReadOnly} />
           </section>

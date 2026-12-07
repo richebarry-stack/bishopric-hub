@@ -87,7 +87,7 @@ export default function GlutenFree() {
         {search.trim() && (
           <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg">
             {matches.length === 0
-              ? <p className="px-3 py-2 text-sm text-gray-400">No one on the ward list matches (or they’re already listed).</p>
+              ? <p className="px-3 py-2 text-sm text-gray-500">No one on the ward list matches (or they’re already listed).</p>
               : matches.map(m => (
                 <button key={m.id} type="button" onClick={() => add(m)}
                   className="block w-full text-left px-3 py-2 text-sm text-gray-800 hover:bg-blue-50">
@@ -98,9 +98,9 @@ export default function GlutenFree() {
         )}
       </div>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading…</p> : list.length === 0 ? (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading…</p> : list.length === 0 ? (
         <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-          <p className="text-gray-400">No one is on the gluten-free list yet.</p>
+          <p className="text-gray-500">No one is on the gluten-free list yet.</p>
         </div>
       ) : (
         <div className="bg-white rounded-lg border border-gray-200">

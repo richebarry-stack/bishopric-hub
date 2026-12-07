@@ -216,19 +216,19 @@ export default function WardMemberImport({ roster, onClose, onImported }: {
 
       {step === 'preview' && (
         <div className="space-y-5 max-h-[65dvh] overflow-y-auto">
-          <p className="text-xs text-gray-400">{fileName} — {parsedRows.length} rows parsed</p>
+          <p className="text-xs text-gray-500">{fileName} — {parsedRows.length} rows parsed</p>
 
           <section>
             <h3 className="text-sm font-semibold text-gray-700 mb-1.5">
               Matched ({finalMatches.length}) — birth dates will be updated where changed
             </h3>
             <div className="border border-gray-200 rounded-md max-h-40 overflow-y-auto text-sm divide-y divide-gray-100">
-              {finalMatches.length === 0 && <p className="px-3 py-2 text-gray-400">None</p>}
+              {finalMatches.length === 0 && <p className="px-3 py-2 text-gray-500">None</p>}
               {finalMatches.map((m, i) => (
                 <div key={i} className="px-3 py-1.5 flex justify-between">
                   <span>{legalName(m.member)}</span>
                   {m.csvRow.birthDate && m.csvRow.birthDate !== m.member.birth_date && (
-                    <span className="text-gray-400">{m.member.birth_date || '—'} → <span className="text-blue-600">{m.csvRow.birthDate}</span></span>
+                    <span className="text-gray-500">{m.member.birth_date || '—'} → <span className="text-blue-600">{m.csvRow.birthDate}</span></span>
                   )}
                 </div>
               ))}
@@ -265,7 +265,7 @@ export default function WardMemberImport({ roster, onClose, onImported }: {
           <section>
             <h3 className="text-sm font-semibold text-gray-700 mb-1.5">New members ({finalCreates.length})</h3>
             <div className="border border-gray-200 rounded-md max-h-32 overflow-y-auto text-sm divide-y divide-gray-100">
-              {finalCreates.length === 0 && <p className="px-3 py-2 text-gray-400">None</p>}
+              {finalCreates.length === 0 && <p className="px-3 py-2 text-gray-500">None</p>}
               {finalCreates.map((c, i) => <div key={i} className="px-3 py-1.5">{c.normalizedName}</div>)}
             </div>
           </section>
@@ -275,7 +275,7 @@ export default function WardMemberImport({ roster, onClose, onImported }: {
               Not in this file ({missing.length}) — check to deactivate; unchecked members are left alone
             </h3>
             <div className="border border-gray-200 rounded-md max-h-32 overflow-y-auto text-sm divide-y divide-gray-100">
-              {missing.length === 0 && <p className="px-3 py-2 text-gray-400">None — every active member was found</p>}
+              {missing.length === 0 && <p className="px-3 py-2 text-gray-500">None — every active member was found</p>}
               {missing.map(m => (
                 <label key={m.id} className="px-3 py-1.5 flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={!!deactivateChecked[m.id]}
@@ -289,7 +289,7 @@ export default function WardMemberImport({ roster, onClose, onImported }: {
           <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="button" onClick={handleConfirm} disabled={importing}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {importing ? 'Importing…' : 'Confirm Import'}
             </button>
           </div>

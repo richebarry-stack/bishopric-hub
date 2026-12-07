@@ -89,11 +89,11 @@ function AgendaOverlayModal({ date, onClose }: { date: string; onClose: () => vo
       <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[94dvh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 shrink-0">
           <h2 className="font-semibold text-gray-900">Sacrament Meeting — {dateLabel}</h2>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-600 text-2xl leading-none">×</button>
         </div>
         <div className="overflow-y-auto flex-1 p-4">
           {isLoading ? (
-            <p className="text-gray-400 text-sm">Loading…</p>
+            <p className="text-gray-500 text-sm">Loading…</p>
           ) : (
             <AgendaEditor
               date={date}
@@ -252,7 +252,7 @@ function SortHeader({ label, active, dir, onClick, className }: {
     <th className={`text-left px-3 py-2 font-medium text-gray-600 cursor-pointer select-none hover:text-gray-900 whitespace-nowrap ${className ?? ''}`}
       onClick={onClick}>
       {label}
-      <span className="ml-1 text-gray-400 text-xs">{active ? (dir === 'asc' ? '↑' : '↓') : '↕'}</span>
+      <span className="ml-1 text-gray-500 text-xs">{active ? (dir === 'asc' ? '↑' : '↓') : '↕'}</span>
     </th>
   );
 }
@@ -314,7 +314,7 @@ function SpeakerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey,
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={6} className="px-3 py-4 text-center text-sm text-gray-400">No results</td></tr>
+              <tr><td colSpan={6} className="px-3 py-4 text-center text-sm text-gray-500">No results</td></tr>
             )}
             {rows.map(r => {
               const wm = memberMap.get(r.key);
@@ -325,7 +325,7 @@ function SpeakerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey,
                     onClick={() => setExpanded(expanded === r.key ? null : r.key)}>
                     <td className="px-3 py-2 font-medium text-gray-900">
                       {r.label}
-                      {r.age !== null && <span className="text-xs text-gray-400 font-normal ml-1.5">age {r.age}</span>}
+                      {r.age !== null && <span className="text-xs text-gray-500 font-normal ml-1.5">age {r.age}</span>}
                     </td>
                     <td className="px-3 py-2 text-center text-gray-600">{r.count}</td>
                     <td className="px-3 py-2 text-gray-600">{formatDate(r.lastDate)}</td>
@@ -338,7 +338,7 @@ function SpeakerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey,
                         </button>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-gray-400 text-xs">{expanded === r.key ? '▲' : '▼'}</td>
+                    <td className="px-3 py-2 text-gray-500 text-xs">{expanded === r.key ? '▲' : '▼'}</td>
                   </tr>
                   {expanded === r.key && (
                     <tr key={`${r.key}-exp`} className="bg-gray-50 border-b border-gray-100">
@@ -356,7 +356,7 @@ function SpeakerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey,
       </div>
 
       <div className="md:hidden space-y-2">
-        {rows.length === 0 && <p className="text-center text-sm text-gray-400 py-4">No results</p>}
+        {rows.length === 0 && <p className="text-center text-sm text-gray-500 py-4">No results</p>}
         {rows.map(r => {
           const wm = memberMap.get(r.key);
           const excluded = wm?.exclude_speakers ?? false;
@@ -367,11 +367,11 @@ function SpeakerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey,
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900 truncate">
                     {r.label}
-                    {r.age !== null && <span className="text-xs text-gray-400 font-normal ml-1.5">age {r.age}</span>}
+                    {r.age !== null && <span className="text-xs text-gray-500 font-normal ml-1.5">age {r.age}</span>}
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">{r.count} time{r.count === 1 ? '' : 's'} · Most recent {formatDate(r.lastDate) || '—'}</p>
                 </div>
-                <span className="text-gray-400 text-xs shrink-0">{isOpen ? '▲' : '▼'}</span>
+                <span className="text-gray-500 text-xs shrink-0">{isOpen ? '▲' : '▼'}</span>
               </div>
               <div className="mt-2 flex items-center gap-2">
                 <div className="flex-1"><NoteField name={r.noteKey} category="speaker" notes={notes} onSave={onSaveNote} /></div>
@@ -504,23 +504,23 @@ function SpeakersTab({ speakers, notes, onSaveNote, activeWardMembers, wardMembe
 
       {adults.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Adults <span className="font-normal normal-case text-gray-400">({adults.length})</span></h2>
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Adults <span className="font-normal normal-case text-gray-500">({adults.length})</span></h2>
           <SpeakerTable rows={adults} {...tableProps} />
         </div>
       )}
       {youth.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Youth <span className="font-normal normal-case text-gray-400">({youth.length})</span></h2>
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Youth <span className="font-normal normal-case text-gray-500">({youth.length})</span></h2>
           <SpeakerTable rows={youth} {...tableProps} />
         </div>
       )}
       {children.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Children <span className="font-normal normal-case text-gray-400">({children.length})</span></h2>
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Children <span className="font-normal normal-case text-gray-500">({children.length})</span></h2>
           <SpeakerTable rows={children} {...tableProps} />
         </div>
       )}
-      <p className="text-xs text-gray-400">{sorted.length} {sorted.length === 1 ? 'person' : 'people'}</p>
+      <p className="text-xs text-gray-500">{sorted.length} {sorted.length === 1 ? 'person' : 'people'}</p>
       <UnmatchedSection rows={unmatchedShown} nameIndex={nameIndex} onMatch={onMatch} onDateClick={onDateClick} />
     </div>
   );
@@ -596,7 +596,7 @@ function PrayerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey, 
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={6} className="px-3 py-4 text-center text-sm text-gray-400">No results</td></tr>
+              <tr><td colSpan={6} className="px-3 py-4 text-center text-sm text-gray-500">No results</td></tr>
             )}
             {rows.map(r => {
               const wm = memberMap.get(r.key);
@@ -607,7 +607,7 @@ function PrayerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey, 
                     onClick={() => setExpanded(expanded === r.key ? null : r.key)}>
                     <td className="px-3 py-2 font-medium text-gray-900">
                       {r.label}
-                      {r.age !== null && <span className="text-xs text-gray-400 font-normal ml-1.5">age {r.age}</span>}
+                      {r.age !== null && <span className="text-xs text-gray-500 font-normal ml-1.5">age {r.age}</span>}
                     </td>
                     <td className="px-3 py-2 text-center text-gray-600">{r.count}</td>
                     <td className="px-3 py-2 text-gray-600">{formatDate(r.lastDate)}</td>
@@ -620,7 +620,7 @@ function PrayerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey, 
                         </button>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-gray-400 text-xs">{expanded === r.key ? '▲' : '▼'}</td>
+                    <td className="px-3 py-2 text-gray-500 text-xs">{expanded === r.key ? '▲' : '▼'}</td>
                   </tr>
                   {expanded === r.key && (
                     <tr key={`${r.key}-exp`} className="bg-gray-50 border-b border-gray-100">
@@ -637,7 +637,7 @@ function PrayerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey, 
       </div>
 
       <div className="md:hidden space-y-2">
-        {rows.length === 0 && <p className="text-center text-sm text-gray-400 py-4">No results</p>}
+        {rows.length === 0 && <p className="text-center text-sm text-gray-500 py-4">No results</p>}
         {rows.map(r => {
           const wm = memberMap.get(r.key);
           const excluded = wm?.exclude_prayers ?? false;
@@ -648,11 +648,11 @@ function PrayerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey, 
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900 truncate">
                     {r.label}
-                    {r.age !== null && <span className="text-xs text-gray-400 font-normal ml-1.5">age {r.age}</span>}
+                    {r.age !== null && <span className="text-xs text-gray-500 font-normal ml-1.5">age {r.age}</span>}
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">{r.count} total · Most recent {formatDate(r.lastDate) || '—'}</p>
                 </div>
-                <span className="text-gray-400 text-xs shrink-0">{isOpen ? '▲' : '▼'}</span>
+                <span className="text-gray-500 text-xs shrink-0">{isOpen ? '▲' : '▼'}</span>
               </div>
               <div className="mt-2 flex items-center gap-2">
                 <div className="flex-1"><NoteField name={r.noteKey} category="prayer" notes={notes} onSave={onSaveNote} /></div>
@@ -796,23 +796,23 @@ function PrayersTab({ prayers, notes, onSaveNote, activeWardMembers, wardMembers
 
       {adults.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Adults <span className="font-normal normal-case text-gray-400">({adults.length})</span></h2>
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Adults <span className="font-normal normal-case text-gray-500">({adults.length})</span></h2>
           <PrayerTable rows={adults} {...tableProps} />
         </div>
       )}
       {youth.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Youth <span className="font-normal normal-case text-gray-400">({youth.length})</span></h2>
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Youth <span className="font-normal normal-case text-gray-500">({youth.length})</span></h2>
           <PrayerTable rows={youth} {...tableProps} />
         </div>
       )}
       {children.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Children <span className="font-normal normal-case text-gray-400">({children.length})</span></h2>
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">Children <span className="font-normal normal-case text-gray-500">({children.length})</span></h2>
           <PrayerTable rows={children} {...tableProps} />
         </div>
       )}
-      <p className="text-xs text-gray-400">{sorted.length} {sorted.length === 1 ? 'person' : 'people'}</p>
+      <p className="text-xs text-gray-500">{sorted.length} {sorted.length === 1 ? 'person' : 'people'}</p>
       <UnmatchedSection rows={unmatchedShown} nameIndex={nameIndex} onMatch={onMatch} onDateClick={onDateClick} />
     </div>
   );
@@ -946,7 +946,7 @@ export default function SpeakersAndPrayers() {
       </div>
 
       {isLoading ? (
-        <p className="text-gray-400 text-sm">Loading…</p>
+        <p className="text-gray-500 text-sm">Loading…</p>
       ) : tab === 'speakers' ? (
         <SpeakersTab speakers={filteredSpeakers} notes={notes} onSaveNote={handleSaveNote} activeWardMembers={activeWardMembers} wardMembers={wardMembers} onUpdateMember={handleUpdateMember} onDateClick={setPreviewDate} onMatch={makeMatch('speaker')} />
       ) : (

@@ -23,7 +23,7 @@ function AssignedToField({ label, value, onChange, options, datalistId, help }: 
       <datalist id={datalistId}>
         {options.map(o => <option key={o} value={o} />)}
       </datalist>
-      {help && <p className="text-xs text-gray-400 mt-1">{help}</p>}
+      {help && <p className="text-xs text-gray-500 mt-1">{help}</p>}
     </label>
   );
 }
@@ -86,7 +86,7 @@ export default function InterviewEditModal({
             />
           )}
           {editingLinkedMember && (
-            <p className="text-xs text-gray-400 mt-1">Linked to Ward Members — saving here updates their name on the ward roster.</p>
+            <p className="text-xs text-gray-500 mt-1">Linked to Ward Members — saving here updates their name on the ward roster.</p>
           )}
         </div>
 
@@ -99,7 +99,7 @@ export default function InterviewEditModal({
               placeholder="e.g. Bud"
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
-            <p className="text-xs text-gray-400 mt-1">Shown instead of the name above wherever this person appears. Leave blank to use the legal name.</p>
+            <p className="text-xs text-gray-500 mt-1">Shown instead of the name above wherever this person appears. Leave blank to use the legal name.</p>
           </div>
         )}
 
@@ -124,8 +124,8 @@ export default function InterviewEditModal({
         {editingIsManagedYouth ? (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Type of Interview</label>
-            <p className="text-sm text-gray-600">{editing.type_of_interview} <span className="text-xs text-gray-400">(auto-managed by age)</span></p>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-sm text-gray-600">{editing.type_of_interview} <span className="text-xs text-gray-500">(auto-managed by age)</span></p>
+            <p className="text-xs text-gray-500 mt-1">
               {editing.type_of_interview === 'Youth 16-17'
                 ? 'Both interviews this year should be with the bishop himself, if possible.'
                 : 'Alternate every 6 months: bishop, then the counselor over this youth\'s quorum/class.'}
@@ -158,13 +158,13 @@ export default function InterviewEditModal({
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
             <div className="mt-1"><StatusBadge status={editingYouthState!} colors={YOUTH_STATE_COLORS} /></div>
-            <p className="text-xs text-gray-400 mt-1">Computed automatically from Next/Last Interview Date below.</p>
+            <p className="text-xs text-gray-500 mt-1">Computed automatically from Next/Last Interview Date below.</p>
           </div>
         ) : (
           <Select label="Status" value={editing.status || ''} onChange={v => onChange({ status: v })} options={isSettingApart ? SETTING_APART_STATUSES : INTERVIEW_STATUSES} />
         )}
         {isSettingApart && editing.status === 'Complete' && (
-          <p className="text-xs text-gray-400 -mt-2">Marking this Complete will set the linked calling's status to "Set apart".</p>
+          <p className="text-xs text-gray-500 -mt-2">Marking this Complete will set the linked calling's status to "Set apart".</p>
         )}
 
         <AssignedToField
@@ -208,7 +208,7 @@ export default function InterviewEditModal({
           onChange={v => onChange({ flagged_for_meeting: v ? 1 : 0 })} />
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-          <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+          <button type="submit" className="btn btn-primary">Save</button>
         </div>
       </form>
     </Modal>

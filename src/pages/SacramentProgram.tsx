@@ -93,27 +93,27 @@ export default function SacramentProgram() {
       <div className="flex items-center gap-2">
         <button
           onClick={() => setDate(d => addWeeks(d, -1))}
-          className="px-3 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">
+          className="btn btn-secondary btn-sm">
           ‹ Prev
         </button>
         <div className="flex-1 text-center font-semibold text-gray-800">{formatDate(date)}</div>
         <button
           onClick={() => setDate(d => addWeeks(d, 1))}
           disabled={isSacGuest && date >= currentSunday}
-          className="px-3 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed">
+          className="btn btn-secondary btn-sm">
           Next ›
         </button>
       </div>
 
       {isLoading ? (
-        <p className="text-gray-400 text-sm text-center py-8">Loading…</p>
+        <p className="text-gray-500 text-sm text-center py-8">Loading…</p>
       ) : theme?.no_meeting ? (
         <div className="text-center py-12 text-gray-500">
           <p className="text-lg font-semibold text-gray-700">{theme.no_meeting}</p>
           <p className="text-sm mt-1">No sacrament meeting this Sunday.</p>
         </div>
       ) : !hasContent ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-gray-500">
           <p className="text-lg">Nothing planned yet for this Sunday.</p>
           <p className="text-sm mt-1">Check back closer to the meeting date.</p>
         </div>
@@ -135,7 +135,7 @@ export default function SacramentProgram() {
 
             {isFastSunday ? (
               <div className="pt-2">
-                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Bearing of Testimonies</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">Bearing of Testimonies</p>
                 <p className="text-sm text-gray-500 italic">Members of the ward bear their testimonies.</p>
               </div>
             ) : (
@@ -147,7 +147,7 @@ export default function SacramentProgram() {
                 ) : (
                   <div key={item.speaker!.id} className="pt-2">
                     <span className="text-gray-500 mr-2">Talk:</span>
-                    <span className="font-medium text-gray-800">{toFirstLast(item.speaker!.speaker) || <span className="italic font-normal text-gray-400">Speaker TBD</span>}</span>
+                    <span className="font-medium text-gray-800">{toFirstLast(item.speaker!.speaker) || <span className="italic font-normal text-gray-500">Speaker TBD</span>}</span>
                     {item.speaker!.speaker_type && item.speaker!.speaker_type !== 'Adult Speaker' && (
                       <span className="text-gray-500 ml-2">({item.speaker!.speaker_type})</span>
                     )}
@@ -177,6 +177,6 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function StaticRow({ label }: { label: string }) {
   return (
-    <div className="pt-2 text-xs font-bold uppercase tracking-widest text-gray-400">{label}</div>
+    <div className="pt-2 text-xs font-bold uppercase tracking-widest text-gray-500">{label}</div>
   );
 }

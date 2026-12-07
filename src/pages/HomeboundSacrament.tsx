@@ -81,15 +81,15 @@ export default function HomeboundSacrament() {
     <div>
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-2xl font-bold text-gray-900">Sacrament for Homebound Members</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>
       </div>
       <p className="text-sm text-gray-500 mb-4">
         Members who receive the sacrament at home, in a care facility or in the hospital, and the priesthood holders the bishop has assigned
         to administer it (General Handbook 29.2.1.5).
       </p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : active.length === 0 ? (
-        <p className="text-gray-400 text-sm text-center py-8">No one on the list yet.</p>
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : active.length === 0 ? (
+        <p className="text-gray-500 text-sm text-center py-8">No one on the list yet.</p>
       ) : table(active)}
 
       {inactive.length > 0 && (
@@ -118,7 +118,7 @@ export default function HomeboundSacrament() {
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+                <button type="submit" className="btn btn-primary">Save</button>
               </div>
             </div>
           </form>

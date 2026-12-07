@@ -125,7 +125,7 @@ export default function NewPresidencyModal({ open, onClose, create, assignees, w
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={close} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="submit" disabled={saving || planned.length === 0}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : `Add ${planned.length || ''} ${planned.length === 1 ? 'entry' : 'entries'}`.replace('  ', ' ')}
             </button>
           </div>

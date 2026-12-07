@@ -61,11 +61,11 @@ export default function Assignments() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-900">Bishopric Assignments</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>
       </div>
       <p className="text-sm text-gray-500 mb-4">Rotating monthly assignments for who plans/conducts sacrament meeting and gives the primary message — auto-fills Conducting on the sacrament agenda.</p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
           <table className="cards-sm w-full text-sm">
             <thead>
@@ -78,7 +78,7 @@ export default function Assignments() {
             </thead>
             <tbody>
               {rows.length === 0 && (
-                <tr><td colSpan={4} className="px-3 py-6 text-center text-sm text-gray-400">No assignments yet — use "+ Add" above to create the first one.</td></tr>
+                <tr><td colSpan={4} className="px-3 py-6 text-center text-sm text-gray-500">No assignments yet — use "+ Add" above to create the first one.</td></tr>
               )}
               {rows.map(r => (
                 <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50 cursor-pointer" onClick={() => setEditing(r)}>
@@ -86,7 +86,7 @@ export default function Assignments() {
                   <td className="px-3 py-2 text-gray-700">{r.plan_conduct}</td>
                   <td className="px-3 py-2 text-gray-700">{r.primary_message}</td>
                   <td className="px-3 py-2">
-                    <button onClick={async e => { e.stopPropagation(); if (await confirm(`Delete the ${r.month} assignment?`)) remove(r.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                    <button onClick={async e => { e.stopPropagation(); if (await confirm(`Delete the ${r.month} assignment?`)) remove(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                   </td>
                 </tr>
               ))}
@@ -109,7 +109,7 @@ export default function Assignments() {
             )}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" disabled={!editing.month} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
+              <button type="submit" disabled={!editing.month} className="btn btn-primary">Save</button>
             </div>
           </form>
         )}

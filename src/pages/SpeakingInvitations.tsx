@@ -237,8 +237,8 @@ p{margin:0 0 0.16in}.lbl{margin:0;font-weight:bold;font-size:11pt}.val{margin:0 
           <p className="text-sm text-gray-500">Fill in the talk details, then print, save as PDF, or email the invitation.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setLibraryOpen(true)} className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">Topic library</button>
-          <button onClick={() => setSettingsOpen(true)} className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">Template settings</button>
+          <button onClick={() => setLibraryOpen(true)} className="btn btn-secondary btn-sm">Topic library</button>
+          <button onClick={() => setSettingsOpen(true)} className="btn btn-secondary btn-sm">Template settings</button>
         </div>
       </div>
 
@@ -292,7 +292,7 @@ p{margin:0 0 0.16in}.lbl{margin:0;font-weight:bold;font-size:11pt}.val{margin:0 
                   <span className="text-gray-900">{themeText || '(references only)'}</span>
                   <button onClick={applyTheme} className="text-blue-600 hover:underline">Use theme</button>
                 </>
-              ) : <span className="text-gray-400">none set</span>}
+              ) : <span className="text-gray-500">none set</span>}
             </div>
             <div>
               <label className="text-gray-600 mr-2" htmlFor="si-lib">Topic library:</label>
@@ -312,35 +312,35 @@ p{margin:0 0 0.16in}.lbl{margin:0;font-weight:bold;font-size:11pt}.val{margin:0 
           </div>
 
           <div>
-            <label className={labelCls} htmlFor="si-scr">Scriptures <span className="font-normal text-gray-400">(optional)</span></label>
+            <label className={labelCls} htmlFor="si-scr">Scriptures <span className="font-normal text-gray-500">(optional)</span></label>
             <textarea id="si-scr" rows={3} className={inputCls} value={scriptures} onChange={e => setScriptures(e.target.value)} />
           </div>
           <div>
-            <label className={labelCls} htmlFor="si-res">Additional resources <span className="font-normal text-gray-400">(optional)</span></label>
+            <label className={labelCls} htmlFor="si-res">Additional resources <span className="font-normal text-gray-500">(optional)</span></label>
             <textarea id="si-res" rows={3} className={inputCls} value={resources} onChange={e => setResources(e.target.value)} placeholder="Conference talks, Gospel Library links…" />
-            <p className="text-xs text-gray-400 mt-1">If you pasted anything from Claude, check it before sending. {AI_DISCLAIMER.split('. ')[0]}.</p>
+            <p className="text-xs text-gray-500 mt-1">If you pasted anything from Claude, check it before sending. {AI_DISCLAIMER.split('. ')[0]}.</p>
           </div>
           <div>
-            <label className={labelCls} htmlFor="si-email">Speaker’s email <span className="font-normal text-gray-400">(optional, for Send)</span></label>
+            <label className={labelCls} htmlFor="si-email">Speaker’s email <span className="font-normal text-gray-500">(optional, for Send)</span></label>
             <input id="si-email" type="email" className={inputCls} value={email} onChange={e => setEmail(e.target.value)} />
           </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
-            <button onClick={generatePdf} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Generate PDF</button>
+            <button onClick={generatePdf} className="btn btn-primary">Generate PDF</button>
             <div className="relative" ref={sendRef}>
-              <button onClick={() => setSendOpen(o => !o)} className="px-3 py-2 rounded-md text-sm border border-gray-300 text-gray-700 hover:bg-gray-50">Send ▾</button>
+              <button onClick={() => setSendOpen(o => !o)} className="btn btn-secondary">Send ▾</button>
               {sendOpen && (
                 <div className="absolute z-20 mt-1 w-56 rounded-md border border-gray-200 bg-white shadow-lg py-1">
                   {MAIL_CLIENTS.map(c => (
                     <button key={c} onClick={() => send(c)} className="block w-full text-left px-3 py-1.5 text-sm hover:bg-gray-50">
-                      {c}{c === mailClient && <span className="text-gray-400"> (last used)</span>}
+                      {c}{c === mailClient && <span className="text-gray-500"> (last used)</span>}
                     </button>
                   ))}
-                  <p className="px-3 pt-1 pb-1.5 text-xs text-gray-400 border-t border-gray-100 mt-1">Opens a draft with the letter. Attach the PDF yourself if you want it.</p>
+                  <p className="px-3 pt-1 pb-1.5 text-xs text-gray-500 border-t border-gray-100 mt-1">Opens a draft with the letter. Attach the PDF yourself if you want it.</p>
                 </div>
               )}
             </div>
-            <button onClick={copyText} className="px-3 py-2 rounded-md text-sm border border-gray-300 text-gray-700 hover:bg-gray-50">Copy text</button>
+            <button onClick={copyText} className="btn btn-secondary">Copy text</button>
             <button onClick={saveToSchedule} disabled={saving} className="px-3 py-2 rounded-md text-sm border border-green-300 text-green-800 bg-green-50 hover:bg-green-100 disabled:opacity-50">
               {saving ? 'Saving…' : linkedRow ? 'Update schedule' : 'Save to schedule'}
             </button>
@@ -413,7 +413,7 @@ function SettingsModal({ open, onClose, settings, onSaved }: { open: boolean; on
           <button onClick={() => setDraft(DEFAULT_INVITATION_SETTINGS)} className="text-gray-500 hover:underline">Reset to defaults</button>
           <div className="flex gap-2">
             <button onClick={onClose} className="px-4 py-2 text-gray-600">Cancel</button>
-            <button onClick={save} className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Save</button>
+            <button onClick={save} className="btn btn-primary">Save</button>
           </div>
         </div>
       </div>
@@ -454,23 +454,23 @@ function TopicLibraryModal({ open, onClose, topics, confirm }: {
           </div>
           <div className="flex justify-end gap-2">
             <button onClick={() => setEdit(null)} className="px-4 py-2 text-gray-600">Back</button>
-            <button onClick={save} className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Save</button>
+            <button onClick={save} className="btn btn-primary">Save</button>
           </div>
         </div>
       ) : (
         <div className="space-y-3 text-sm">
           <div className="flex items-center justify-between">
             <p className="text-gray-500">Shared by the bishopric. Picking a topic on the form adds its scriptures and resources.</p>
-            <button onClick={() => setEdit({ topic: '', scriptures: '', resources: '' })} className="shrink-0 ml-3 px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700">+ Add</button>
+            <button onClick={() => setEdit({ topic: '', scriptures: '', resources: '' })} className="btn btn-primary btn-sm shrink-0 ml-3">+ Add</button>
           </div>
-          {topics.rows.length === 0 && <p className="text-gray-400 text-center py-4">No topics yet</p>}
+          {topics.rows.length === 0 && <p className="text-gray-500 text-center py-4">No topics yet</p>}
           <ul className="divide-y divide-gray-100">
             {topics.rows.map(t => (
               <li key={t.id} className="py-2 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900">{t.topic}</p>
                   {t.scriptures && <p className="text-xs text-gray-500">{t.scriptures}</p>}
-                  {t.resources && <p className="text-xs text-gray-400 whitespace-pre-line">{t.resources}</p>}
+                  {t.resources && <p className="text-xs text-gray-500 whitespace-pre-line">{t.resources}</p>}
                 </div>
                 <div className="flex gap-3 shrink-0 text-xs">
                   <button onClick={() => setEdit(t)} className="text-blue-600 hover:underline">Edit</button>

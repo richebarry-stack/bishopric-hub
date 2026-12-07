@@ -13,7 +13,7 @@ function relativeTime(iso: string): string {
 export default function LastEdited({ updatedBy, updatedAt }: { updatedBy?: string; updatedAt?: string }) {
   if (!updatedBy) return null;
   return (
-    <p className="text-xs text-gray-400">
+    <p className="text-xs text-gray-500">
       Last edited by {updatedBy}{updatedAt ? ` · ${relativeTime(updatedAt)}` : ''}
     </p>
   );
