@@ -561,8 +561,8 @@ export default function Dashboard() {
                     <div key={g.title} className="mb-2">
                       <div className="text-xs font-semibold text-gray-500">{g.title} ({g.lines.length})</div>
                       {g.lines.map(l => (
-                        <div key={l.key} className="flex items-baseline justify-between py-0.5 gap-2 min-w-0">
-                          <span className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-700 truncate`}>
+                        <div key={l.key} className="flex items-baseline justify-between py-0.5 gap-2">
+                          <span className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-700 min-w-0 break-words`}>
                             {l.text}{l.detail && <span className="text-gray-400"> · {l.detail}</span>}
                           </span>
                           {cfg.callings.showStatusBadge && (
