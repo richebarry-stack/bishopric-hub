@@ -21,7 +21,9 @@ import { isYouthEntry, isYouthCallingName } from '../../shared/youthCallings';
 import NewPresidencyModal from '../components/NewPresidencyModal';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
-const FINISHED_STATUSES = new Set(['6. Set apart', '10. Released', '11. Declined']);
+const FINISHED_STATUSES = new Set(['7. Set apart', '8. Calling complete', '12. Released', '13. Release complete', '14. Declined']);
+/** LCR is fully up to date for these, so the bishopric clears them out. */
+const COMPLETE_STATUSES = new Set(['8. Calling complete', '13. Release complete']);
 
 function ageToday(birthDate: string | null | undefined): number | null {
   if (!birthDate) return null;
@@ -163,21 +165,21 @@ function orgOptions(current: string | undefined): string[] {
 const NEXT_STATUS: Record<'Calling' | 'Release', Record<string, string>> = {
   Calling: {
     '1. Discussion': '2. Pray about', '1.5 On hold': '2. Pray about', '2. Pray about': '3. Approved and assigned',
-    '3. Approved and assigned': '4. Called & accepted', '3.5 With stake': '4. Called & accepted', '4. Called & accepted': '5. Sustained',
-    '4.5 Call & accepted, handle in class/quorum': '5. Sustained', '5. Sustained': '6. Set apart',
+    '3. Approved and assigned': '4. Called & accepted', '3.5 With stake': '4. Called & accepted', '4. Called & accepted': '6. Sustained',
+    '5. Call & accepted, handle in class/quorum': '6. Sustained', '6. Sustained': '7. Set apart',
   },
   Release: {
-    '7. In release discussion': '2. Pray about', '1.5 On hold': '2. Pray about', '2. Pray about': '8. Need to release',
-    '8. Need to release': '9. Need to thank at pulpit', '9. Need to thank at pulpit': '10. Released',
+    '9. In release discussion': '2. Pray about', '1.5 On hold': '2. Pray about', '2. Pray about': '10. Need to release',
+    '10. Need to release': '11. Need to thank at pulpit', '11. Need to thank at pulpit': '12. Released',
   },
 };
 /** Moving into these needs someone from the bishopric assigned. */
-const NEEDS_ASSIGNEE = new Set(['3. Approved and assigned', '8. Need to release']);
+const NEEDS_ASSIGNEE = new Set(['3. Approved and assigned', '10. Need to release']);
 // Youth quorum and class callings are sustained in the quorum or class, and released there,
 // not in sacrament meeting (they're announced there once for awareness).
 const YOUTH_NEXT: Record<string, string> = {
-  '3. Approved and assigned': '4.5 Call & accepted, handle in class/quorum', '3.5 With stake': '4.5 Call & accepted, handle in class/quorum',
-  '8. Need to release': '10. Released',
+  '3. Approved and assigned': '5. Call & accepted, handle in class/quorum', '3.5 With stake': '5. Call & accepted, handle in class/quorum',
+  '10. Need to release': '12. Released',
 };
 const nextStatus = (r: CallingType) =>
   (isYouthCallingName(r.calling, r.organization) && YOUTH_NEXT[r.status ?? '']) || NEXT_STATUS[r.type === 'Release' ? 'Release' : 'Calling'][r.status ?? ''];
@@ -225,7 +227,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
   const [statusFilter, setStatusFilter] = useState('');
   const [groupBy, setGroupBy] = useState<'status' | 'org' | 'sustained' | 'timeline'>('status');
   const [orgStatusFilter, setOrgStatusFilter] = useState<Set<string>>(
-    () => new Set(CALLING_STATUSES.filter(s => s !== '5. Sustained'))
+    () => new Set(CALLING_STATUSES.filter(s => s !== '6. Sustained'))
   );
   const [saving, setSaving] = useState(false);
   const [presidencyOpen, setPresidencyOpen] = useState(false);
@@ -368,7 +370,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
           member: editing.member || '',
           calling: rc.calling.trim(),
           organization: rc.organization,
-          status: '7. In release discussion',
+          status: '9. In release discussion',
           assigned_to: editing.assigned_to || '',
           type: 'Release',
           ward_member_id: editing.ward_member_id ?? editingMember?.id ?? null,
@@ -397,7 +399,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
     }
   };
 
-  const ACTION_STATUSES = new Set(['3. Approved and assigned', '8. Need to release']);
+  const ACTION_STATUSES = new Set(['3. Approved and assigned', '10. Need to release']);
   const actionRows = rows.filter(r => ACTION_STATUSES.has(r.status));
   const prayAboutRows = rows.filter(r => r.status === '2. Pray about');
   const callings = filtered.filter(r => r.type !== 'Release');
@@ -432,6 +434,22 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
       if (ib === -1) return -1;
       return ia - ib;
     });
+  };
+
+  // Complete entries (LCR fully up to date) need no more tracking — clear them in one go.
+  const completeRows = rows.filter(r => COMPLETE_STATUSES.has(r.status ?? ''));
+  const deleteAllComplete = async () => {
+    const n = completeRows.length;
+    if (!await confirmMatch({
+      title: 'Delete Complete entries',
+      message: `Delete ${n} Complete ${n === 1 ? 'entry' : 'entries'}? LCR is already up to date for ${n === 1 ? 'it' : 'them'}, so nothing else is lost.`,
+      confirmLabel: 'Delete',
+    })) return;
+    let deleted = 0;
+    for (const r of completeRows) {
+      try { await remove(r.id); deleted++; } catch { /* useTable shows the error */ }
+    }
+    if (deleted > 0) toast.success(`Deleted ${deleted} Complete ${deleted === 1 ? 'entry' : 'entries'}`);
   };
 
   const advance = (r: CallingType, status: string, assignee?: string) =>
@@ -502,6 +520,16 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
           : 'Track callings from initial discussion through sustaining, setting apart, and release. Callings for youth are on the Youth Calling Pipeline page.'}
       </p>
 
+      {completeRows.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          <span>{completeRows.length} {completeRows.length === 1 ? 'entry is' : 'entries are'} Complete: set apart or released, and recorded in LCR. No more tracking is needed.</span>
+          <button type="button" onClick={deleteAllComplete}
+            className="rounded-md border border-red-300 bg-white px-3 py-1 text-sm text-red-600 hover:bg-red-50">
+            Delete all Complete
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search member or calling..."
           className="rounded-md border border-gray-300 px-3 py-2 text-sm flex-1" />
@@ -560,7 +588,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
       ) : statusFilter ? (
         <Table rows={filtered} {...tableProps} />
       ) : groupBy === 'sustained' ? (() => {
-          const sustainedRows = filtered.filter(r => r.status === '5. Sustained');
+          const sustainedRows = filtered.filter(r => r.status === '6. Sustained');
           return (
             <>
               <h2 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-2">Needs Set Apart ({sustainedRows.length})</h2>
@@ -797,7 +825,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
                 )}
               </div>
             )}
-            {(editing.type !== 'Release' || editing.status === '10. Released') && (
+            {(editing.type !== 'Release' || editing.status === '12. Released' || editing.status === '13. Release complete') && (
               <div className="flex flex-wrap gap-x-5 gap-y-1">
                 {editing.type !== 'Release' && (
                   <>
@@ -805,7 +833,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
                     <Checkbox label="Setting apart recorded in LCR" checked={!!editing.set_apart_recorded} onChange={v => setEditing({ ...editing, set_apart_recorded: v ? 1 : 0 })} />
                   </>
                 )}
-                {editing.status === '10. Released' && (
+                {(editing.status === '12. Released' || editing.status === '13. Release complete') && (
                   <Checkbox label="Release recorded in LCR" checked={!!editing.release_recorded} onChange={v => setEditing({ ...editing, release_recorded: v ? 1 : 0 })} />
                 )}
               </div>

@@ -83,26 +83,26 @@ export default function AllCallings() {
   // Pairs whose release is already being worked: a Calling row moved to the
   // release statuses, or a Release row still in progress. Only these suppress the
   // "Consider for release" button — a pair merely present in the pipeline from an
-  // earlier call (e.g. sitting at '5. Sustained') can still be released.
+  // earlier call (e.g. sitting at '6. Sustained') can still be released.
   const releasePendingPairs = useMemo(() => {
     const s = new Set<string>();
     for (const c of callings) {
       if (c.ward_member_id === null) continue;
       const key = `${c.ward_member_id}|${normCalling(c.calling)}`;
-      if (c.type === 'Calling' && ['7. In release discussion', '8. Need to release', '9. Need to thank at pulpit'].includes(c.status)) s.add(key);
-      if (c.type === 'Release' && c.status !== '10. Released') s.add(key);
+      if (c.type === 'Calling' && ['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit'].includes(c.status)) s.add(key);
+      if (c.type === 'Release' && !['12. Released', '13. Release complete'].includes(c.status)) s.add(key);
     }
     return s;
   }, [callings]);
 
-  // Members actively being considered for a NEW calling — excludes '8. Need to
+  // Members actively being considered for a NEW calling — excludes '10. Need to
   // release', since that's tracking a release from an existing calling, not a
   // pending new one, and shouldn't block "Add for calling consideration".
   const consideredMemberIds = useMemo(() => {
     const s = new Set<number>();
     for (const c of callings) {
       if (c.type !== 'Calling' || c.ward_member_id === null) continue;
-      if (['7. In release discussion', '8. Need to release', '10. Released', '11. Declined'].includes(c.status)) continue;
+      if (['9. In release discussion', '10. Need to release', '12. Released', '13. Release complete', '14. Declined'].includes(c.status)) continue;
       s.add(c.ward_member_id);
     }
     return s;
@@ -113,7 +113,7 @@ export default function AllCallings() {
     const s = new Set<string>();
     for (const c of callings) {
       if (c.type !== 'Calling' || c.ward_member_id !== null) continue;
-      if (['10. Released', '11. Declined'].includes(c.status)) continue;
+      if (['12. Released', '13. Release complete', '14. Declined'].includes(c.status)) continue;
       s.add(`${normCalling(c.calling)}|${c.organization || ''}`);
     }
     return s;
@@ -129,7 +129,7 @@ export default function AllCallings() {
       member: memberName,
       calling: c.calling,
       organization: handbookOrganization(c.calling, c.organization),
-      status: '7. In release discussion',
+      status: '9. In release discussion',
       assigned_to: '',
       sustain_recorded: 0,
       set_apart_recorded: 0,

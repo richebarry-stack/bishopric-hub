@@ -4,6 +4,10 @@ import { type RosterMember, type RosterMemberNames, matchRosterMember, matchRost
 import { buildMoveEntries, alreadyListed, type MovedInRow, type MovedOutRow } from '../../../shared/lcrMoves';
 import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 import { syncBishopricRotationNames } from '../jobs';
+import { completeFinishedCallings } from './domain';
+
+// A release that's done, whether or not it has moved on to Release complete yet.
+const RELEASE_DONE = new Set(['12. Released', '13. Release complete']);
 
 // Roster imports and the LCR sync endpoints (/api/ward-members/...).
 export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Response | null> {
@@ -36,6 +40,8 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       ...deactivate.map(id => db.prepare('UPDATE ward_members SET active = 0, updated_at = ? WHERE id = ?').bind(now, id)),
     ];
     if (stmts.length > 0) await db.batch(stmts);
+    // Entries LCR now shows as fully recorded need no more tracking.
+    await completeFinishedCallings(db, 'LCR sync');
     return json({ ok: true, updated: updates.length, created: creates.length, deactivated: deactivate.length });
   }
 
@@ -246,8 +252,8 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
 
     const CALLING_STATUS_ORDER = [
       '1. Discussion', '1.5 On hold', '2. Pray about', '3. Approved and assigned', '3.5 With stake', '4. Called & accepted',
-      '4.5 Call & accepted, handle in class/quorum', '5. Sustained', '6. Set apart',
-      '7. In release discussion', '8. Need to release', '9. Need to thank at pulpit', '10. Released', '11. Declined',
+      '5. Call & accepted, handle in class/quorum', '6. Sustained', '7. Set apart', '8. Calling complete',
+      '9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '12. Released', '13. Release complete', '14. Declined',
     ];
     const statusIdx = (s: string) => { const i = CALLING_STATUS_ORDER.indexOf(s); return i === -1 ? 0 : i; };
     const normCalling = normCallingKey;
@@ -279,11 +285,11 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     if (backfillStmts.length > 0) await db.batch(backfillStmts);
 
     // A Calling row counts as "superseded" once a Release row for the same
-    // (member, calling) at status='10. Released' was created after it — id order
+    // (member, calling) at status='12. Released' was created after it — id order
     // is used as a chronology proxy since rows aren't otherwise linked.
     const isSuperseded = (c: { id: number; ward_member_id: number | null; calling: string }) =>
       allCallings.some(r => r.type === 'Release' && r.ward_member_id === c.ward_member_id &&
-        normCalling(r.calling) === normCalling(c.calling) && r.status === '10. Released' && r.id > c.id);
+        normCalling(r.calling) === normCalling(c.calling) && RELEASE_DONE.has(r.status) && r.id > c.id);
 
     const stmts = [];
     const changed: { name: string; calling: string; action: string }[] = [];
@@ -299,7 +305,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       if (!member) { unmatched.push(row.person); continue; }
       seenPairs.add(`${member.id}|${normCalling(row.calling)}`);
       const legalName = `${member.last_name}, ${member.first_name}`;
-      const targetStatus = row.set_apart ? '6. Set apart' : '5. Sustained';
+      const targetStatus = row.set_apart ? '7. Set apart' : '6. Sustained';
 
       const existing = allCallings
         .filter(c => c.type === 'Calling' && c.ward_member_id === member.id && normCalling(c.calling) === normCalling(row.calling) && !isSuperseded(c))
@@ -326,7 +332,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
             .bind(...Object.values(updates), now, existing.id));
           if (reportableChange) {
             updated++;
-            changed.push({ name: legalName, calling: row.calling, action: updates.status === '6. Set apart' ? 'set apart' : updates.status === '5. Sustained' ? 'sustained' : 'updated' });
+            changed.push({ name: legalName, calling: row.calling, action: updates.status === '7. Set apart' ? 'set apart' : updates.status === '6. Sustained' ? 'sustained' : 'updated' });
           }
         }
       }
@@ -345,20 +351,20 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     // so an unconfirmed row's absence never means "released," only "unknown."
     const activeCallings = allCallings.filter(c =>
       c.type === 'Calling' && c.ward_member_id !== null && !!c.lcr_calling_confirmed &&
-      !['10. Released', '11. Declined'].includes(c.status) && !isSuperseded(c));
+      !['12. Released', '13. Release complete', '14. Declined'].includes(c.status) && !isSuperseded(c));
     for (const c of activeCallings) {
       if (seenPairs.has(`${c.ward_member_id}|${normCalling(c.calling)}`)) continue;
 
       const inProgressRelease = allCallings.find(r =>
         r.type === 'Release' && r.ward_member_id === c.ward_member_id &&
-        normCalling(r.calling) === normCalling(c.calling) && r.status !== '10. Released' && r.id > c.id);
+        normCalling(r.calling) === normCalling(c.calling) && !RELEASE_DONE.has(r.status) && r.id > c.id);
 
       if (inProgressRelease) {
-        stmts.push(db.prepare('UPDATE calling_pipeline SET status = ?, release_recorded = 1, updated_at = ? WHERE id = ?').bind('10. Released', now, inProgressRelease.id));
+        stmts.push(db.prepare('UPDATE calling_pipeline SET status = ?, release_recorded = 1, updated_at = ? WHERE id = ?').bind('12. Released', now, inProgressRelease.id));
       } else {
         stmts.push(db.prepare(
           'INSERT INTO calling_pipeline (member, calling, organization, status, release_recorded, type, ward_member_id, assigned_to, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?)'
-        ).bind(c.member, c.calling, c.organization || '', '10. Released', 'Release', c.ward_member_id, '', now, now));
+        ).bind(c.member, c.calling, c.organization || '', '12. Released', 'Release', c.ward_member_id, '', now, now));
       }
       released++;
       changed.push({ name: c.member, calling: c.calling, action: 'released' });

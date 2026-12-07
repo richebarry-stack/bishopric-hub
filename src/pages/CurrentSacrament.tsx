@@ -1079,8 +1079,8 @@ function toAgendaCalling(c: CallingPipeline): AgendaCalling {
 
 // Youth quorum/class callings: announced once for awareness after they're sustained (or
 // released) in the quorum or class, instead of being sustained or thanked in sacrament meeting.
-const YOUTH_CALLED = new Set(['5. Sustained', '6. Set apart']);
-const YOUTH_RELEASED = new Set(['9. Need to thank at pulpit', '10. Released']);
+const YOUTH_CALLED = new Set(['6. Sustained', '7. Set apart', '8. Calling complete']);
+const YOUTH_RELEASED = new Set(['11. Need to thank at pulpit', '12. Released', '13. Release complete']);
 const isYouthCall = (c: CallingPipeline) => isYouthCallingName(c.calling, c.organization);
 
 function parseSnapshot(json: string): AgendaCalling[] {
@@ -1124,7 +1124,7 @@ export default function CurrentSacrament() {
   // For current/upcoming dates use live calling-pipeline data.
   // For past dates use the snapshot saved when the agenda was last saved.
   const displayThanksgivings: AgendaCalling[] = isCurrentDate
-    ? callings.rows.filter(c => c.status === '9. Need to thank at pulpit' && !isYouthCall(c) && !excludedThankIds.has(c.id)).map(toAgendaCalling)
+    ? callings.rows.filter(c => c.status === '11. Need to thank at pulpit' && !isYouthCall(c) && !excludedThankIds.has(c.id)).map(toAgendaCalling)
     : parseSnapshot(wardBusinessForDate?.thanksgivings_snapshot ?? '[]');
 
   const displaySustainingsList: AgendaCalling[] = isCurrentDate

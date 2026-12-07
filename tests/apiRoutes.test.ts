@@ -305,7 +305,7 @@ test('LCR moves: added once to the next meeting, skipping households already typ
 test('youth callings: the announced Sunday saves without a history entry', async () => {
   const api = createApi();
   const u = api.addUser({ name: 'Clerk E', hub: 'both' });
-  const created = await api.call('POST', '/api/calling-pipeline', { user: u, body: { member: 'Doe, Sam', calling: 'Deacons Quorum President', status: '5. Sustained', type: 'Calling' } });
+  const created = await api.call('POST', '/api/calling-pipeline', { user: u, body: { member: 'Doe, Sam', calling: 'Deacons Quorum President', status: '6. Sustained', type: 'Calling' } });
   assert.equal(created.status, 201);
   const upd = await api.call('PUT', `/api/calling-pipeline/${created.data.id}`, { user: u, body: { youth_announced: '2026-12-06' } });
   assert.equal(upd.status, 200);

@@ -59,7 +59,7 @@ export default function NewPresidencyModal({ open, onClose, create, assignees, w
           notes: e.notes,
           calling: e.calling,
           organization: group.organization,
-          status: e.type === 'Release' ? '7. In release discussion' : '1. Discussion',
+          status: e.type === 'Release' ? '9. In release discussion' : '1. Discussion',
           assigned_to: assignedTo,
           sustain_recorded: 0, set_apart_recorded: 0, release_recorded: 0,
           type: e.type,
