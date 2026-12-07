@@ -1,9 +1,9 @@
-// Youth Interviews follow the Bishop / Counselor calendars: an appointment whose title
-// names a youth counts as that youth's interview. A future one fills Next interview
-// (the youth shows Scheduled); once its date passes it becomes Last interview (Up to
-// date) and Next is cleared. Last only ever moves forward.
-// Group titles ("3 Barry children recommends") name no one person, so they're skipped,
-// as are Unavailable entries.
+// Youth Interviews follow the Bishop / Counselor calendars: an appointment with the
+// youth picked as its "With" person, or whose title names the youth, counts as that
+// youth's interview. A future one fills Next interview (the youth shows Scheduled);
+// once its date passes it becomes Last interview (Up to date) and Next is cleared.
+// Last only ever moves forward. Group titles ("3 Sample children recommends") name no
+// one person, so they're skipped, as are Unavailable entries.
 
 export interface YouthNameFields {
   first_name: string;
@@ -23,9 +23,11 @@ export interface CalendarEntryLite {
   date: string;
   title: string;
   kind?: string | null;
+  /** The appointment's "With" person, when one was picked. */
+  ward_member_id?: number | null;
 }
 
-/** Lowercase words only, so "Barry, Eva" and "Interview: Eva Barry (6 month)" compare cleanly. */
+/** Lowercase words only, so "Sample, Alex" and "Interview: Alex Sample (6 month)" compare cleanly. */
 function words(s: string): string {
   return ` ${s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9']+/g, ' ').trim()} `;
 }
@@ -63,12 +65,15 @@ export function planYouthScheduleSync(
   entries: CalendarEntryLite[],
   today: string,
 ): YouthInterviewUpdate[] {
-  const usable = entries.filter(e => e.kind !== 'unavailable' && e.title && e.date);
+  const usable = entries.filter(e => e.kind !== 'unavailable' && e.date);
   const updates: YouthInterviewUpdate[] = [];
   for (const row of rows) {
     const m = row.ward_member_id ? members.get(row.ward_member_id) : undefined;
     if (!m) continue;
-    const dates = usable.filter(e => titleNamesMember(e.title, m)).map(e => e.date.slice(0, 10)).sort();
+    // The picked "With" person, or a title that names the youth.
+    const dates = usable
+      .filter(e => e.ward_member_id === row.ward_member_id || (!!e.title && titleNamesMember(e.title, m)))
+      .map(e => e.date.slice(0, 10)).sort();
     const pastDates = dates.filter(d => d < today);
     const futureDates = dates.filter(d => d >= today);
     const curLast = (row.last_interview_datetime || '').slice(0, 10);

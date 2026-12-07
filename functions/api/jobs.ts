@@ -556,8 +556,8 @@ export async function syncYouthInterviewsFromSchedule(db: D1Database): Promise<J
     ).all<YouthNameFields & { id: number }>(),
     // A year back covers the 6-month cadence with room to spare.
     db.prepare(
-      "SELECT substr(date, 1, 10) AS date, title, kind FROM schedule_entries WHERE substr(date, 1, 10) >= date(?, '-12 months')"
-    ).bind(today).all<{ date: string; title: string; kind: string | null }>(),
+      "SELECT substr(date, 1, 10) AS date, title, kind, ward_member_id FROM schedule_entries WHERE substr(date, 1, 10) >= date(?, '-12 months')"
+    ).bind(today).all<{ date: string; title: string; kind: string | null; ward_member_id: number | null }>(),
   ]);
   const byId = new Map(members.results.map(m => [m.id, m]));
   const updates = planYouthScheduleSync(rows.results, byId, entries.results, today);

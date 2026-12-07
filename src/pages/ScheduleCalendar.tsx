@@ -1,9 +1,12 @@
 import { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTable } from '../lib/useTable';
-import type { ScheduleEntry, ScheduleCalendar as ScheduleCalendarName, TithingDeclarationSlot } from '../lib/api';
+import type { ScheduleEntry, ScheduleCalendar as ScheduleCalendarName, TithingDeclarationSlot, WardMember } from '../lib/api';
 import { parseCalendars, stringifyCalendars } from '../lib/scheduleCalendars';
 import Modal from '../components/Modal';
+import MemberNameInput from '../components/MemberNameInput';
+import { buildNameIndex, matchMember } from '../lib/nameMatch';
+import { displayName } from '../lib/displayName';
 import { Input, Textarea, Checkbox } from '../components/FormFields';
 import { toast } from '../lib/toast';
 import { findReservedSlotOverlap, describeSlot } from '../lib/scheduleOverlap';
@@ -162,6 +165,8 @@ interface FormState {
   notes: string;
   calendars: ScheduleCalendarName[];
   kind: ScheduleEntryKind;
+  /** Optional "With" person, as typed or picked from the ward list. */
+  with_name: string;
   all_day: boolean;
   /** Last day for a multi-day entry; '' = same day. */
   end_date: string;
@@ -202,6 +207,14 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
   // Every tithing declaration slot — open or reserved — sets aside time on the Bishop's
   // calendar, so all of them show as a read-only overlay on his calendar tab.
   const { rows: tithingRows } = useTable<TithingDeclarationSlot>('tithing-declarations');
+  // The optional "With" person is a ward member; Youth Interviews sync from it.
+  const { rows: wardMembers } = useTable<WardMember>('ward-members');
+  const memberById = useMemo(() => new Map(wardMembers.map(m => [m.id, m])), [wardMembers]);
+  const memberIndex = useMemo(() => buildNameIndex(wardMembers), [wardMembers]);
+  const withLabel = (e: ScheduleEntry) => {
+    const m = e.ward_member_id ? memberById.get(e.ward_member_id) : undefined;
+    return m ? displayName(m) : '';
+  };
   const [activeTab, setActiveTab] = useState<ScheduleCalendarName>(availableCalendars[0]);
   const rows = useMemo(() => allRows.filter(r => parseCalendars(r.calendars).includes(activeTab)), [allRows, activeTab]);
   const tithingEntriesByDate = useMemo(() => {
@@ -414,14 +427,14 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
     const si = slotIndex(time);
     const endIdx = Math.min(si + 1, TIME_SLOTS.length - 1);
     resetRepeatState();
-    setEditing({ date, start_time: time, end_time: TIME_SLOTS[endIdx], title: '', notes: '', calendars: [activeTab], kind: 'appointment', all_day: false, end_date: '' });
+    setEditing({ date, start_time: time, end_time: TIME_SLOTS[endIdx], title: '', notes: '', calendars: [activeTab], kind: 'appointment', all_day: false, end_date: '', with_name: '' });
   };
 
   // Clicking an empty spot in the all-day row starts an all-day entry on that day.
   const handleAllDayClick = (date: string) => {
     if (dragState) return;
     resetRepeatState();
-    setEditing({ date, start_time: '09:00', end_time: '10:00', title: '', notes: '', calendars: [activeTab], kind: 'appointment', all_day: true, end_date: '' });
+    setEditing({ date, start_time: '09:00', end_time: '10:00', title: '', notes: '', calendars: [activeTab], kind: 'appointment', all_day: true, end_date: '', with_name: '' });
   };
 
   const openEditor = (entry: ScheduleEntry) => {
@@ -431,13 +444,23 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
       kind: entry.kind === 'unavailable' ? 'unavailable' : 'appointment',
       all_day: isAllDay(entry),
       end_date: entryLastDay(entry) > entry.date.slice(0, 10) ? entryLastDay(entry) : '',
+      with_name: withLabel(entry),
       recurrence_id: entry.recurrence_id, recurrence_frequency: entry.recurrence_frequency,
       recurrence_interval: entry.recurrence_interval, recurrence_end_date: entry.recurrence_end_date,
     });
   };
 
+  // The ward member id for the "With" field: null when blank, undefined when the
+  // typed name isn't on the ward list (shows an error instead of saving).
+  const resolveWith = (name: string): number | null | undefined => {
+    if (!name.trim()) return null;
+    return matchMember(memberIndex, name)?.id;
+  };
+
   const handleSave = async () => {
     if (!editing || !editing.title.trim() || editing.calendars.length === 0) return;
+    const withId = resolveWith(editing.with_name);
+    if (withId === undefined) { toast.error('Pick the With person from the ward list, or clear the field.'); return; }
     const multiDay = !!editing.end_date && editing.end_date > editing.date;
     if (editing.end_date && editing.end_date < editing.date) { toast.error('The End date is before the start date.'); return; }
     if (!editing.all_day && !multiDay && slotIndex(editing.end_time) <= slotIndex(editing.start_time)) {
@@ -447,6 +470,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
       date: editing.date, start_time: editing.start_time, end_time: editing.end_time,
       title: editing.title, notes: editing.notes, calendars: stringifyCalendars(editing.calendars),
       kind: editing.kind, all_day: editing.all_day ? 1 : 0, end_date: multiDay ? editing.end_date : null,
+      ward_member_id: withId,
     };
     const span = { all_day: editing.all_day, end_date: multiDay ? editing.end_date : '' };
     const plan = editing.id || multiDay ? null : repeatPlan;
@@ -486,6 +510,8 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
   // recurrence metadata) to every sibling occurrence dated on or after it.
   const handleSaveToFutureSeries = async () => {
     if (!editing?.id || !editing.recurrence_id) return;
+    const withId = resolveWith(editing.with_name);
+    if (withId === undefined) { toast.error('Pick the With person from the ward list, or clear the field.'); return; }
     const futureSiblings = rows.filter(r =>
       r.recurrence_id === editing.recurrence_id && r.id !== editing.id && r.date.slice(0, 10) >= editing.date
     );
@@ -498,13 +524,14 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
       const data: Record<string, unknown> = {
         date: editing.date, start_time: editing.start_time, end_time: editing.end_time,
         title: editing.title, notes: editing.notes, calendars: stringifyCalendars(editing.calendars),
-        kind: editing.kind, all_day: editing.all_day ? 1 : 0, end_date: null,
+        kind: editing.kind, all_day: editing.all_day ? 1 : 0, end_date: null, ward_member_id: withId,
       };
       await update(editing.id, data, { silent: true });
 
       const contentData = {
         start_time: editing.start_time, end_time: editing.end_time, title: editing.title, notes: editing.notes,
         calendars: stringifyCalendars(editing.calendars), kind: editing.kind, all_day: editing.all_day ? 1 : 0,
+        ward_member_id: withId,
       };
       for (const sibling of futureSiblings) {
         await update(sibling.id, contentData, { silent: true });
@@ -801,6 +828,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                                   cursor: dragState ? 'grabbing' : 'grab',
                                   zIndex: isBeingMoved ? 1 : 5,
                                 }}
+                                title={withLabel(entry) ? `${entry.title} — with ${withLabel(entry)}` : entry.title}
                                 onPointerDown={e => {
                                   if (dragRef.current) return;
                                   e.preventDefault();
@@ -989,6 +1017,13 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
               </p>
             )}
 
+            <div>
+              <MemberNameInput label="With (optional)" value={editing.with_name}
+                onChange={v => setEditing({ ...editing, with_name: v })}
+                placeholder="Search the ward list…"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+              <p className="text-xs text-gray-400 mt-1">Who the appointment is with. A youth picked here (or named in the Title) gets this as their interview on Youth Interviews.</p>
+            </div>
             <Textarea label="Notes" value={editing.notes} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-between pt-2">
               <div className="flex gap-3">
