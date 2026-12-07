@@ -10,6 +10,7 @@ import { PageErrorBoundary } from './ErrorBoundary';
 import {
   NAV_ITEMS, WC_DASHBOARD_ITEM, WC_NAV_CATEGORIES, YC_NAV_ITEMS, CAL_NAV_ITEMS, MUSIC_NAV_ITEMS,
   BH_DASHBOARD_ITEM, BH_NAV_CATEGORIES, BH_ALL_ITEMS, pathLabel, NAV_ORDER_KEY, LAST_VISITED_KEY, loadOrder,
+  navPathFor, matchesNavSearch, type BhNavItem,
 } from '../lib/navItems';
 
 function ChangePasswordModal({ onClose }: { onClose: () => void }) {
@@ -231,6 +232,36 @@ function MyActionsBadge({ count }: { count: number }) {
   );
 }
 
+/** A Bishopric hub sidebar link with a pin button (shown on hover; always faintly on touch screens). */
+function NavRow({ item, label, active, activeCls, pinned, onTogglePin, onClick }: {
+  item: { path: string; icon: string }; label: string; active: boolean; activeCls: string;
+  pinned: boolean; onTogglePin: (path: string) => void; onClick: () => void;
+}) {
+  return (
+    <div className="group relative">
+      <Link
+        to={item.path}
+        onClick={onClick}
+        className={`flex items-center gap-2 pl-4 pr-8 py-1.5 rounded-md text-sm transition-colors ${active ? activeCls : 'text-gray-700 hover:bg-gray-100'}`}
+      >
+        <i className={`ti ${item.icon} text-base w-4 text-center shrink-0`} aria-hidden="true" />
+        {label}
+      </Link>
+      <button
+        type="button"
+        onClick={() => onTogglePin(item.path)}
+        aria-label={pinned ? `Unpin ${label}` : `Pin ${label} to the top`}
+        title={pinned ? 'Unpin' : 'Pin to the top'}
+        className={`absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded flex items-center justify-center text-gray-500 hover:text-blue-700 hover:bg-white focus:opacity-100 transition-opacity ${
+          pinned ? 'opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70' : 'opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-40'
+        }`}
+      >
+        <i className={`ti ${pinned ? 'ti-pinned-off' : 'ti-pin'} text-sm`} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showChangePw, setShowChangePw] = useState(false);
@@ -285,6 +316,21 @@ export default function Layout() {
       localStorage.setItem(LAST_VISITED_KEY, location.pathname);
     }
   }, [location.pathname]);
+
+  // Bishopric hub sidebar: quick search and each person's pinned pages (saved to their account).
+  const [navSearch, setNavSearch] = useState('');
+  const [pins, setPins] = useState<string[]>([]);
+  useEffect(() => {
+    if (isBh && user && !isGuest) api.navPins.get().then(setPins).catch(() => {});
+  }, [isBh, user, isGuest]);
+  const togglePin = (path: string) => {
+    const next = pins.includes(path) ? pins.filter(p => p !== path) : [...pins, path].slice(0, 8);
+    setPins(next);
+    api.navPins.set(next).catch(() => {});
+  };
+  const bhVisible = (item: { adminOnly?: boolean; roles?: string[] }) =>
+    (!item.adminOnly || isAdmin) && (!item.roles || item.roles.includes(user?.church_role || ''));
+  const activeNavPath = navPathFor(location.pathname);
 
   const getLabel = (item: { path: string; label: string }) => isWc ? item.label : (navLabels[item.path] ?? item.label);
 
@@ -420,28 +466,59 @@ export default function Layout() {
                 <i className="ti ti-notes text-base w-4 text-center" aria-hidden="true" />
                 My Notes &amp; To-Dos
               </Link>
-              {BH_NAV_CATEGORIES.map(cat => (
-                <div key={cat.label} className="mt-3">
-                  <p className="px-3 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-gray-400 select-none">
-                    {cat.label}
-                  </p>
-                  {cat.items
-                    .filter(item => (!item.adminOnly || isAdmin) && (!item.roles || item.roles.includes(user?.church_role || '')))
-                    .map(item => (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={() => setSidebarOpen(false)}
-                        className={`flex items-center gap-2 pl-4 pr-3 py-1.5 rounded-md text-sm transition-colors ${
-                          location.pathname === item.path ? activeCls : 'text-gray-600 hover:bg-gray-100'
-                        }`}
-                      >
-                        <i className={`ti ${item.icon} text-base w-4 text-center shrink-0`} aria-hidden="true" />
-                        {getLabel(item)}
-                      </Link>
+              <div className="px-1 mt-2 mb-1">
+                <input
+                  type="search"
+                  value={navSearch}
+                  onChange={e => setNavSearch(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Escape') setNavSearch('');
+                    if (e.key === 'Enter') {
+                      const first = BH_ALL_ITEMS.find(i => bhVisible(i) && matchesNavSearch({ ...i, label: getLabel(i) }, navSearch));
+                      if (first) { navigate(first.path); setNavSearch(''); setSidebarOpen(false); }
+                    }
+                  }}
+                  placeholder="Go to page…"
+                  aria-label="Go to page"
+                  className="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm text-gray-800 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
+              {navSearch.trim() ? (() => {
+                const hits = BH_ALL_ITEMS.filter(i => bhVisible(i) && matchesNavSearch({ ...i, label: getLabel(i) }, navSearch));
+                return (
+                  <div className="mt-1">
+                    {hits.length === 0 && <p className="px-3 py-2 text-sm text-gray-500">No page matches “{navSearch.trim()}”.</p>}
+                    {hits.map(item => (
+                      <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls}
+                        pinned={pins.includes(item.path)} onTogglePin={togglePin}
+                        onClick={() => { setNavSearch(''); setSidebarOpen(false); }} />
                     ))}
-                </div>
-              ))}
+                  </div>
+                );
+              })() : (
+                <>
+                  {pins.length > 0 && (
+                    <div className="mt-3">
+                      <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-widest text-gray-500 select-none">Pinned</p>
+                      {pins.map(p => BH_ALL_ITEMS.find(i => i.path === p)).filter((i): i is BhNavItem => !!i && bhVisible(i)).map(item => (
+                        <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls}
+                          pinned onTogglePin={togglePin} onClick={() => setSidebarOpen(false)} />
+                      ))}
+                    </div>
+                  )}
+                  {BH_NAV_CATEGORIES.map(cat => (
+                    <div key={cat.label} className="mt-3">
+                      <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-widest text-gray-500 select-none">
+                        {cat.label}
+                      </p>
+                      {cat.items.filter(bhVisible).map(item => (
+                        <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls}
+                          pinned={pins.includes(item.path)} onTogglePin={togglePin} onClick={() => setSidebarOpen(false)} />
+                      ))}
+                    </div>
+                  ))}
+                </>
+              )}
             </>
           ) : isWc ? (
             <>

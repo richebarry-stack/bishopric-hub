@@ -8,6 +8,8 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 7, 2026',
               items: [
+                'Sidebar: Ward Care is split into Callings, Interviews, Members, and Missionary & Covenant Path. A “Go to page…” box at the top finds any page as you type (Enter opens the first match). Pin your most-used pages to the top with the pin button next to each link; pins are saved to your account, so they follow you between phone and computer.',
+                'Schedule: Bishop Schedule, Counselor Schedule, Interview Booking, Tithing Declaration and Out of Town are now one Schedule link, with a tab for each. Old links and bookmarks still open the right tab.',
                 'Dashboard: This Past Week replaces Callings Needing Action. It lists what moved forward since last Sunday: callings by step reached (set apart, sustained, called and accepted, with the stake, declined) and releases (released, ready to thank), interviews completed, ordinances completed or recorded, baby and missionary status changes, and action items checked off. New entries and early discussion steps aren’t listed. Dashboard Settings can show who made each change.',
                 'Fixed: after an LCR callings sync, entries now move to Complete right away (they were only moving when next edited).',
                 'Bishop and Counselor calendars: new optional With field on an appointment to pick the ward member it’s with. A youth picked there gets the appointment as their interview on Youth Interviews, the same as when their name is in the title (which still works).',
