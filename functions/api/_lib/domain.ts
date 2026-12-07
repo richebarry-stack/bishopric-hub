@@ -195,6 +195,35 @@ export async function logCallingPipelineHistory(
   if (stmts.length > 0) await db.batch(stmts);
 }
 
+// Once LCR is up to date there's nothing left to track, so these entries move to a
+// Complete status for the bishopric to clear out: a calling that's set apart with
+// both its sustaining and setting apart recorded in LCR, and a release that's
+// released and recorded in LCR. `ids` limits it to those entries (default: all).
+export const CALLING_COMPLETE = '8. Calling complete';
+export const RELEASE_COMPLETE = '13. Release complete';
+
+export async function completeFinishedCallings(db: D1Database, changedBy: string, ids?: number[]): Promise<number> {
+  if (ids && ids.length === 0) return 0;
+  const only = ids ? ` AND id IN (${ids.map(() => '?').join(', ')})` : '';
+  const { results } = await db.prepare(
+    `SELECT id, status FROM calling_pipeline WHERE (
+       (type = 'Calling' AND status = '7. Set apart' AND sustain_recorded = 1 AND set_apart_recorded = 1)
+       OR (type = 'Release' AND status = '12. Released' AND release_recorded = 1))${only}`
+  ).bind(...(ids ?? [])).all<{ id: number; status: string }>();
+  if (results.length === 0) return 0;
+  const now = new Date().toISOString();
+  const stmts = [];
+  for (const r of results) {
+    const next = r.status === '7. Set apart' ? CALLING_COMPLETE : RELEASE_COMPLETE;
+    stmts.push(db.prepare('UPDATE calling_pipeline SET status = ?, updated_at = ? WHERE id = ? AND status = ?').bind(next, now, r.id, r.status));
+    stmts.push(db.prepare(
+      'INSERT INTO calling_pipeline_history (calling_id, changed_at, changed_by, field, old_value, new_value) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(r.id, now, changedBy, 'Status', r.status, next));
+  }
+  await db.batch(stmts);
+  return results.length;
+}
+
 export async function activeCovenantAgenda(db: D1Database): Promise<CovenantAgendaEntry[]> {
   const [agenda, members, households, pipeline, exclusions, settingsRow, tzRow] = await Promise.all([
     db.prepare('SELECT * FROM covenant_path_agenda ORDER BY id').all<{ id: number; category: string; subject_key: string; subject_name: string; note: string; for_bishopric: number; for_ward_council: number }>(),

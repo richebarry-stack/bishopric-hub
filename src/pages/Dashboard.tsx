@@ -20,7 +20,7 @@ import { responsiveGridCols } from '../lib/gridCols';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const DUE_SOON_CUTOFF = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
-const ACTION_STATUSES = new Set(['3. Approved and assigned', '8. Need to release']);
+const ACTION_STATUSES = new Set(['3. Approved and assigned', '10. Need to release']);
 const FONT_SIZES: FontSize[] = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl'];
 
 function formatEventDate(iso: string): string {

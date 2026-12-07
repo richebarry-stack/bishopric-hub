@@ -312,12 +312,13 @@ const FULL_SECTIONS: Section[] = [
         <p>Track callings from initial discussion through completion. Statuses move in order:</p>
         <UL items={[
           '1. Discussion → 1.5 On hold (optional) → 2. Pray about → 3. Approved and assigned → 3.5 With stake (optional, while the stake handles it)',
-          '4. Called & accepted → 5. Sustained → 6. Set apart',
-          '7. In release discussion → 8. Need to release → 9. Need to thank at pulpit → 10. Released',
+          '4. Called & accepted → 6. Sustained → 7. Set apart → 8. Calling complete',
+          '9. In release discussion → 10. Need to release → 11. Need to thank at pulpit → 12. Released → 13. Release complete',
         ]} />
-        <p>Callings at <strong>4. Called &amp; accepted</strong> appear automatically in the "To Be Sustained" section of the sacrament agenda. Callings at <strong>9. Need to thank at pulpit</strong> appear in "To Be Thanked."</p>
-        <p>Youth quorum and class callings are sustained and released in the quorum or class instead: on Youth Calling Pipeline the next step after Approved and assigned is <strong>4.5 Call &amp; accepted, handle in class/quorum</strong>, and after Need to release it's <strong>10. Released</strong>. They're then announced once on the sacrament agenda for awareness.</p>
-        <p>Three checkboxes track LCR record-keeping — sustaining, setting apart, and (once released) release — each surfaced to the clerk on My Actions until checked. Reaching <strong>5. Sustained</strong> also auto-creates a "Setting Apart" entry on Other Interviews, which clears itself once the setting apart box here is checked or the calling is deleted.</p>
+        <p>Callings at <strong>4. Called &amp; accepted</strong> appear automatically in the "To Be Sustained" section of the sacrament agenda. Callings at <strong>11. Need to thank at pulpit</strong> appear in "To Be Thanked."</p>
+        <p>Youth quorum and class callings are sustained and released in the quorum or class instead: on Youth Calling Pipeline the next step after Approved and assigned is <strong>5. Call &amp; accepted, handle in class/quorum</strong>, and after Need to release it's <strong>12. Released</strong>. They're then announced once on the sacrament agenda for awareness.</p>
+        <p>Three checkboxes track LCR record-keeping — sustaining, setting apart, and (once released) release — each surfaced to the clerk on My Actions until checked. Reaching <strong>6. Sustained</strong> also auto-creates a "Setting Apart" entry on Other Interviews, which clears itself once the setting apart box here is checked or the calling is deleted.</p>
+        <p>When LCR is fully up to date, an entry moves to Complete by itself: a calling at <strong>7. Set apart</strong> with both its sustaining and setting apart recorded in LCR becomes <strong>8. Calling complete</strong>, and a release at <strong>12. Released</strong> with its release recorded becomes <strong>13. Release complete</strong>. This happens whether the boxes are checked by the weekly LCR sync, on the entry, or from My Actions. Complete entries need no more tracking; <strong>Delete all Complete</strong> at the top of the page clears them out. Statuses with a .5 (On hold, With stake) are side paths off the usual flow.</p>
       </div>
     ),
   },

@@ -253,7 +253,7 @@ export async function syncSettingApartInterviews(db: D1Database): Promise<JobRes
   const nowIso = new Date().toISOString();
 
   const desiredResult = await db.prepare(
-    "SELECT id, member FROM calling_pipeline WHERE type = 'Calling' AND status IN ('5. Sustained', '6. Set apart') AND set_apart_recorded = 0"
+    "SELECT id, member FROM calling_pipeline WHERE type = 'Calling' AND status IN ('6. Sustained', '7. Set apart') AND set_apart_recorded = 0"
   ).all<{ id: number; member: string }>();
   const desired = new Map(desiredResult.results.map(r => [r.id, r.member.replace(/\*\*/g, '').trim()]));
 

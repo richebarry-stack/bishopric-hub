@@ -1,7 +1,7 @@
 import { syncSettingApartInterviews } from '../jobs';
 import { TABLES } from './access';
 import { type Ctx, type Session, checkConflict, isForeignKeyConstraintError, isUniqueConstraintError, json, keepKnownColumns } from './core';
-import { linkCallingMember, logCallingPipelineHistory, scheduleClash, syncMemberCareFromMoveIns } from './domain';
+import { completeFinishedCallings, linkCallingMember, logCallingPipelineHistory, scheduleClash, syncMemberCareFromMoveIns } from './domain';
 
 // Generic CRUD for every table in TABLES: /api/{table} and /api/{table}/{id}.
 export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> {
@@ -130,6 +130,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       throw e;
     }
 
+    if (tableName === 'calling-pipeline') await completeFinishedCallings(db, 'Recorded in LCR', [Number(result.meta.last_row_id)]);
     const newRow = await db.prepare(
       `SELECT * FROM ${tableConfig.name} WHERE id = ?`
     ).bind(result.meta.last_row_id).first();
@@ -192,6 +193,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       throw e;
     }
 
+    if (tableName === 'calling-pipeline') await completeFinishedCallings(db, 'Recorded in LCR', [Number(recordId)]);
     const updated = await db.prepare(
       `SELECT * FROM ${tableConfig.name} WHERE id = ?`
     ).bind(recordId).first();
@@ -203,8 +205,9 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       const row = updated as { type_of_interview?: string; status?: string; calling_id?: number | null } | null;
       if (row?.type_of_interview === 'Setting Apart' && row.status === 'Complete' && row.calling_id) {
         waitUntil(db.prepare(
-          "UPDATE calling_pipeline SET status = '6. Set apart', updated_at = ? WHERE id = ? AND status = '5. Sustained'"
-        ).bind(new Date().toISOString(), row.calling_id).run().catch(() => {}));
+          "UPDATE calling_pipeline SET status = '7. Set apart', updated_at = ? WHERE id = ? AND status = '6. Sustained'"
+        ).bind(new Date().toISOString(), row.calling_id).run()
+          .then(() => completeFinishedCallings(db, 'Recorded in LCR', [row.calling_id!])).catch(() => {}));
       }
     }
     return json(updated ? (await withMemberRecommend([updated]))[0] : updated);

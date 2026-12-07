@@ -121,29 +121,32 @@ export const CALLING_STATUSES = [
   '3. Approved and assigned',
   '3.5 With stake',
   '4. Called & accepted',
-  '4.5 Call & accepted, handle in class/quorum',
-  '5. Sustained',
-  '6. Set apart',
-  '7. In release discussion',
-  '8. Need to release',
-  '9. Need to thank at pulpit',
-  '10. Released',
-  '11. Declined',
+  '5. Call & accepted, handle in class/quorum',
+  '6. Sustained',
+  '7. Set apart',
+  '8. Calling complete',
+  '9. In release discussion',
+  '10. Need to release',
+  '11. Need to thank at pulpit',
+  '12. Released',
+  '13. Release complete',
+  '14. Declined',
 ];
 
 // Which of the statuses above apply to a pipeline entry of type 'Calling' vs
-// 'Release' — a calling runs 1-6 (plus a decline, which can only happen during
-// the calling process) and a release runs 7-10. Used to keep the Status dropdown
+// 'Release' — a calling runs 1-8 (plus a decline, which can only happen during
+// the calling process) and a release runs 9-13. 8 and 13 (Complete) mean LCR is
+// fully up to date, so the entry needs no more tracking and can be deleted. Used to keep the Status dropdown
 // from offering the wrong entry's stages.
 export const CALLING_TYPE_STATUSES = [
   '1. Discussion', '1.5 On hold', '2. Pray about', '3. Approved and assigned', '3.5 With stake', '4. Called & accepted',
-  '4.5 Call & accepted, handle in class/quorum', '5. Sustained', '6. Set apart', '11. Declined',
+  '5. Call & accepted, handle in class/quorum', '6. Sustained', '7. Set apart', '8. Calling complete', '14. Declined',
 ];
 // '2. Pray about' sits between discussion and decision for releases too, so a
 // release can show on the Pray About list alongside callings. '1.5 On hold'
 // (hub suggestion #37) parks an entry between discussion and praying about it.
 export const RELEASE_TYPE_STATUSES = [
-  '7. In release discussion', '1.5 On hold', '2. Pray about', '8. Need to release', '9. Need to thank at pulpit', '10. Released',
+  '9. In release discussion', '1.5 On hold', '2. Pray about', '10. Need to release', '11. Need to thank at pulpit', '12. Released', '13. Release complete',
 ];
 
 export const CALLING_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
@@ -153,14 +156,16 @@ export const CALLING_STATUS_COLORS: Record<string, { bg: string; text: string }>
   '3. Approved and assigned': { bg: 'bg-blue-100', text: 'text-blue-800' },
   '3.5 With stake': { bg: 'bg-indigo-100', text: 'text-indigo-800' },
   '4. Called & accepted': { bg: 'bg-green-100', text: 'text-green-800' },
-  '4.5 Call & accepted, handle in class/quorum': { bg: 'bg-green-50', text: 'text-green-700' },
-  '5. Sustained': { bg: 'bg-purple-100', text: 'text-purple-800' },
-  '6. Set apart': { bg: 'bg-pink-100', text: 'text-pink-800' },
-  '7. In release discussion': { bg: 'bg-yellow-100', text: 'text-yellow-800' },
-  '8. Need to release': { bg: 'bg-orange-100', text: 'text-orange-800' },
-  '9. Need to thank at pulpit': { bg: 'bg-red-100', text: 'text-red-800' },
-  '10. Released': { bg: 'bg-gray-100', text: 'text-gray-600' },
-  '11. Declined': { bg: 'bg-red-50', text: 'text-red-700' },
+  '5. Call & accepted, handle in class/quorum': { bg: 'bg-green-50', text: 'text-green-700' },
+  '6. Sustained': { bg: 'bg-purple-100', text: 'text-purple-800' },
+  '7. Set apart': { bg: 'bg-pink-100', text: 'text-pink-800' },
+  '8. Calling complete': { bg: 'bg-emerald-100', text: 'text-emerald-800' },
+  '9. In release discussion': { bg: 'bg-yellow-100', text: 'text-yellow-800' },
+  '10. Need to release': { bg: 'bg-orange-100', text: 'text-orange-800' },
+  '11. Need to thank at pulpit': { bg: 'bg-red-100', text: 'text-red-800' },
+  '12. Released': { bg: 'bg-gray-100', text: 'text-gray-600' },
+  '13. Release complete': { bg: 'bg-emerald-100', text: 'text-emerald-800' },
+  '14. Declined': { bg: 'bg-red-50', text: 'text-red-700' },
 };
 
 export const INTERVIEW_TYPES = [
