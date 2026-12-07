@@ -451,22 +451,12 @@ export default function Layout() {
                 to="/my-actions"
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${
-                  location.pathname === '/my-actions' ? activeCls : 'text-gray-700 hover:bg-gray-100'
+                  (location.pathname === '/my-actions' || location.pathname === '/my-notes') ? activeCls : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
                 <i className="ti ti-bolt text-base w-4 text-center" aria-hidden="true" />
-                My Actions
+                My Actions &amp; Notes
                 <MyActionsBadge count={myActionsCount} />
-              </Link>
-              <Link
-                to="/my-notes"
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${
-                  location.pathname === '/my-notes' ? activeCls : 'text-gray-700 hover:bg-gray-100'
-                }`}
-              >
-                <i className="ti ti-notes text-base w-4 text-center" aria-hidden="true" />
-                My Notes &amp; To-Dos
               </Link>
               <div className="px-1 mt-2 mb-1">
                 <input
@@ -538,22 +528,12 @@ export default function Layout() {
                 to="/my-actions"
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${
-                  location.pathname === '/my-actions' ? activeCls : 'text-gray-700 hover:bg-gray-100'
+                  (location.pathname === '/my-actions' || location.pathname === '/my-notes') ? activeCls : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
                 <span className="w-4 text-center">⚡</span>
-                My Actions
+                My Actions &amp; Notes
                 <MyActionsBadge count={myActionsCount} />
-              </Link>
-              <Link
-                to="/my-notes"
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${
-                  location.pathname === '/my-notes' ? activeCls : 'text-gray-700 hover:bg-gray-100'
-                }`}
-              >
-                <span className="w-4 text-center">✎</span>
-                My Notes &amp; To-Dos
               </Link>
               {WC_NAV_CATEGORIES.map(cat => (
                 <div key={cat.label} className="mt-3">
@@ -583,24 +563,12 @@ export default function Layout() {
                   to="/my-actions"
                   onClick={() => setSidebarOpen(false)}
                   className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${
-                    location.pathname === '/my-actions' ? activeCls : 'text-gray-700 hover:bg-gray-100'
+                    (location.pathname === '/my-actions' || location.pathname === '/my-notes') ? activeCls : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
                   <span className="w-4 text-center">⚡</span>
-                  My Actions
+                  My Actions &amp; Notes
                   <MyActionsBadge count={myActionsCount} />
-                </Link>
-              )}
-              {isYc && !isGuest && (
-                <Link
-                  to="/my-notes"
-                  onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${
-                    location.pathname === '/my-notes' ? activeCls : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  <span className="w-4 text-center">✎</span>
-                  My Notes &amp; To-Dos
                 </Link>
               )}
               {navItems.map(item => (

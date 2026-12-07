@@ -198,8 +198,14 @@ export const SCHEDULE_TABS = [
   { path: '/tithing-declarations', label: 'Tithing Declaration' },
   { path: '/out-of-town',          label: 'Out of Town' },
 ];
-/** The sidebar link to highlight for a page (a schedule tab highlights Schedule). */
-export const navPathFor = (path: string) => (SCHEDULE_TABS.some(t => t.path === path) ? '/bishop-schedule' : path);
+/** My Actions and My Notes & To-Dos share one sidebar link. */
+export const MY_TABS = [
+  { path: '/my-actions', label: 'Actions' },
+  { path: '/my-notes',   label: 'Notes & To-Dos' },
+];
+/** The sidebar link to highlight for a page (a schedule tab highlights Schedule; My Notes highlights My Actions). */
+export const navPathFor = (path: string) =>
+  SCHEDULE_TABS.some(t => t.path === path) ? '/bishop-schedule' : path === '/my-notes' ? '/my-actions' : path;
 
 /** Search: every word typed must appear in the label or its keywords. */
 export function matchesNavSearch(item: { label: string; keywords?: string }, query: string): boolean {

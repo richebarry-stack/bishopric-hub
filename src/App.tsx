@@ -3,6 +3,8 @@ import { Suspense, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth } from './lib/auth';
 import ScheduleTabs from './components/ScheduleTabs';
+import PageTabs from './components/PageTabs';
+import { MY_TABS } from './lib/navItems';
 import { AuthProvider } from './lib/AuthProvider';
 import { lazyWithReload } from './lib/lazyWithReload';
 import { useResumeRefresh } from './lib/useResumeRefresh';
@@ -175,8 +177,8 @@ function AppRoutes() {
         <Route element={<Layout />}>
           <Route path="/youth-activities" element={<YouthActivities />} />
           {!isYcGuest && <Route path="/yc-meetings" element={<YcMeetings />} />}
-          {!isYcGuest && <Route path="/my-actions" element={<MyActions />} />}
-          {!isYcGuest && <Route path="/my-notes" element={<MyNotes />} />}
+          {!isYcGuest && <Route path="/my-actions" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyActions /></PageTabs>} />}
+          {!isYcGuest && <Route path="/my-notes" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyNotes /></PageTabs>} />}
           {!isYcGuest && <Route path="/gluten-free" element={<GlutenFree />} />}
           {!isYcGuest && <Route path="/help" element={<Help />} />}
           {!isYcGuest && <Route path="/privacy" element={<PrivacyPolicy />} />}
@@ -193,8 +195,8 @@ function AppRoutes() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<WcDashboard />} />
-          <Route path="/my-actions" element={<MyActions />} />
-          <Route path="/my-notes" element={<MyNotes />} />
+          <Route path="/my-actions" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyActions /></PageTabs>} />
+          <Route path="/my-notes" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyNotes /></PageTabs>} />
           <Route path="/wc-meetings" element={<WcMeetings />} />
           <Route path="/wc-wins" element={<WcWins />} />
           <Route path="/wc-family-needs" element={<MemberNeeds />} />
@@ -223,8 +225,8 @@ function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/my-actions" element={<MyActions />} />
-        <Route path="/my-notes" element={<MyNotes />} />
+        <Route path="/my-actions" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyActions /></PageTabs>} />
+        <Route path="/my-notes" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyNotes /></PageTabs>} />
         <Route path="/calling-pipeline" element={<CallingPipeline />} />
         <Route path="/youth-calling-pipeline" element={<YouthCallingPipeline />} />
         <Route path="/youth-interviews" element={<YouthInterviews />} />
