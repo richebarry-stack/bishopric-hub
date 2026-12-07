@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 7, 2026',
               items: [
+                'Youth Interviews: now follow the Bishop and Counselor calendars. An appointment whose title names a youth (like “Eva Barry” or an online booking) fills in Next interview, and once its date passes it becomes Last interview. Group titles (“3 Barry children recommends”) and Unavailable entries are skipped. Updates right after any calendar change and once a day.',
                 'Calling Pipeline: new Complete statuses. A calling that’s set apart with its sustaining and setting apart recorded in LCR moves to 8. Calling complete by itself, and a release that’s released and recorded in LCR moves to 13. Release complete. No more tracking is needed, and Delete all Complete at the top of the page clears them out. Entries that already qualified were moved.',
                 'Calling Pipeline: statuses renumbered so only the side paths (1.5 On hold, 3.5 With stake) keep a .5: 5. Call & accepted, handle in class/quorum, 6. Sustained, 7. Set apart, 9. In release discussion, 10. Need to release, 11. Need to thank at pulpit, 12. Released, 14. Declined.',
                 'Bishop and Counselor calendars: new Type choice, Appointment or Unavailable. Unavailable time shows gray and striped.',

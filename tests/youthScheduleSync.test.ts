@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { planYouthScheduleSync, titleNamesMember } from '../shared/youthScheduleSync';
+
+const eva = { first_name: 'Eva', last_name: 'Barry' };
+const members = new Map([[202, eva]]);
+const row = (over = {}) => ({ id: 98, ward_member_id: 202, last_interview_datetime: '', next_interview_date: '', ...over });
+
+test('titles that name the youth match, group titles do not', () => {
+  assert.equal(titleNamesMember('Eva Barry', eva), true);
+  assert.equal(titleNamesMember('Barry, Eva', eva), true);
+  assert.equal(titleNamesMember('Interview: Eva Barry (6 month)', eva), true);
+  assert.equal(titleNamesMember('3 Barry children recommends', eva), false);
+  assert.equal(titleNamesMember('Evan Barry', eva), false);
+});
+
+test('a past appointment becomes Last interview', () => {
+  const u = planYouthScheduleSync([row()], members, [{ date: '2026-12-06', title: 'Eva Barry' }], '2026-12-07');
+  assert.deepEqual(u, [{ id: 98, last_interview_datetime: '2026-12-06' }]);
+});
+
+test('a future appointment sets Next; once passed, Next clears', () => {
+  const entries = [{ date: '2026-12-13', title: 'Eva Barry' }];
+  assert.deepEqual(planYouthScheduleSync([row()], members, entries, '2026-12-07'), [{ id: 98, next_interview_date: '2026-12-13' }]);
+  assert.deepEqual(
+    planYouthScheduleSync([row({ next_interview_date: '2026-12-13' })], members, entries, '2026-12-14'),
+    [{ id: 98, last_interview_datetime: '2026-12-13', next_interview_date: '' }],
+  );
+});
+
+test('Last never moves back, Unavailable entries are ignored', () => {
+  assert.deepEqual(planYouthScheduleSync([row({ last_interview_datetime: '2026-12-01' })], members,
+    [{ date: '2026-11-01', title: 'Eva Barry' }, { date: '2026-12-05', title: 'Eva Barry', kind: 'unavailable' }], '2026-12-07'), []);
+});

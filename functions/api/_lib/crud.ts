@@ -1,4 +1,4 @@
-import { syncSettingApartInterviews } from '../jobs';
+import { syncSettingApartInterviews, syncYouthInterviewsFromSchedule } from '../jobs';
 import { TABLES } from './access';
 import { type Ctx, type Session, checkConflict, isForeignKeyConstraintError, isUniqueConstraintError, json, keepKnownColumns } from './core';
 import { completeFinishedCallings, linkCallingMember, logCallingPipelineHistory, scheduleClash, syncMemberCareFromMoveIns } from './domain';
@@ -138,6 +138,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       waitUntil(syncSettingApartInterviews(db).catch(() => {}));
       waitUntil(logCallingPipelineHistory(db, result.meta.last_row_id as number, null, body, session.name, new Date().toISOString()).catch(() => {}));
     }
+    if (tableName === 'schedule-entries') waitUntil(syncYouthInterviewsFromSchedule(db).catch(() => {}));
     return json(newRow ? (await withMemberRecommend([newRow]))[0] : newRow, 201);
   }
 
@@ -201,6 +202,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       waitUntil(syncSettingApartInterviews(db).catch(() => {}));
       waitUntil(logCallingPipelineHistory(db, Number(recordId), beforeUpdate, body, session.name, body.updated_at as string).catch(() => {}));
     }
+    if (tableName === 'schedule-entries') waitUntil(syncYouthInterviewsFromSchedule(db).catch(() => {}));
     if (tableName === 'interview-pipeline') {
       const row = updated as { type_of_interview?: string; status?: string; calling_id?: number | null } | null;
       if (row?.type_of_interview === 'Setting Apart' && row.status === 'Complete' && row.calling_id) {
@@ -233,6 +235,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
       throw e;
     }
     if (tableName === 'calling-pipeline') waitUntil(syncSettingApartInterviews(db).catch(() => {}));
+    if (tableName === 'schedule-entries') waitUntil(syncYouthInterviewsFromSchedule(db).catch(() => {}));
     return json({ ok: true });
   }
 
