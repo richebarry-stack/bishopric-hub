@@ -3,6 +3,8 @@
 // Functions don't support scheduled/cron triggers directly).
 
 import { ROTATION_FIELDS, roleHolder, type RotationPeople } from '../../shared/bishopricRotation';
+import { planYouthScheduleSync, type YouthNameFields } from '../../shared/youthScheduleSync';
+import { getAppTimeZone, localNow } from './_lib/core';
 
 interface JobResult {
   ok: boolean;
@@ -538,6 +540,45 @@ export async function syncBishopricRotationNames(db: D1Database, todayStr: strin
   return { ok: true, updated: stmts.length, changes };
 }
 
+/**
+ * Fills Youth Interviews' Next / Last interview from Bishop and Counselor calendar
+ * appointments that name the youth (see shared/youthScheduleSync.ts). Runs daily, so
+ * a past appointment turns into Last interview, and after any calendar change.
+ */
+export async function syncYouthInterviewsFromSchedule(db: D1Database): Promise<JobResult> {
+  const { date: today } = localNow(await getAppTimeZone(db));
+  const [rows, members, entries] = await Promise.all([
+    db.prepare(
+      "SELECT id, member, ward_member_id, last_interview_datetime, next_interview_date FROM interview_pipeline WHERE type_of_interview IN ('Youth 12-15', 'Youth 16-17') AND ward_member_id IS NOT NULL"
+    ).all<{ id: number; member: string; ward_member_id: number; last_interview_datetime: string | null; next_interview_date: string | null }>(),
+    db.prepare(
+      "SELECT id, first_name, last_name, preferred_first_name, preferred_last_name FROM ward_members WHERE id IN (SELECT ward_member_id FROM interview_pipeline WHERE type_of_interview IN ('Youth 12-15', 'Youth 16-17'))"
+    ).all<YouthNameFields & { id: number }>(),
+    // A year back covers the 6-month cadence with room to spare.
+    db.prepare(
+      "SELECT substr(date, 1, 10) AS date, title, kind FROM schedule_entries WHERE substr(date, 1, 10) >= date(?, '-12 months')"
+    ).bind(today).all<{ date: string; title: string; kind: string | null }>(),
+  ]);
+  const byId = new Map(members.results.map(m => [m.id, m]));
+  const updates = planYouthScheduleSync(rows.results, byId, entries.results, today);
+  if (updates.length === 0) return { ok: true, updated: 0 };
+  const now = new Date().toISOString();
+  const names = new Map(rows.results.map(r => [r.id, r.member]));
+  const changes: string[] = [];
+  await db.batch(updates.map(u => {
+    const sets: string[] = [];
+    const vals: unknown[] = [];
+    if (u.last_interview_datetime !== undefined) { sets.push('last_interview_datetime = ?'); vals.push(u.last_interview_datetime); }
+    if (u.next_interview_date !== undefined) { sets.push('next_interview_date = ?'); vals.push(u.next_interview_date); }
+    changes.push(`${names.get(u.id)}: ${[
+      u.last_interview_datetime !== undefined ? `last interview ${u.last_interview_datetime || '—'}` : '',
+      u.next_interview_date !== undefined ? `next interview ${u.next_interview_date || '—'}` : '',
+    ].filter(Boolean).join(', ')}`);
+    return db.prepare(`UPDATE interview_pipeline SET ${sets.join(', ')}, updated_at = ?, updated_by = 'Calendar' WHERE id = ?`).bind(...vals, now, u.id);
+  }));
+  return { ok: true, updated: updates.length, changes };
+}
+
 export async function runDailyJobs(db: D1Database): Promise<Record<string, JobResult>> {
   const todayStr = new Date().toISOString().slice(0, 10);
   const results: Record<string, JobResult> = {};
@@ -562,6 +603,9 @@ export async function runDailyJobs(db: D1Database): Promise<Record<string, JobRe
 
   try { results.syncYouthInterviews = await syncYouthInterviews(db); }
   catch (e) { results.syncYouthInterviews = { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+
+  try { results.syncYouthInterviewsFromSchedule = await syncYouthInterviewsFromSchedule(db); }
+  catch (e) { results.syncYouthInterviewsFromSchedule = { ok: false, error: e instanceof Error ? e.message : String(e) }; }
 
   try { results.syncSettingApartInterviews = await syncSettingApartInterviews(db); }
   catch (e) { results.syncSettingApartInterviews = { ok: false, error: e instanceof Error ? e.message : String(e) }; }

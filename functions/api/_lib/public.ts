@@ -1,5 +1,6 @@
 import { type IcsEvent, buildIcs } from '../../../shared/ics';
 import { type Ctx, getAppTimeZone, json, localNow, sameName } from './core';
+import { syncYouthInterviewsFromSchedule } from '../jobs';
 import { BISHOP_ENTRY_OVERLAPS_SLOT, INTERVIEW_CALENDARS, INTERVIEW_SLOT_BUSY, RESERVED_SLOT_OVERLAPS_SLOT } from './domain';
 
 // No-login endpoints: tithing declaration and interview booking pages, and calendar subscription feeds.
@@ -93,6 +94,8 @@ export async function handlePublic(ctx: Ctx): Promise<Response | null> {
         `Interview: ${name}${purpose ? ` (${purpose})` : ''}`, notes, now).run();
       await db.prepare('UPDATE interview_slots SET schedule_entry_id = ? WHERE id = ?').bind(entry.meta.last_row_id, id).run();
     }
+    // A youth booking online counts as their scheduled interview.
+    ctx.waitUntil(syncYouthInterviewsFromSchedule(db).catch(() => {}));
     return json({ ok: true });
   }
 
