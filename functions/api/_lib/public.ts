@@ -112,17 +112,20 @@ export async function handlePublic(ctx: Ctx): Promise<Response | null> {
     const events: IcsEvent[] = [];
     if (calendars.length > 0) {
       const { results } = await db.prepare(
-        `SELECT id, calendars, substr(date, 1, 10) AS date, start_time, end_time, title, notes FROM schedule_entries
-         WHERE substr(date, 1, 10) >= ? AND (${calendars.map(() => 'calendars LIKE ?').join(' OR ')})
+        `SELECT id, calendars, substr(date, 1, 10) AS date, start_time, end_time, title, notes, kind, all_day, substr(end_date, 1, 10) AS end_date FROM schedule_entries
+         WHERE substr(COALESCE(end_date, date), 1, 10) >= ? AND (${calendars.map(() => 'calendars LIKE ?').join(' OR ')})
          ORDER BY date, start_time LIMIT 3000`
-      ).bind(from, ...calendars.map(c => `%"${c}"%`)).all<{ id: number; calendars: string; date: string; start_time: string; end_time: string; title: string; notes: string | null }>();
+      ).bind(from, ...calendars.map(c => `%"${c}"%`)).all<{ id: number; calendars: string; date: string; start_time: string; end_time: string; title: string; notes: string | null; kind: string | null; all_day: number; end_date: string | null }>();
       for (const r of results) {
         let cals: string[] = [];
         try { cals = JSON.parse(r.calendars); } catch { /* ignore */ }
         const shown = cals.filter(c => calendars.includes(c));
+        const title = r.kind === 'unavailable' ? `Unavailable: ${r.title}` : r.title;
+        const endDate = r.end_date && r.end_date > r.date ? r.end_date : undefined;
         events.push({
-          uid: `schedule-${r.id}@bishopric-hub`, date: r.date, start: r.start_time, end: r.end_time,
-          summary: calendars.length > 1 && shown.length ? `${r.title} (${shown.join(', ')})` : r.title,
+          uid: `schedule-${r.id}@bishopric-hub`, date: r.date, endDate,
+          ...(r.all_day ? {} : { start: r.start_time, end: r.end_time }),
+          summary: calendars.length > 1 && shown.length ? `${title} (${shown.join(', ')})` : title,
           description: r.notes || undefined,
         });
       }

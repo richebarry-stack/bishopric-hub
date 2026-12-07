@@ -1,5 +1,6 @@
 import type { ScheduleEntry, TithingDeclarationSlot } from './api';
 import { parseCalendars } from './scheduleCalendars';
+import { entryOverlaps, isAllDay } from '../../shared/scheduleSpan';
 
 // Tithing declarations are held with the Bishop, so his calendar and the tithing
 // slots must never double-book each other (hub suggestion #32). The server enforces
@@ -33,6 +34,7 @@ export function describeSlot(s: TithingDeclarationSlot): string {
 
 /** "the Bishop's "Mutual" appointment at 6:30 PM on Wed, Nov 11" — for overlap messages. */
 export function describeEntry(e: ScheduleEntry): string {
+  if (isAllDay(e)) return `the Bishop's all-day "${e.title}" starting ${formatDay(e.date)}`;
   return `the Bishop's "${e.title}" appointment at ${formatTime12(e.start_time)} on ${formatDay(e.date)}`;
 }
 
@@ -56,9 +58,9 @@ export function findSlotOverlap(
 export function findBishopEntryOverlap(
   entries: ScheduleEntry[], date: string, start: string, end: string, excludeId?: number,
 ): ScheduleEntry | undefined {
-  return entries.find(e => e.id !== excludeId && sameDay(e.date, date)
+  return entries.find(e => e.id !== excludeId
     && parseCalendars(e.calendars).includes('Bishop')
-    && timesOverlap(e.start_time, e.end_time, start, end));
+    && entryOverlaps(e, date, start, end));
 }
 
 /**

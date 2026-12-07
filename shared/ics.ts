@@ -7,6 +7,8 @@ export interface IcsEvent {
   uid: string;
   /** YYYY-MM-DD */
   date: string;
+  /** YYYY-MM-DD last day, for an event running over several days. */
+  endDate?: string;
   /** HH:MM (24h); omit both times for an all-day event. */
   start?: string;
   end?: string;
@@ -78,10 +80,10 @@ export function buildIcs(opts: { name: string; timeZone: string; events: IcsEven
     lines.push('BEGIN:VEVENT', `UID:${e.uid}`, `DTSTAMP:${stamp}`);
     if (e.start && e.end) {
       lines.push(`DTSTART;TZID=${opts.timeZone}:${compactDate(e.date)}T${compactTime(e.start)}`);
-      lines.push(`DTEND;TZID=${opts.timeZone}:${compactDate(e.date)}T${compactTime(e.end)}`);
+      lines.push(`DTEND;TZID=${opts.timeZone}:${compactDate(e.endDate || e.date)}T${compactTime(e.end)}`);
     } else {
       lines.push(`DTSTART;VALUE=DATE:${compactDate(e.date)}`);
-      lines.push(`DTEND;VALUE=DATE:${compactDate(nextDay(e.date))}`);
+      lines.push(`DTEND;VALUE=DATE:${compactDate(nextDay(e.endDate || e.date))}`);
     }
     lines.push(`SUMMARY:${escapeIcsText(e.summary)}`);
     if (e.description) lines.push(`DESCRIPTION:${escapeIcsText(e.description)}`);

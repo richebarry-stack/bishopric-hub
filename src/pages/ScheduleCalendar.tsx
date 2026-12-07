@@ -17,6 +17,9 @@ import {
   isLastWeekdayOfMonth,
   firstMonthlyOnOrAfter,
 } from '../lib/recurrence';
+import {
+  type ScheduleEntryKind, datesBetween, entryLastDay, entryWindowOn, isAllDay, isSpanningEntry,
+} from '../../shared/scheduleSpan';
 
 const MAX_RECURRENCE_OCCURRENCES = 200;
 
@@ -101,6 +104,9 @@ const ROW_HEIGHT = 20;
 // its row, which made blocks spanning hour lines come out a little short.
 const HOUR_LINE = 'inset 0 1px 0 #e5e7eb';
 const QUARTER_LINE = 'inset 0 1px 0 #f3f4f6';
+// "Unavailable" entries (hub suggestion #45) are gray and striped so they read as
+// blocked-out time rather than an appointment.
+const UNAVAILABLE_BG = 'repeating-linear-gradient(45deg, #6b7280, #6b7280 6px, #9ca3af 6px, #9ca3af 12px)';
 
 function formatTime12(t: string): string {
   const [hh, mm] = t.split(':').map(Number);
@@ -155,6 +161,10 @@ interface FormState {
   title: string;
   notes: string;
   calendars: ScheduleCalendarName[];
+  kind: ScheduleEntryKind;
+  all_day: boolean;
+  /** Last day for a multi-day entry; '' = same day. */
+  end_date: string;
   recurrence_id?: string | null;
   recurrence_frequency?: RecurrenceFrequency | null;
   recurrence_interval?: number | null;
@@ -207,13 +217,21 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
   // A Bishop appointment may cover an OPEN tithing slot (which then drops off the
   // public reservation page) but never a reserved one. Shows why and returns true
   // when blocked.
-  const blockedByTithing = (calendars: ScheduleCalendarName[], dates: string[], start: string, end: string): boolean => {
+  // `span` carries all-day / multi-day settings; each date in `dates` is a first day.
+  const blockedByTithing = (
+    calendars: ScheduleCalendarName[], dates: string[], start: string, end: string,
+    span: { all_day?: boolean; end_date?: string } = {},
+  ): boolean => {
     if (!calendars.includes('Bishop')) return false;
     for (const d of dates) {
-      const slot = findReservedSlotOverlap(tithingRows, d, start, end);
-      if (slot) {
-        toast.error(`That time overlaps ${describeSlot(slot)}. Pick another time, or move or unreserve that slot on the Tithing Declaration page first.`);
-        return true;
+      const entry = { date: d, start_time: start, end_time: end, all_day: span.all_day ? 1 : 0, end_date: span.end_date || null };
+      for (const day of datesBetween(d, entryLastDay(entry))) {
+        const w = entryWindowOn(entry, day);
+        const slot = w && findReservedSlotOverlap(tithingRows, day, w.start, w.end);
+        if (slot) {
+          toast.error(`That time overlaps ${describeSlot(slot)}. Pick another time, or move or unreserve that slot on the Tithing Declaration page first.`);
+          return true;
+        }
       }
     }
     return false;
@@ -233,9 +251,29 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
   const todayKey = toKey(new Date());
   const weekDays = useMemo(() => getWeekDays(weekStart), [weekStart]);
 
+  // All-day and multi-day entries go in the row above the time grid, on each day they cover.
+  const spanningByDate = useMemo(() => {
+    const map = new Map<string, ScheduleEntry[]>();
+    const first = toKey(weekDays[0]);
+    const last = toKey(weekDays[6]);
+    for (const e of rows) {
+      if (!isSpanningEntry(e)) continue;
+      const from = e.date.slice(0, 10) > first ? e.date.slice(0, 10) : first;
+      const to = entryLastDay(e) < last ? entryLastDay(e) : last;
+      if (from > to) continue;
+      for (const key of datesBetween(from, to)) {
+        if (!map.has(key)) map.set(key, []);
+        map.get(key)!.push(e);
+      }
+    }
+    for (const list of map.values()) list.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+    return map;
+  }, [rows, weekDays]);
+
   const { entriesByDate, conflictedIds } = useMemo(() => {
     const map = new Map<string, ScheduleEntry[]>();
     for (const e of rows) {
+      if (isSpanningEntry(e)) continue;
       const key = e.date.slice(0, 10);
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(e);
@@ -376,13 +414,23 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
     const si = slotIndex(time);
     const endIdx = Math.min(si + 1, TIME_SLOTS.length - 1);
     resetRepeatState();
-    setEditing({ date, start_time: time, end_time: TIME_SLOTS[endIdx], title: '', notes: '', calendars: [activeTab] });
+    setEditing({ date, start_time: time, end_time: TIME_SLOTS[endIdx], title: '', notes: '', calendars: [activeTab], kind: 'appointment', all_day: false, end_date: '' });
+  };
+
+  // Clicking an empty spot in the all-day row starts an all-day entry on that day.
+  const handleAllDayClick = (date: string) => {
+    if (dragState) return;
+    resetRepeatState();
+    setEditing({ date, start_time: '09:00', end_time: '10:00', title: '', notes: '', calendars: [activeTab], kind: 'appointment', all_day: true, end_date: '' });
   };
 
   const openEditor = (entry: ScheduleEntry) => {
     setEditing({
       id: entry.id, date: entry.date.slice(0, 10), start_time: entry.start_time, end_time: entry.end_time,
       title: entry.title, notes: entry.notes || '', calendars: parseCalendars(entry.calendars),
+      kind: entry.kind === 'unavailable' ? 'unavailable' : 'appointment',
+      all_day: isAllDay(entry),
+      end_date: entryLastDay(entry) > entry.date.slice(0, 10) ? entryLastDay(entry) : '',
       recurrence_id: entry.recurrence_id, recurrence_frequency: entry.recurrence_frequency,
       recurrence_interval: entry.recurrence_interval, recurrence_end_date: entry.recurrence_end_date,
     });
@@ -390,16 +438,23 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
 
   const handleSave = async () => {
     if (!editing || !editing.title.trim() || editing.calendars.length === 0) return;
+    const multiDay = !!editing.end_date && editing.end_date > editing.date;
+    if (editing.end_date && editing.end_date < editing.date) { toast.error('The End date is before the start date.'); return; }
+    if (!editing.all_day && !multiDay && slotIndex(editing.end_time) <= slotIndex(editing.start_time)) {
+      toast.error('The End time must be after the Start time.'); return;
+    }
     const data: Record<string, unknown> = {
       date: editing.date, start_time: editing.start_time, end_time: editing.end_time,
       title: editing.title, notes: editing.notes, calendars: stringifyCalendars(editing.calendars),
+      kind: editing.kind, all_day: editing.all_day ? 1 : 0, end_date: multiDay ? editing.end_date : null,
     };
-    const plan = editing.id ? null : repeatPlan;
+    const span = { all_day: editing.all_day, end_date: multiDay ? editing.end_date : '' };
+    const plan = editing.id || multiDay ? null : repeatPlan;
     if (plan) {
       if (!repeat.until) { toast.error('Pick an Until date for the repeating appointment.'); return; }
       if (plan.dates.length === 0) { toast.error('The Until date is before the first appointment.'); return; }
     }
-    if (blockedByTithing(editing.calendars, plan ? plan.dates : [editing.date], editing.start_time, editing.end_time)) return;
+    if (blockedByTithing(editing.calendars, plan ? plan.dates : [editing.date], editing.start_time, editing.end_time, span)) return;
     setSaving(true);
     try {
       if (editing.id) {
@@ -434,18 +489,22 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
     const futureSiblings = rows.filter(r =>
       r.recurrence_id === editing.recurrence_id && r.id !== editing.id && r.date.slice(0, 10) >= editing.date
     );
-    if (blockedByTithing(editing.calendars, [editing.date, ...futureSiblings.map(r => r.date)], editing.start_time, editing.end_time)) return;
+    // Repeating series are always one day long, so only the All day setting carries over.
+    if (editing.end_date && editing.end_date !== editing.date) { toast.error('A repeating appointment can only be one day long. Clear the End date to save the series.'); return; }
+    if (!editing.all_day && slotIndex(editing.end_time) <= slotIndex(editing.start_time)) { toast.error('The End time must be after the Start time.'); return; }
+    if (blockedByTithing(editing.calendars, [editing.date, ...futureSiblings.map(r => r.date)], editing.start_time, editing.end_time, { all_day: editing.all_day })) return;
     setSaving(true);
     try {
       const data: Record<string, unknown> = {
         date: editing.date, start_time: editing.start_time, end_time: editing.end_time,
         title: editing.title, notes: editing.notes, calendars: stringifyCalendars(editing.calendars),
+        kind: editing.kind, all_day: editing.all_day ? 1 : 0, end_date: null,
       };
       await update(editing.id, data, { silent: true });
 
       const contentData = {
         start_time: editing.start_time, end_time: editing.end_time, title: editing.title, notes: editing.notes,
-        calendars: stringifyCalendars(editing.calendars),
+        calendars: stringifyCalendars(editing.calendars), kind: editing.kind, all_day: editing.all_day ? 1 : 0,
       };
       for (const sibling of futureSiblings) {
         await update(sibling.id, contentData, { silent: true });
@@ -552,6 +611,9 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
       </div>
       <p className="text-sm text-gray-500 mb-3">
         {subtitle}
+        {' '}
+        <span className="inline-block align-middle w-3 h-3 rounded-sm mr-1" style={{ background: UNAVAILABLE_BG }} />
+        gray striped entries are Unavailable time. All-day and multi-day entries show in the row above the times.
         {activeTab === 'Bishop' && tithingRows.length > 0 && (
           <>
             {' '}
@@ -593,6 +655,40 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                         {d.getDate()}
                       </div>
                     </th>
+                  );
+                })}
+              </tr>
+              <tr className="bg-white">
+                <th className="w-16 px-2 py-1 text-right text-gray-400 font-normal border-r border-gray-200 shadow-[inset_0_-1px_0_#e5e7eb] sticky left-0 bg-white z-20 whitespace-nowrap" style={{ fontSize: 11 }}>
+                  All day
+                </th>
+                {weekDays.map(d => {
+                  const key = toKey(d);
+                  const dayEntries = spanningByDate.get(key) || [];
+                  return (
+                    <td key={key}
+                      className={`px-0.5 py-0.5 align-top border-r border-gray-100 shadow-[inset_0_-1px_0_#e5e7eb] bg-white ${dragState ? '' : 'cursor-pointer hover:bg-blue-50/50'}`}
+                      style={{ minHeight: 24, height: 24 }}
+                      title="Click to add an all-day entry"
+                      onClick={() => handleAllDayClick(key)}>
+                      {dayEntries.map(entry => {
+                        const unavailable = entry.kind === 'unavailable';
+                        const first = entry.date.slice(0, 10);
+                        const last = entryLastDay(entry);
+                        const when = isAllDay(entry)
+                          ? (first === last ? 'All day' : `${fmtShort(first)} – ${fmtShort(last)}`)
+                          : `${fmtShort(first)} ${formatTime12(entry.start_time)} – ${fmtShort(last)} ${formatTime12(entry.end_time)}`;
+                        return (
+                          <button key={entry.id} type="button"
+                            title={`${unavailable ? 'Unavailable: ' : ''}${entry.title} (${when})`}
+                            onClick={e => { e.stopPropagation(); openEditor(entry); }}
+                            className={`block w-full text-left truncate rounded px-1 py-0.5 mb-0.5 font-medium text-white ${unavailable ? '' : 'bg-blue-500 hover:bg-blue-600'}`}
+                            style={unavailable ? { background: UNAVAILABLE_BG } : undefined}>
+                            {key !== first && '… '}{entry.title}{key !== last && ' …'}
+                          </button>
+                        );
+                      })}
+                    </td>
                   );
                 })}
               </tr>
@@ -680,6 +776,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                             const endIdx = isBeingResized ? (dragState?.previewEndIdx ?? slotIndex(entry.end_time)) : slotIndex(entry.end_time);
                             const span = Math.max(1, endIdx - startIdx);
                             const conflict = conflictedIds.has(entry.id);
+                            const unavailable = entry.kind === 'unavailable';
                             // Entries sharing an exact start time would otherwise stack fully on top of
                             // one another, leaving all but the topmost unreachable — split the width instead.
                             const laneCount = startingHere.length;
@@ -689,8 +786,9 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                               <div
                                 key={entry.id}
                                 className={`group absolute text-white rounded px-1 py-0.5 overflow-hidden shadow-sm select-none
-                                  ${conflict ? 'bg-red-500' : 'bg-blue-500'}`}
+                                  ${conflict ? 'bg-red-500' : unavailable ? '' : 'bg-blue-500'}`}
                                 style={{
+                                  ...(unavailable && !conflict ? { background: UNAVAILABLE_BG } : {}),
                                   top: 0,
                                   height: span * rowHeight,
                                   left: laneCount > 1 ? `calc(${entryIdx * laneWidth}% + 1px)` : '1px',
@@ -721,9 +819,9 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                                 >
                                   ×
                                 </button>
-                                <div className="font-medium truncate pr-3">{entry.title}</div>
+                                <div className="font-medium truncate pr-3">{unavailable && 'Unavailable: '}{entry.title}</div>
                                 {span > 2 && (
-                                  <div className={`truncate text-xs ${conflict ? 'text-red-100' : 'text-blue-100'}`}>
+                                  <div className={`truncate text-xs ${conflict ? 'text-red-100' : unavailable ? 'text-gray-100' : 'text-blue-100'}`}>
                                     {formatTime12(entry.start_time)}–{formatTime12(entry.end_time)}
                                   </div>
                                 )}
@@ -773,28 +871,45 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
         {editing && (
           <form onSubmit={e => { e.preventDefault(); handleSave(); }} className="space-y-3">
             <Input label="Title" value={editing.title} onChange={v => setEditing({ ...editing, title: v })} required />
-            <Input label="Date" value={editing.date} onChange={v => setEditing({ ...editing, date: v })} type="date" />
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
+              <select value={editing.kind} onChange={e => setEditing({ ...editing, kind: e.target.value as ScheduleEntryKind })}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+                <option value="appointment">Appointment</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Input label={editing.end_date ? 'Start date' : 'Date'} value={editing.date} onChange={v => setEditing({ ...editing, date: v })} type="date" />
+              <Input label="End date (optional)" value={editing.end_date} onChange={v => setEditing({ ...editing, end_date: v })} type="date" />
+            </div>
+            {editing.end_date && editing.end_date < editing.date && (
+              <p className="text-xs text-red-500 -mt-2">The End date is before the start date.</p>
+            )}
+            <Checkbox label="All day" checked={editing.all_day} onChange={checked => setEditing({ ...editing, all_day: checked })} />
+            {!editing.all_day && (<>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{editing.end_date > editing.date ? 'Start Time (first day)' : 'Start Time'}</label>
               <select value={editing.start_time} onChange={e => {
                 const newStart = e.target.value;
                 const newStartIdx = slotIndex(newStart);
                 const oldDuration = slotIndex(editing.end_time) - slotIndex(editing.start_time);
                 const newEndIdx = Math.min(newStartIdx + Math.max(oldDuration, 1), TIME_SLOTS.length - 1);
-                setEditing({ ...editing, start_time: newStart, end_time: TIME_SLOTS[newEndIdx] });
+                setEditing({ ...editing, start_time: newStart, end_time: editing.end_date > editing.date ? editing.end_time : TIME_SLOTS[newEndIdx] });
               }} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
                 {timeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">End Time</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{editing.end_date > editing.date ? 'End Time (last day)' : 'End Time'}</label>
               <select value={editing.end_time} onChange={e => setEditing({ ...editing, end_time: e.target.value })}
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
-                {timeOptions.filter(o => slotIndex(o.value) > slotIndex(editing.start_time)).map(o => (
+                {timeOptions.filter(o => editing.end_date > editing.date || slotIndex(o.value) > slotIndex(editing.start_time)).map(o => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
             </div>
+            </>)}
             <div>
               <span className="text-sm font-medium text-gray-700">Calendars</span>
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
@@ -808,7 +923,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
               )}
             </div>
 
-            {!editing.id && (() => {
+            {!editing.id && !(editing.end_date > editing.date) && (() => {
               const options = repeatOptions(editing.date);
               const selected = options.some(o => o.value === repeat.preset) ? repeat.preset
                 : repeat.preset === 'monthly_nth' || repeat.preset === 'monthly_last'

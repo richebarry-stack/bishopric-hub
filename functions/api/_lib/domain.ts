@@ -3,6 +3,7 @@
 import { COUNCIL_TOPICS, type CovenantAgendaEntry, type CovenantMember, type CovenantSettings, DEFAULT_COVENANT_SETTINGS, buildCovenantPath } from '../../../shared/covenantPath';
 import { type RosterMemberNames, matchRosterMemberExact } from '../nameMatch';
 import { json } from './core';
+import { datesBetween, entryLastDay, entryWindowOn, sqlEntryOverlaps, type ScheduleSpanFields } from '../../../shared/scheduleSpan';
 
 // Calendars members can book interviews on (/book-interview).
 export const INTERVIEW_CALENDARS = ['Bishop', 'First Counselor', 'Second Counselor'];
@@ -12,9 +13,8 @@ export const INTERVIEW_CALENDARS = ['Bishop', 'First Counselor', 'Second Counsel
 // a reserved tithing declaration overlaps it. Times are zero-padded "HH:MM" text.
 export const INTERVIEW_SLOT_BUSY = (s: string) => `(EXISTS (
     SELECT 1 FROM schedule_entries e
-    WHERE substr(e.date, 1, 10) = substr(${s}.date, 1, 10)
-      AND e.calendars LIKE '%"' || ${s}.calendar || '"%'
-      AND e.start_time < ${s}.end_time AND e.end_time > ${s}.start_time
+    WHERE e.calendars LIKE '%"' || ${s}.calendar || '"%'
+      AND ${sqlEntryOverlaps('e', `substr(${s}.date, 1, 10)`, `${s}.start_time`, `${s}.end_time`)}
       AND (${s}.schedule_entry_id IS NULL OR e.id != ${s}.schedule_entry_id))
   OR EXISTS (
     SELECT 1 FROM interview_slots o
@@ -54,8 +54,8 @@ export async function syncMemberCareFromMoveIns(db: D1Database): Promise<void> {
 // zero-padded "HH:MM" text, so string comparison orders them correctly.
 export const BISHOP_ENTRY_OVERLAPS_SLOT = (slot: string) => `EXISTS (
   SELECT 1 FROM schedule_entries e
-  WHERE substr(e.date, 1, 10) = substr(${slot}.date, 1, 10) AND e.calendars LIKE '%"Bishop"%'
-    AND e.start_time < ${slot}.end_time AND e.end_time > ${slot}.start_time)`;
+  WHERE e.calendars LIKE '%"Bishop"%'
+    AND ${sqlEntryOverlaps('e', `substr(${slot}.date, 1, 10)`, `${slot}.start_time`, `${slot}.end_time`)})`;
 
 export const RESERVED_SLOT_OVERLAPS_SLOT = (slot: string) => `EXISTS (
   SELECT 1 FROM tithing_declaration_slots o
@@ -89,16 +89,30 @@ export async function scheduleClash(
   // a real move should re-check, so editing a title or location doesn't trip over an
   // overlap that predates this rule.
   const timeChanged = !existing || date !== String(existing.date ?? '').slice(0, 10)
-    || start !== existing.start_time || end !== existing.end_time;
+    || start !== existing.start_time || end !== existing.end_time
+    || (tableName === 'schedule-entries' && (
+      Number(merged.all_day ?? 0) !== Number(existing.all_day ?? 0)
+      || String(merged.end_date ?? '').slice(0, 10) !== String(existing.end_date ?? '').slice(0, 10)));
 
   if (tableName === 'schedule-entries') {
     if (!timeChanged && merged.calendars === existing?.calendars) return null;
     if (!String(merged.calendars ?? '').includes('"Bishop"')) return null;
-    const slot = await db.prepare(
-      `SELECT reserved_by, start_time FROM tithing_declaration_slots
-       WHERE substr(date, 1, 10) = ? AND reserved_by IS NOT NULL AND start_time < ? AND end_time > ? LIMIT 1`
-    ).bind(date, end, start).first<{ reserved_by: string; start_time: string }>();
-    if (slot) return json({ error: `That time overlaps ${slot.reserved_by}'s tithing declaration at ${fmtTime12(slot.start_time)}. Pick another time, or move or unreserve that slot first.` }, 409);
+    // All-day and multi-day appointments cover more than one window, so check
+    // each day they touch against that day's reserved slots.
+    const span: ScheduleSpanFields = {
+      date, start_time: start, end_time: end,
+      all_day: Number(merged.all_day ?? 0), end_date: merged.end_date ? String(merged.end_date) : null,
+    };
+    const days = datesBetween(date, entryLastDay(span));
+    const { results: slots } = await db.prepare(
+      `SELECT reserved_by, substr(date, 1, 10) AS date, start_time, end_time FROM tithing_declaration_slots
+       WHERE reserved_by IS NOT NULL AND substr(date, 1, 10) >= ? AND substr(date, 1, 10) <= ?`
+    ).bind(days[0], days[days.length - 1]).all<{ reserved_by: string; date: string; start_time: string; end_time: string }>();
+    const slot = slots.find(s => {
+      const w = entryWindowOn(span, s.date);
+      return !!w && s.start_time < w.end && s.end_time > w.start;
+    });
+    if (slot) return json({ error: `That time overlaps ${slot.reserved_by}'s tithing declaration at ${fmtTime12(slot.start_time)}${days.length > 1 ? ` on ${slot.date}` : ''}. Pick another time, or move or unreserve that slot first.` }, 409);
     return null;
   }
 
@@ -111,10 +125,10 @@ export async function scheduleClash(
     ).bind(id, date, end, start).first<{ reserved_by: string | null; start_time: string }>();
     if (other) return json({ error: `This slot overlaps ${other.reserved_by ? `${other.reserved_by}'s tithing declaration` : 'another tithing slot'} at ${fmtTime12(other.start_time)}. Pick a different time.` }, 409);
     const entry = await db.prepare(
-      `SELECT title, start_time FROM schedule_entries
-       WHERE substr(date, 1, 10) = ? AND calendars LIKE '%"Bishop"%' AND start_time < ? AND end_time > ? LIMIT 1`
-    ).bind(date, end, start).first<{ title: string; start_time: string }>();
-    if (entry) return json({ error: `This slot overlaps the Bishop's "${entry.title}" appointment at ${fmtTime12(entry.start_time)}. Pick a different time, or move that appointment first.` }, 409);
+      `SELECT title, start_time, all_day FROM schedule_entries e
+       WHERE calendars LIKE '%"Bishop"%' AND ${sqlEntryOverlaps('e', '?1', '?2', '?3')} LIMIT 1`
+    ).bind(date, start, end).first<{ title: string; start_time: string; all_day: number }>();
+    if (entry) return json({ error: `This slot overlaps the Bishop's "${entry.title}" ${entry.all_day ? 'all-day entry' : `appointment at ${fmtTime12(entry.start_time)}`}. Pick a different time, or move that appointment first.` }, 409);
   }
   return null;
 }

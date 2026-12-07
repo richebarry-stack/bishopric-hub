@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth } from './lib/auth';
 import { AuthProvider } from './lib/AuthProvider';
 import { lazyWithReload } from './lib/lazyWithReload';
+import { useResumeRefresh } from './lib/useResumeRefresh';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import ForceResetPassword from './pages/ForceResetPassword';
@@ -273,6 +274,7 @@ function AppRoutes() {
 }
 
 export default function App() {
+  useResumeRefresh(queryClient);
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTable } from '../lib/useTable';
 import type { InterviewSlot, ScheduleEntry, TithingDeclarationSlot } from '../lib/api';
 import { parseCalendars } from '../lib/scheduleCalendars';
+import { entryOverlaps } from '../../shared/scheduleSpan';
 import { useAuth } from '../lib/auth';
 import { useConfirm } from '../components/ConfirmDialog';
 import { Input } from '../components/FormFields';
@@ -54,8 +55,8 @@ export default function InterviewBooking() {
   // for the Bishop a reserved tithing declaration) — same rule the server applies.
   const busyReason = (s: { calendar: string; date: string; start_time: string; end_time: string; id?: number; schedule_entry_id?: number | null }): string | null => {
     const date = s.date.slice(0, 10);
-    const entry = entries.find(e => e.date.slice(0, 10) === date && parseCalendars(e.calendars).includes(s.calendar as never)
-      && e.id !== s.schedule_entry_id && overlaps(s.start_time, s.end_time, e.start_time, e.end_time));
+    const entry = entries.find(e => parseCalendars(e.calendars).includes(s.calendar as never)
+      && e.id !== s.schedule_entry_id && entryOverlaps(e, date, s.start_time, s.end_time));
     if (entry) return `"${entry.title}" on the calendar`;
     const booked = slots.find(o => o.id !== s.id && o.calendar === s.calendar && o.reserved_by && o.date.slice(0, 10) === date
       && overlaps(s.start_time, s.end_time, o.start_time, o.end_time));
