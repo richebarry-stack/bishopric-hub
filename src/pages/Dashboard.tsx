@@ -31,7 +31,7 @@ function formatEventDate(iso: string): string {
 function SectionTitle({ children, link }: { children: React.ReactNode; link?: string }) {
   return (
     <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-gray-200">
-      <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400">{children}</h2>
+      <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500">{children}</h2>
       {link && <Link to={link} className="text-xs text-blue-400 hover:text-blue-600">↗</Link>}
     </div>
   );
@@ -56,7 +56,7 @@ function InlineEditText({ value, onSave, placeholder, className }: {
   return (
     <button type="button" onClick={() => setEditing(true)}
       className={`block text-left rounded px-1.5 py-0.5 -mx-1.5 hover:bg-gray-50 cursor-text ${className ?? ''}`}>
-      {value || <span className="text-gray-300 font-normal">{placeholder ?? '—'}</span>}
+      {value || <span className="text-gray-400 font-normal">{placeholder ?? '—'}</span>}
     </button>
   );
 }
@@ -74,7 +74,7 @@ function NeedList({ items, onToggle, newValue, onChangeNew, onAdd, placeholder, 
   return (
     <div className="flex flex-col">
       <div className="space-y-1.5">
-        {items.length === 0 && <p className="text-gray-300 text-lg italic">None</p>}
+        {items.length === 0 && <p className="text-gray-400 text-lg italic">None</p>}
         {items.map(n => (
           <div key={n.id} className="flex items-center gap-2">
             <button
@@ -83,7 +83,7 @@ function NeedList({ items, onToggle, newValue, onChangeNew, onAdd, placeholder, 
               title="Remove from prayer list"
             >🙏</button>
             <span className={`${FONT_SIZE_CLASS[fontSize]} font-medium text-gray-800 leading-tight`}>{n.who}</span>
-            {n.what && <span className="text-xs text-gray-400 truncate">{n.what}</span>}
+            {n.what && <span className="text-xs text-gray-500 truncate">{n.what}</span>}
           </div>
         ))}
       </div>
@@ -94,7 +94,7 @@ function NeedList({ items, onToggle, newValue, onChangeNew, onAdd, placeholder, 
           placeholder={placeholder}
           className="flex-1 min-w-0 rounded-lg border border-gray-200 px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 flex-shrink-0">Add</button>
+        <button type="submit" className="btn btn-primary flex-shrink-0">Add</button>
       </form>
     </div>
   );
@@ -153,7 +153,7 @@ function SettingsSection({ title, visible, onVisibleChange, fontSize, onFontSize
       {visible && (
         <>
           <div className="flex items-center gap-3 pl-1">
-            <span className="text-xs text-gray-400 w-14 shrink-0">Font size</span>
+            <span className="text-xs text-gray-500 w-14 shrink-0">Font size</span>
             <FontSizePicker value={fontSize} onChange={onFontSizeChange} />
           </div>
           {children && <div className="pl-1 space-y-1.5">{children}</div>}
@@ -186,11 +186,11 @@ function DashboardSettingsModal({ config, onSave, onClose }: {
       <div className="bg-white rounded-xl shadow-xl w-full max-w-lg my-8">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <h2 className="font-bold text-gray-900">Dashboard Settings</h2>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-700 text-xl leading-none">×</button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-700 text-xl leading-none">×</button>
         </div>
 
         <div className="p-4 space-y-3 max-h-[70dvh] overflow-y-auto">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Top panels</p>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Top panels</p>
 
           <SettingsSection title="Bishopric Meeting"
             visible={draft.bishopricMeeting.visible} onVisibleChange={v => upd('bishopricMeeting', { visible: v })}
@@ -222,7 +222,7 @@ function DashboardSettingsModal({ config, onSave, onClose }: {
               onChange={v => upd('missionaries', { showStatus: v })} />
           </SettingsSection>
 
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider pt-1">Bottom panels</p>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider pt-1">Bottom panels</p>
 
           <SettingsSection title="Action Items"
             visible={draft.tasks.visible} onVisibleChange={v => upd('tasks', { visible: v })}
@@ -252,12 +252,12 @@ function DashboardSettingsModal({ config, onSave, onClose }: {
 
         <div className="flex items-center justify-between px-4 py-3 border-t">
           <button onClick={() => setDraft(DEFAULT_CONFIG)} type="button"
-            className="text-sm text-gray-400 hover:text-gray-700">Reset to defaults</button>
+            className="text-sm text-gray-500 hover:text-gray-700">Reset to defaults</button>
           <div className="flex gap-2">
             <button onClick={onClose} type="button"
-              className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+              className="btn btn-secondary">Cancel</button>
             <button onClick={handleSave} type="button"
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+              className="btn btn-primary">Save</button>
           </div>
         </div>
       </div>
@@ -370,7 +370,7 @@ export default function Dashboard() {
         ) : <span />}
         {user?.role === 'admin' && (
           <button onClick={() => setShowSettings(true)}
-            className="text-xs text-gray-400 hover:text-gray-700 flex items-center gap-1 px-2 py-1 rounded border border-gray-200 hover:bg-gray-50">
+            className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1 px-2 py-1 rounded border border-gray-200 hover:bg-gray-50">
             ⚙ Customize
           </button>
         )}
@@ -398,7 +398,7 @@ export default function Dashboard() {
                 <div className="space-y-4">
                   {cfg.bishopricMeeting.showDate && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Date</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Date</p>
                       <p className="text-lg font-bold text-gray-900">
                         {new Date(nextMeeting.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                       </p>
@@ -406,7 +406,7 @@ export default function Dashboard() {
                   )}
                   {cfg.bishopricMeeting.showSpiritualThought && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Spiritual Thought</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Spiritual Thought</p>
                       <InlineEditText
                         value={nextMeeting.spiritual_thought || ''}
                         onSave={v => saveMeetingField('spiritual_thought', v)}
@@ -416,7 +416,7 @@ export default function Dashboard() {
                   )}
                   {cfg.bishopricMeeting.showOpeningPrayer && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Opening Prayer</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Opening Prayer</p>
                       <InlineEditText
                         value={nextMeeting.opening_prayer || ''}
                         onSave={v => saveMeetingField('opening_prayer', v)}
@@ -426,26 +426,26 @@ export default function Dashboard() {
                   )}
                   {cfg.bishopricMeeting.showHandbookTopic && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Handbook Topic</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Handbook Topic</p>
                       <div className="flex items-baseline gap-2">
                         <InlineEditText
                           value={nextMeeting.handbook_training || ''}
                           onSave={v => saveMeetingField('handbook_training', v)}
                           className={`${FONT_SIZE_CLASS[cfg.bishopricMeeting.fontSize]} font-bold text-gray-900 truncate flex-1 min-w-0`}
                         />
-                        <span className="text-gray-400 font-normal shrink-0">§</span>
+                        <span className="text-gray-500 font-normal shrink-0">§</span>
                         <InlineEditText
                           value={nextMeeting.handbook_section || ''}
                           onSave={v => saveMeetingField('handbook_section', v)}
                           placeholder="section"
-                          className={`${FONT_SIZE_CLASS[cfg.bishopricMeeting.fontSize]} font-normal text-gray-400 w-20 shrink-0`}
+                          className={`${FONT_SIZE_CLASS[cfg.bishopricMeeting.fontSize]} font-normal text-gray-500 w-20 shrink-0`}
                         />
                       </div>
                     </div>
                   )}
                   {cfg.bishopricMeeting.showClosingPrayer && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Closing Prayer</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Closing Prayer</p>
                       <InlineEditText
                         value={nextMeeting.closing_prayer || ''}
                         onSave={v => saveMeetingField('closing_prayer', v)}
@@ -456,7 +456,7 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="flex items-center justify-center py-6">
-                  <p className="text-gray-300 text-lg">No upcoming meetings</p>
+                  <p className="text-gray-400 text-lg">No upcoming meetings</p>
                 </div>
               )}
             </div>
@@ -484,7 +484,7 @@ export default function Dashboard() {
             <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col">
               <SectionTitle link="/missionary-pipeline">Missionaries</SectionTitle>
               <div className="space-y-2">
-                {activeMissionaries.length === 0 && <p className="text-gray-300 text-lg italic">None</p>}
+                {activeMissionaries.length === 0 && <p className="text-gray-400 text-lg italic">None</p>}
                 {activeMissionaries.map(m => (
                   <div key={m.id} className="flex items-start gap-2">
                     <button onClick={() => updateMissionary(m.id, { pray_for: 0 })}
@@ -493,7 +493,7 @@ export default function Dashboard() {
                     <div className="min-w-0">
                       <p className={`${FONT_SIZE_CLASS[cfg.missionaries.fontSize]} font-medium text-gray-800 leading-tight`}>{m.who}</p>
                       {cfg.missionaries.showStatus && (
-                        <p className="text-sm text-gray-400">{m.status.replace(/^\d+-/, '')}{m.mission_call ? ` — ${m.mission_call}` : ''}</p>
+                        <p className="text-sm text-gray-500">{m.status.replace(/^\d+-/, '')}{m.mission_call ? ` — ${m.mission_call}` : ''}</p>
                       )}
                     </div>
                   </div>
@@ -512,7 +512,7 @@ export default function Dashboard() {
           {cfg.tasks.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Action Items ({pendingTasks.length + dutiesDue.length})</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Action Items ({pendingTasks.length + dutiesDue.length})</span>
                 <Link to="/tasks" className="text-xs text-blue-400 hover:text-blue-600">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
@@ -524,7 +524,7 @@ export default function Dashboard() {
                   </div>
                 ))}
                 {pendingTasks.length === 0 && dutiesDue.length === 0
-                  ? <p className="text-xs text-gray-400 py-2">All done!</p>
+                  ? <p className="text-xs text-gray-500 py-2">All done!</p>
                   : pendingTasks.map(t => {
                     const isOverdue = t.due_date && t.due_date < TODAY;
                     const isDueSoon = !isOverdue && t.due_date && t.due_date <= DUE_SOON_CUTOFF;
@@ -535,7 +535,7 @@ export default function Dashboard() {
                           {isOverdue && <span className="text-xs text-red-600 font-semibold whitespace-nowrap">overdue</span>}
                           {isDueSoon && <span className="text-xs text-amber-600 font-semibold whitespace-nowrap">{t.due_date}</span>}
                           {cfg.tasks.showAssignedTo && t.assigned_to && (
-                            <span className="text-xs text-gray-400 whitespace-nowrap">{t.assigned_to}</span>
+                            <span className="text-xs text-gray-500 whitespace-nowrap">{t.assigned_to}</span>
                           )}
                         </div>
                       </div>
@@ -549,14 +549,14 @@ export default function Dashboard() {
           {cfg.callings.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
                   This Past Week ({weekCount}) <span className="normal-case tracking-normal font-normal">since {weekStart.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
                 </span>
                 <Link to="/calling-pipeline" className="text-xs text-blue-400 hover:text-blue-600">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
                 {weekGroups.length === 0
-                  ? <p className="text-xs text-gray-400 py-2">Nothing has moved forward yet this week.</p>
+                  ? <p className="text-xs text-gray-500 py-2">Nothing has moved forward yet this week.</p>
                   : weekGroups.map(g => (
                     <div key={g.title} className="mb-3 last:mb-1">
                       <div className="text-xs font-semibold text-gray-500 mb-0.5">{g.title}</div>
@@ -564,7 +564,7 @@ export default function Dashboard() {
                         {g.lines.map(l => (
                           <li key={l.key} className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-800 break-words leading-snug`}>
                             {l.text}
-                            <span className="text-xs text-gray-400 whitespace-nowrap">
+                            <span className="text-xs text-gray-500 whitespace-nowrap">
                               {' '}· {weekdayLabel(l.when)}{cfg.callings.showStatusBadge && l.by ? `, by ${l.by}` : ''}
                             </span>
                           </li>
@@ -580,17 +580,17 @@ export default function Dashboard() {
           {cfg.events.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Upcoming Events</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Upcoming Events</span>
                 <Link to="/calendaring" className="text-xs text-blue-400 hover:text-blue-600">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
                 {upcomingEvents.length === 0
-                  ? <p className="text-xs text-gray-400 py-2">None</p>
+                  ? <p className="text-xs text-gray-500 py-2">None</p>
                   : upcomingEvents.map(e => (
                     <div key={e.id} className="flex items-baseline justify-between py-1 gap-2">
                       <span className={`${FONT_SIZE_CLASS[cfg.events.fontSize]} text-gray-800 truncate`}>{e.name}</span>
                       {cfg.events.showDate && (
-                        <span className="text-xs text-gray-400 whitespace-nowrap">{formatEventDate(e.dates)}</span>
+                        <span className="text-xs text-gray-500 whitespace-nowrap">{formatEventDate(e.dates)}</span>
                       )}
                     </div>
                   ))
@@ -602,7 +602,7 @@ export default function Dashboard() {
           {cfg.covenantPath.visible && (
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
-                <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Covenant Path</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Covenant Path</span>
                 <Link to="/covenant-path" className="text-xs text-blue-400 hover:text-blue-600">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-1 min-h-0">

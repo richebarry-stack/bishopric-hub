@@ -111,7 +111,7 @@ function ItemCard({ item, update, onEditTask, onEditNotes }: {
           {item.detail && <p className="text-sm text-gray-500">{item.detail}</p>}
         </Link>
         <div className="text-right shrink-0">
-          {item.date && <p className="text-xs text-gray-400 whitespace-nowrap">{item.date.slice(0, 10)}</p>}
+          {item.date && <p className="text-xs text-gray-500 whitespace-nowrap">{item.date.slice(0, 10)}</p>}
           <Link to={item.link} className="text-xs text-blue-500 hover:text-blue-700 whitespace-nowrap">{item.source} ↗</Link>
         </div>
       </div>
@@ -189,10 +189,10 @@ export default function MyActions() {
       {user?.hub === 'wc' && <EmailToggle />}
 
       {isLoading ? (
-        <p className="text-gray-400 text-sm">Loading...</p>
+        <p className="text-gray-500 text-sm">Loading...</p>
       ) : items.length === 0 ? (
         <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-          <p className="text-gray-400">Nothing needs your attention right now.</p>
+          <p className="text-gray-500">Nothing needs your attention right now.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -210,7 +210,7 @@ export default function MyActions() {
             <Textarea label="Notes" value={editing.notes} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
+              <button type="submit" disabled={saving} className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -226,7 +226,7 @@ export default function MyActions() {
             <Textarea label="Notes" rows={5} value={notesFor.text} onChange={v => setNotesFor({ ...notesFor, text: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setNotesFor(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" disabled={savingNotes} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
+              <button type="submit" disabled={savingNotes} className="btn btn-primary">Save</button>
             </div>
           </form>
         )}

@@ -65,11 +65,11 @@ export default function MusicSheetSync({ onSynced }: { onSynced?: () => void }) 
           <p className="text-gray-500">After that, the sheet sends its year tabs (this year and later) to the hub on every edit and once an hour. This script is shown only once; it includes a private key, so don’t share it.</p>
           <textarea readOnly value={script || ''} className="w-full h-64 font-mono text-xs border border-gray-300 rounded p-2" onFocus={e => e.currentTarget.select()} />
           <div className="flex justify-end gap-2">
-            <button type="button" className="px-3 py-1.5 rounded-md border border-gray-300 hover:bg-gray-50"
+            <button type="button" className="btn btn-secondary btn-sm"
               onClick={() => { navigator.clipboard.writeText(script || '').then(() => toast.success('Script copied'), () => toast.error('Copy failed; select the text and copy it')); }}>
               Copy script
             </button>
-            <button type="button" className="px-3 py-1.5 rounded-md bg-blue-600 text-white hover:bg-blue-700" onClick={() => setScript(null)}>Done</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setScript(null)}>Done</button>
           </div>
         </div>
       </Modal>

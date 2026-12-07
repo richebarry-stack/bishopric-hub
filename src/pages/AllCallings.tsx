@@ -51,7 +51,7 @@ function SortHeader<K extends string>({ label, sortKey, current, asc, onSort, al
     <th className={`${align === 'center' ? 'text-center' : 'text-left'} px-4 py-2 font-medium text-gray-600 ${className || ''}`}>
       <button type="button" onClick={() => onSort(sortKey)} className="hover:text-gray-900 inline-flex items-center gap-1">
         {label}
-        <span className="text-gray-400">{active ? (asc ? '▲' : '▼') : '↕'}</span>
+        <span className="text-gray-500">{active ? (asc ? '▲' : '▼') : '↕'}</span>
       </button>
     </th>
   );
@@ -284,7 +284,7 @@ export default function AllCallings() {
           <button key={t.key} type="button" onClick={() => setTab(t.key)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
               tab === t.key ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-            {t.label} <span className="text-gray-400">({t.count})</span>
+            {t.label} <span className="text-gray-500">({t.count})</span>
           </button>
         ))}
       </div>
@@ -310,9 +310,9 @@ export default function AllCallings() {
                   <tr key={c.id} className="border-b border-gray-50 hover:bg-gray-50">
                     <td className="px-4 py-2 font-medium text-gray-900">{c.memberName}</td>
                     <td className="px-4 py-2 text-gray-900">{c.calling}</td>
-                    <td className="px-4 py-2 text-gray-600">{c.organization || <span className="text-gray-300">—</span>}</td>
-                    <td className="px-4 py-2 text-gray-600">{c.sustained_date || <span className="text-gray-300">—</span>}</td>
-                    <td className="px-4 py-2 text-gray-600">{timeInCalling(c.sustained_date) || <span className="text-gray-300">—</span>}</td>
+                    <td className="px-4 py-2 text-gray-600">{c.organization || <span className="text-gray-400">—</span>}</td>
+                    <td className="px-4 py-2 text-gray-600">{c.sustained_date || <span className="text-gray-400">—</span>}</td>
+                    <td className="px-4 py-2 text-gray-600">{timeInCalling(c.sustained_date) || <span className="text-gray-400">—</span>}</td>
                     <td className="px-4 py-2 text-center">
                       {c.set_apart
                         ? <span className="text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5">Set apart</span>
@@ -320,7 +320,7 @@ export default function AllCallings() {
                     </td>
                     <td className="px-4 py-2 text-right">
                       {releasePending ? (
-                        <span className="text-xs text-gray-400" title="This calling is already flagged for release in the Calling Pipeline">Release pending</span>
+                        <span className="text-xs text-gray-500" title="This calling is already flagged for release in the Calling Pipeline">Release pending</span>
                       ) : (
                         <button type="button" onClick={() => considerForRelease(c, c.memberName)}
                           title="Flag this calling for release in the Calling Pipeline and start a replacement entry"
@@ -333,7 +333,7 @@ export default function AllCallings() {
                 );
               })}
               {visibleCallingRows.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-6 text-center text-gray-400 text-sm">{tab === 'notsetapart' ? 'Everyone with a calling on record has been set apart.' : 'No callings yet — run the LCR sync to populate this list.'}</td></tr>
+                <tr><td colSpan={7} className="px-4 py-6 text-center text-gray-500 text-sm">{tab === 'notsetapart' ? 'Everyone with a calling on record has been set apart.' : 'No callings yet — run the LCR sync to populate this list.'}</td></tr>
               )}
             </tbody>
           </table>
@@ -358,11 +358,11 @@ export default function AllCallings() {
                 return (
                   <tr key={m.id} className="border-b border-gray-50 hover:bg-gray-50">
                     <td className="px-4 py-2 font-medium text-gray-900">{legalName(m)}</td>
-                    <td className="px-4 py-2 text-center text-gray-600">{age === null ? <span className="text-gray-300">—</span> : age}</td>
+                    <td className="px-4 py-2 text-center text-gray-600">{age === null ? <span className="text-gray-400">—</span> : age}</td>
                     <td className="px-4 py-2 text-center">
                       {inPipeline
                         ? <span className="text-xs bg-blue-100 text-blue-700 rounded-full px-2 py-0.5">Yes</span>
-                        : <span className="text-xs text-gray-300">—</span>}
+                        : <span className="text-xs text-gray-400">—</span>}
                     </td>
                     <td className="px-4 py-2 text-right">
                       <button type="button" onClick={() => addForConsideration(m)} disabled={inPipeline}
@@ -375,7 +375,7 @@ export default function AllCallings() {
                 );
               })}
               {sortedMwc.length === 0 && (
-                <tr><td colSpan={4} className="px-4 py-6 text-center text-gray-400 text-sm">Everyone active (excluding children) has a calling on record.</td></tr>
+                <tr><td colSpan={4} className="px-4 py-6 text-center text-gray-500 text-sm">Everyone active (excluding children) has a calling on record.</td></tr>
               )}
             </tbody>
           </table>
@@ -401,7 +401,7 @@ export default function AllCallings() {
                     <td className="px-4 py-2 text-gray-600">{c.organization}</td>
                     <td className="px-4 py-2 text-right">
                       {added ? (
-                        <span className="text-xs text-gray-400">Added</span>
+                        <span className="text-xs text-gray-500">Added</span>
                       ) : (
                         <button type="button" onClick={() => addUnfilledToPipeline(c)}
                           title="Add to the Calling Pipeline, in Discussion"
@@ -414,7 +414,7 @@ export default function AllCallings() {
                 );
               })}
               {sortedUnfilled.length === 0 && (
-                <tr><td colSpan={3} className="px-4 py-6 text-center text-gray-400 text-sm">No unfilled callings — run the LCR sync to populate this list.</td></tr>
+                <tr><td colSpan={3} className="px-4 py-6 text-center text-gray-500 text-sm">No unfilled callings — run the LCR sync to populate this list.</td></tr>
               )}
             </tbody>
           </table>

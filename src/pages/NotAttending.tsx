@@ -100,7 +100,7 @@ ${section('Nobody attending', nobody)}${section('Some attending', some)}
       <div className="flex items-center justify-between gap-2 mb-1">
         <h1 className="text-2xl font-bold text-gray-900">Not Attending Classes</h1>
         <button onClick={handlePrint} disabled={!data || shown.length === 0}
-          className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+          className="btn btn-primary">
           Print
         </button>
       </div>
@@ -110,14 +110,14 @@ ${section('Nobody attending', nobody)}${section('Some attending', some)}
             Households with someone not marked present in any class or quorum since <strong>{since}</strong> ({prevQuarter} and the current quarter so far): first where nobody attends, then where only some do.
           </p>
           <p className="text-xs text-amber-700 mb-1">Current-quarter attendance is probably not fully entered in LCR yet, so a household may be here that has come recently.</p>
-          <p className="text-xs text-gray-400 mb-4">
+          <p className="text-xs text-gray-500 mb-4">
             From LCR’s Class and Quorum Attendance{data.synced_at ? `, last synced ${fmtDate(data.synced_at)}` : ''}.
             {data.window_from ? ` LCR keeps attendance back to ${fmtMonth(data.window_from)}.` : ''} Only people on the class and quorum rolls count.
           </p>
         </>
       )}
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p>
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p>
         : error ? <p className="text-red-600 text-sm">Could not load the list.</p>
         : !data?.synced_at ? <p className="text-gray-500 text-sm text-center py-8">Class attendance hasn’t synced from LCR yet. It comes in with the Monday LCR sync.</p>
         : (
@@ -149,15 +149,15 @@ ${section('Nobody attending', nobody)}${section('Some attending', some)}
                               {h.some_attending ? (
                                 <div className="text-xs">
                                   <span className="text-gray-700">Not present: {h.absent.join(', ')}</span>
-                                  <span className="text-gray-400"> · Present: {h.present.join(', ')}</span>
+                                  <span className="text-gray-500"> · Present: {h.present.join(', ')}</span>
                                 </div>
                               ) : (
                                 <div className="text-xs text-gray-500">{h.members.join(', ')}</div>
                               )}
                             </td>
-                            <td className="px-3 py-2 text-gray-700">{h.address.length ? h.address.map((l, i) => <div key={i}>{l}</div>) : <span className="text-gray-300">—</span>}</td>
+                            <td className="px-3 py-2 text-gray-700">{h.address.length ? h.address.map((l, i) => <div key={i}>{l}</div>) : <span className="text-gray-400">—</span>}</td>
                             <td className="px-3 py-2 text-gray-700 whitespace-nowrap">
-                              {h.phone ? <a href={`tel:${h.phone.replace(/[^\d+]/g, '')}`} className="hover:underline">{h.phone}</a> : <span className="text-gray-300">—</span>}
+                              {h.phone ? <a href={`tel:${h.phone.replace(/[^\d+]/g, '')}`} className="hover:underline">{h.phone}</a> : <span className="text-gray-400">—</span>}
                             </td>
                             <td className="px-3 py-2 whitespace-nowrap text-gray-700">{lastPresentText(h.last_present)}</td>
                             <td className="px-3 py-2 min-w-[12rem]">
@@ -225,7 +225,7 @@ ${section('Nobody attending', nobody)}${section('Some attending', some)}
             )}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="btn btn-primary">
                 {editing.mode === 'ignore' ? 'Ignore' : 'Save'}
               </button>
             </div>

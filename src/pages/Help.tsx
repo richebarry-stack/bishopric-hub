@@ -22,7 +22,7 @@ function Accordion({ sections }: { sections: Section[] }) {
           >
             <span className="text-lg w-6 text-center">{s.icon}</span>
             <span className="font-medium text-gray-800 flex-1">{s.title}</span>
-            <span className="text-gray-400 text-sm">{open === i ? '▲' : '▼'}</span>
+            <span className="text-gray-500 text-sm">{open === i ? '▲' : '▼'}</span>
           </button>
           {open === i && (
             <div className="px-4 py-4 bg-white border-t border-gray-100 text-sm text-gray-700 space-y-2 leading-relaxed">
@@ -478,7 +478,7 @@ const FULL_SECTIONS: Section[] = [
     icon: '✚',
     content: (
       <div className="space-y-2">
-        <p>Move-ins entered on Current Bishopric Meeting (from October 2026 on) are added automatically a few minutes after they're typed; add new converts and returning members with <strong>+ Add</strong>. Each has a checklist: bishopric welcome visit, ministering assigned, introduced in ward council, calling extended, temple discussed (General Handbook 23.5). The ward council sees and updates the same list. Archive someone when they're settled, or <strong>Del</strong> to remove them for good (a deleted move-in isn't added back).</p>
+        <p>Move-ins entered on Current Bishopric Meeting (from October 2026 on) are added automatically a few minutes after they're typed; add new converts and returning members with <strong>+ Add</strong>. Each has a checklist: bishopric welcome visit, ministering assigned, introduced in ward council, calling extended, temple discussed (General Handbook 23.5). The ward council sees and updates the same list. Archive someone when they're settled, or use the trash button to remove them for good (a deleted move-in isn't added back).</p>
       </div>
     ),
   },
@@ -692,7 +692,7 @@ export default function Help() {
         </Modal>
       )}
 
-      <p className="mt-6 text-xs text-gray-400">Build: {__APP_VERSION__}</p>
+      <p className="mt-6 text-xs text-gray-500">Build: {__APP_VERSION__}</p>
     </div>
   );
 }
@@ -707,7 +707,7 @@ function VersionHistoryList(limit?: number) {
       <ul className="space-y-0.5">
         {items.map(item => (
           <li key={item} className="text-xs text-gray-600 flex gap-2">
-            <span className="text-gray-300 shrink-0">·</span>
+            <span className="text-gray-400 shrink-0">·</span>
             <span>{item}</span>
           </li>
         ))}

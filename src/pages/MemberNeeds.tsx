@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useConfirm } from '../components/ConfirmDialog';
 import { useTable } from '../lib/useTable';
 import type { MemberNeed, MissionaryPipeline } from '../lib/api';
 import Modal from '../components/Modal';
@@ -66,12 +67,13 @@ function NeedTable({ rows, onEdit, onDelete, onTogglePray }: {
   onDelete: (id: number) => void;
   onTogglePray: (r: MemberNeed) => void;
 }) {
+  const confirmDelete = useConfirm();
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
       <table className="cards-sm w-full text-sm">
         <thead>
           <tr className="border-b border-gray-100 bg-gray-50">
-            <th className="px-3 py-2 text-gray-400 font-medium text-center w-8" title="Pray for">🙏</th>
+            <th className="px-3 py-2 text-gray-500 font-medium text-center w-8" title="Pray for">🙏</th>
             <th className="text-left px-3 py-2 font-medium text-gray-600">Who</th>
             <th className="text-left px-3 py-2 font-medium text-gray-600">What</th>
             <th className="text-left px-3 py-2 font-medium text-gray-600">Next Steps</th>
@@ -94,11 +96,11 @@ function NeedTable({ rows, onEdit, onDelete, onTogglePray }: {
               <td className="px-3 py-2 text-gray-700">{r.what}</td>
               <td className="px-3 py-2 text-gray-600">{r.next_steps}</td>
               <td className="px-3 py-2 text-gray-500">{r.notes}</td>
-              <td className="px-3 py-2 text-gray-400 text-xs whitespace-nowrap">
+              <td className="px-3 py-2 text-gray-500 text-xs whitespace-nowrap">
                 {r.updated_at ? new Date(r.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
               </td>
               <td className="px-3 py-2">
-                <button onClick={e => { e.stopPropagation(); onDelete(r.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                <button onClick={async e => { e.stopPropagation(); if (await confirmDelete({ message: `Delete the need for ${r.who || 'this member'}?` })) onDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
               </td>
             </tr>
           ))}
@@ -188,7 +190,7 @@ export default function MemberNeeds() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Member Needs</h1>
-        <button onClick={openNew} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+        <button onClick={openNew} className="btn btn-primary">
           + Add Need
         </button>
       </div>
@@ -199,13 +201,13 @@ export default function MemberNeeds() {
         </p>
       )}
 
-      {isLoading || loadingMissionaries ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading || loadingMissionaries ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="space-y-8">
           {grouped.map(([type, typeRows]) => (
             <section key={type}>
               <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-2">
                 {type}
-                <span className="text-gray-400 font-normal normal-case tracking-normal">({typeRows.length + (type === MISSION_TYPE ? pipelineMissionaries.length : 0)})</span>
+                <span className="text-gray-500 font-normal normal-case tracking-normal">({typeRows.length + (type === MISSION_TYPE ? pipelineMissionaries.length : 0)})</span>
               </h2>
               <div className="space-y-2">
                 {typeRows.length > 0 && <NeedTable rows={typeRows} onEdit={setEditing} onDelete={remove} onTogglePray={handleTogglePray} />}
@@ -216,7 +218,7 @@ export default function MemberNeeds() {
               </div>
             </section>
           ))}
-          {grouped.length === 0 && <p className="text-sm text-gray-400 text-center py-8">No member needs</p>}
+          {grouped.length === 0 && <p className="text-sm text-gray-500 text-center py-8">No member needs</p>}
         </div>
       )}
 
@@ -260,7 +262,7 @@ export default function MemberNeeds() {
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+                <button type="submit" className="btn btn-primary">Save</button>
               </div>
             </div>
           </form>

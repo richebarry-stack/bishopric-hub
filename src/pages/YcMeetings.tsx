@@ -228,8 +228,8 @@ export default function YcMeetings() {
         </div>
       )}
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading…</p> : !active ? (
-        <div className="text-center py-12 text-gray-400">
+      {isLoading ? <p className="text-gray-500 text-sm">Loading…</p> : !active ? (
+        <div className="text-center py-12 text-gray-500">
           <p>No youth council meetings yet.</p>
           {canEdit && <p className="text-sm mt-1">Use "+ Add Meeting" to schedule one.</p>}
         </div>
@@ -311,12 +311,12 @@ export default function YcMeetings() {
                 <h2 className="text-sm font-semibold text-gray-600">Upcoming on the Youth Calendar</h2>
                 <Link to="/youth-activities" className="text-xs text-amber-700 hover:underline">Open calendar</Link>
               </div>
-              {calendar.length === 0 ? <p className="text-sm text-gray-400">Nothing on the Youth Calendar yet.</p> : (
+              {calendar.length === 0 ? <p className="text-sm text-gray-500">Nothing on the Youth Calendar yet.</p> : (
                 <ul className="space-y-2">
                   {calendar.map(a => (
                     <li key={a.id} className="text-sm">
                       <p className="font-medium text-gray-800">{formatDate(a.date, 'short')}</p>
-                      {a.items.map(i => <p key={i.label} className="text-gray-600"><span className="text-gray-400">{i.label}:</span> {i.text}</p>)}
+                      {a.items.map(i => <p key={i.label} className="text-gray-600"><span className="text-gray-500">{i.label}:</span> {i.text}</p>)}
                       {a.notes?.trim() && <p className="text-gray-500 text-xs">{a.notes}</p>}
                     </li>
                   ))}
@@ -329,15 +329,15 @@ export default function YcMeetings() {
                 <h2 className="text-sm font-semibold text-gray-600">Action Items</h2>
                 {!isWcReadOnly && <Link to="/tasks" className="text-xs text-amber-700 hover:underline">Add or edit</Link>}
               </div>
-              <p className="text-xs text-gray-400 mb-2">Action items shared with Youth Council.</p>
-              {openTasks.length === 0 ? <p className="text-sm text-gray-400">No open action items.</p> : (
+              <p className="text-xs text-gray-500 mb-2">Action items shared with Youth Council.</p>
+              {openTasks.length === 0 ? <p className="text-sm text-gray-500">No open action items.</p> : (
                 <ul className="space-y-1.5">
                   {openTasks.map(t => (
                     <li key={t.id} className="flex items-start gap-2 text-sm">
                       <input type="checkbox" checked={false} disabled={!canEdit} onChange={() => toggleTask(t)} className="mt-0.5 rounded border-gray-300" />
                       <span className="text-gray-800">
                         {t.task}
-                        <span className="text-gray-400">{t.assigned_to ? ` — ${t.assigned_to}` : ''}{t.due_date ? ` · due ${t.due_date.slice(0, 10)}` : ''}</span>
+                        <span className="text-gray-500">{t.assigned_to ? ` — ${t.assigned_to}` : ''}{t.due_date ? ` · due ${t.due_date.slice(0, 10)}` : ''}</span>
                         {t.notes?.trim() && <span className="block text-xs text-gray-600 whitespace-pre-wrap">{t.notes}</span>}
                       </span>
                     </li>
@@ -351,7 +351,7 @@ export default function YcMeetings() {
                     {doneSince.map(t => (
                       <li key={t.id} className="flex items-start gap-2 text-sm">
                         <input type="checkbox" checked disabled={!canEdit} onChange={() => toggleTask(t)} className="mt-0.5 rounded border-gray-300" />
-                        <span className="text-gray-400 line-through">{t.task}{t.assigned_to ? ` — ${t.assigned_to}` : ''}</span>
+                        <span className="text-gray-500 line-through">{t.task}{t.assigned_to ? ` — ${t.assigned_to}` : ''}</span>
                       </li>
                     ))}
                   </ul>

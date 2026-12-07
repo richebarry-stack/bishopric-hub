@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useConfirm } from '../components/ConfirmDialog';
 import { useTable } from '../lib/useTable';
 import type { MissionaryPipeline as MissionaryType } from '../lib/api';
 import Modal from '../components/Modal';
@@ -89,7 +90,10 @@ export default function MissionaryPipeline() {
     await update(missionary.id, { status: newStatus } as Record<string, unknown>);
   };
 
+  const confirmDelete = useConfirm();
   const handleDelete = async (missionaryId: number) => {
+    const who = rows.find(r => r.id === missionaryId)?.who;
+    if (!await confirmDelete({ message: `Delete ${who || 'this missionary'}?` })) return;
     await remove(missionaryId);
   };
 
@@ -107,7 +111,7 @@ export default function MissionaryPipeline() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-900">Missionary Pipeline</h1>
-        <button onClick={openNew} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+        <button onClick={openNew} className="btn btn-primary">+ Add</button>
       </div>
       <p className="text-sm text-gray-500 mb-4">
         Prospective, currently serving, and recently returned missionaries. Once someone is Released from Mission Field, open them for a
@@ -115,7 +119,7 @@ export default function MissionaryPipeline() {
         (General Handbook 24.8).
       </p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="space-y-6">
           {[...grouped.entries()].map(([status, missionaries]) => {
             const sorted = sortKey ? [...missionaries].sort((a, b) => {
@@ -135,7 +139,7 @@ export default function MissionaryPipeline() {
                 <span>({missionaries.length})</span>
               </h2>
               {missionaries.length === 0 ? (
-                <div className="bg-white rounded-lg border border-gray-200 border-dashed p-3 text-center text-gray-400 text-sm">No missionaries</div>
+                <div className="bg-white rounded-lg border border-gray-200 border-dashed p-3 text-center text-gray-500 text-sm">No missionaries</div>
               ) : (
                 <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
                   <table className="cards-sm w-full text-sm">
@@ -171,7 +175,7 @@ export default function MissionaryPipeline() {
                           <td className="px-3 py-2 text-gray-600">{toDateOnly(r.report_date)}</td>
                           <td className="px-3 py-2 text-gray-600">{toDateOnly(r.release_date)}</td>
                           <td className="px-3 py-2">
-                            <button onClick={e => { e.stopPropagation(); handleDelete(r.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                            <button onClick={e => { e.stopPropagation(); handleDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                           </td>
                         </tr>
                       ))}
@@ -209,7 +213,7 @@ export default function MissionaryPipeline() {
             </label>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}

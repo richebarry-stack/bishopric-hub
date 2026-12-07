@@ -162,9 +162,9 @@ export default function SacramentMusic() {
           </p>
         </div>
         <div className="flex items-center gap-1" role="group" aria-label="Year">
-          <button type="button" onClick={() => { scrolled.current = true; setYear(y => y - 1); }} className="px-2 py-1 rounded-md border border-gray-300 text-sm hover:bg-gray-50" aria-label="Previous year">‹</button>
+          <button type="button" onClick={() => { scrolled.current = true; setYear(y => y - 1); }} className="btn btn-secondary btn-sm" aria-label="Previous year">‹</button>
           <span className="px-3 py-1 text-sm font-semibold text-gray-800 tabular-nums">{year}</span>
-          <button type="button" onClick={() => { scrolled.current = true; setYear(y => y + 1); }} className="px-2 py-1 rounded-md border border-gray-300 text-sm hover:bg-gray-50" aria-label="Next year">›</button>
+          <button type="button" onClick={() => { scrolled.current = true; setYear(y => y + 1); }} className="btn btn-secondary btn-sm" aria-label="Next year">›</button>
         </div>
       </div>
 

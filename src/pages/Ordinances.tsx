@@ -134,7 +134,7 @@ export default function Ordinances() {
     <div>
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-2xl font-bold text-gray-900">Ordinances</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>
       </div>
       <p className="text-sm text-gray-500 mb-4">
         Baptisms and Aaronic Priesthood advancement, tracked from discussion through recording. For a deacon, teacher or priest, pick the
@@ -157,9 +157,9 @@ export default function Ordinances() {
           <div className="space-y-1.5">
             {suggestions.map(s => (
               <div key={`${s.name}|${s.ordinance_type}`} className="flex items-center justify-between bg-white rounded-md px-3 py-2 border border-blue-100">
-                <span className="text-sm text-gray-800">{s.name} <span className="text-gray-400">— {s.ordinance_type} (turns {s.age} this year)</span></span>
+                <span className="text-sm text-gray-800">{s.name} <span className="text-gray-500">— {s.ordinance_type} (turns {s.age} this year)</span></span>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => trackSuggestion(s)} className="text-xs px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700">Track</button>
+                  <button onClick={() => trackSuggestion(s)} className="btn btn-primary btn-xs">Track</button>
                   <button onClick={() => dismissSuggestion(s)} className="text-xs px-2 py-1 rounded text-gray-500 hover:bg-gray-100">Dismiss</button>
                 </div>
               </div>
@@ -168,8 +168,8 @@ export default function Ordinances() {
         </div>
       )}
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : rows.length === 0 ? (
-        <p className="text-gray-400 text-sm text-center py-8">No ordinances tracked yet — use "+ Add" above, or track a suggestion above.</p>
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : rows.length === 0 ? (
+        <p className="text-gray-500 text-sm text-center py-8">No ordinances tracked yet — use "+ Add" above, or track a suggestion above.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {rows.map(o => (
@@ -178,7 +178,7 @@ export default function Ordinances() {
                 <h3 className="font-medium text-gray-900">{o.member_name}</h3>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={o.status} colors={ORDINANCE_STATUS_COLORS} />
-                  <button onClick={async e => { e.stopPropagation(); if (await confirm(`Delete ${o.member_name} — ${o.ordinance_type}?`)) remove(o.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                  <button onClick={async e => { e.stopPropagation(); if (await confirm(`Delete ${o.member_name} — ${o.ordinance_type}?`)) remove(o.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                 </div>
               </div>
               <div className="text-sm text-gray-500 space-y-0.5">
@@ -202,7 +202,7 @@ export default function Ordinances() {
             {isAaronicOffice(editing.ordinance_type) && (
               <div>
                 <Input label="Sustain in sacrament meeting on" value={toDateOnly(editing.sustain_date || '')} onChange={v => setEditing({ ...editing, sustain_date: v })} type="date" />
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Saving adds the sustaining to that Sunday's Ward Business (General Handbook 18.10.3) and moves the status to Sustained.
                 </p>
                 {editing.sustain_date && !isSunday(editing.sustain_date) && <p className="text-xs text-amber-700 mt-1">That date isn't a Sunday.</p>}
@@ -212,7 +212,7 @@ export default function Ordinances() {
             <Textarea label="Notes" value={editing.notes || ''} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}

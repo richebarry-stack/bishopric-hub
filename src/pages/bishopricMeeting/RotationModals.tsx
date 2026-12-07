@@ -65,7 +65,7 @@ function Preview({ rows, people }: { rows: { date: string; plan: RotationAssignm
           {ROTATION_FIELDS.map(f => `${LABELS[f]} ${roleHolder(r.plan[`${f}_role`], people) ?? r.plan[`${f}_role`]}`).join(' · ')}
         </p>
       ))}
-      {rows.length > shown.length && <p className="text-gray-400">…and {rows.length - shown.length} more</p>}
+      {rows.length > shown.length && <p className="text-gray-500">…and {rows.length - shown.length} more</p>}
     </div>
   );
 }
@@ -134,14 +134,14 @@ export function RotationModal({ open, onClose, meetings, update }: { open: boole
               return (
                 <li key={r} className="flex items-center gap-2 px-2.5 py-1.5 text-sm">
                   <input type="checkbox" checked={on} onChange={e => toggle(r, e.target.checked)} className="rounded border-gray-300" aria-label={`Include ${r}`} />
-                  <span className={`flex-1 min-w-0 ${on ? 'text-gray-800' : 'text-gray-400'}`}>
-                    {on && <span className="text-gray-400 mr-1">{roles.indexOf(r) + 1}.</span>}{r}
+                  <span className={`flex-1 min-w-0 ${on ? 'text-gray-800' : 'text-gray-500'}`}>
+                    {on && <span className="text-gray-500 mr-1">{roles.indexOf(r) + 1}.</span>}{r}
                     <span className="text-xs text-gray-500 ml-2">{who ?? <span className="italic">vacant</span>}</span>
                   </span>
                   {on && (
                     <span className="flex gap-1 shrink-0">
-                      <button type="button" onClick={() => move(r, -1)} className="text-gray-400 hover:text-gray-700 px-1" aria-label={`Move ${r} up`}>↑</button>
-                      <button type="button" onClick={() => move(r, 1)} className="text-gray-400 hover:text-gray-700 px-1" aria-label={`Move ${r} down`}>↓</button>
+                      <button type="button" onClick={() => move(r, -1)} className="text-gray-500 hover:text-gray-700 px-1" aria-label={`Move ${r} up`}>↑</button>
+                      <button type="button" onClick={() => move(r, 1)} className="text-gray-500 hover:text-gray-700 px-1" aria-label={`Move ${r} down`}>↓</button>
                     </span>
                   )}
                 </li>
@@ -166,7 +166,7 @@ export function RotationModal({ open, onClose, meetings, update }: { open: boole
           <button type="button" disabled={busy || !draft} onClick={async () => { try { await saveRoles(); toast.success('Rotation saved'); } catch { toast.error('Could not save the rotation'); } }}
             className="px-4 py-2 border border-blue-600 text-blue-600 rounded-md text-sm hover:bg-blue-50 disabled:opacity-50">Save roles</button>
           <button type="button" disabled={busy || changing.length === 0} onClick={apply}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+            className="btn btn-primary">
             {busy ? 'Applying…' : 'Save and apply'}
           </button>
         </div>
@@ -231,7 +231,7 @@ export function AddMeetingsModal({ open, onClose, meetings, create, onAdded }: {
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
           <button type="submit" disabled={busy || fresh.length === 0}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+            className="btn btn-primary">
             {busy ? 'Adding…' : `Add ${fresh.length} meeting${fresh.length === 1 ? '' : 's'}`}
           </button>
         </div>

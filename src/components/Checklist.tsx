@@ -15,8 +15,8 @@ export default function Checklist({ items, state, onChange, disabled }: {
             onChange={e => onChange({ ...state, [item.key]: e.target.checked })}
             className="mt-0.5 rounded border-gray-300" />
           <span>
-            <span className={state[item.key] ? 'text-gray-400 line-through' : ''}>{item.label}</span>
-            {item.hint && <span className="block text-xs text-gray-400">{item.hint}</span>}
+            <span className={state[item.key] ? 'text-gray-500 line-through' : ''}>{item.label}</span>
+            {item.hint && <span className="block text-xs text-gray-500">{item.hint}</span>}
           </span>
         </label>
       ))}

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useConfirm } from '../components/ConfirmDialog';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTable } from '../lib/useTable';
 import type { SacramentSpeaker, Prayer, SacramentMusic, SacramentTheme, SacramentAnnouncement, WardMember } from '../lib/api';
@@ -118,9 +119,9 @@ export default function SacramentPlanning() {
       {tab === 'agenda' && (
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <button onClick={goToday} className="px-3 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">Today</button>
-            <button onClick={goPrev} className="px-2 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">‹</button>
-            <button onClick={goNext} className="px-2 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50">›</button>
+            <button onClick={goToday} className="btn btn-secondary btn-sm">Today</button>
+            <button onClick={goPrev} className="btn btn-secondary btn-sm">‹</button>
+            <button onClick={goNext} className="btn btn-secondary btn-sm">›</button>
             <span className="font-semibold text-gray-800 ml-1">{monthLabel}</span>
           </div>
           <div className="space-y-4">
@@ -166,25 +167,25 @@ export default function SacramentPlanning() {
                         {dateMusic.chorister && <p className="text-gray-500">Chorister: {dateMusic.chorister}</p>}
                         {dateMusic.organist && <p className="text-gray-500">Organist: {dateMusic.organist}</p>}
                       </div>
-                    ) : <p className="text-gray-400">Not planned</p>}
+                    ) : <p className="text-gray-500">Not planned</p>}
                   </div>
                   <div>
                     <h3 className="font-medium text-gray-600 mb-1">Speakers</h3>
                     {dateSpeakers.length > 0 ? dateSpeakers.map(s => (
                       <p key={s.id} className="text-gray-700">
-                        {toFirstLast(s.speaker) || <span className="italic text-gray-400">TBD</span>} <span className="text-gray-400">({s.speaker_type})</span>
+                        {toFirstLast(s.speaker) || <span className="italic text-gray-500">TBD</span>} <span className="text-gray-500">({s.speaker_type})</span>
                         {s.topic && <span className="text-gray-500"> — {s.topic}</span>}
                         {!isWcReadOnly && s.speaker && (
                           <Link to={`/speaking-invitations?speakerId=${s.id}`} onClick={e => e.stopPropagation()} title="Create speaking invitation" className="ml-1.5 text-blue-600 hover:underline text-xs">✉ Invite</Link>
                         )}
                       </p>
-                    )) : <p className="text-gray-400">No speakers</p>}
+                    )) : <p className="text-gray-500">No speakers</p>}
                   </div>
                   <div>
                     <h3 className="font-medium text-gray-600 mb-1">Prayers</h3>
                     {datePrayers.length > 0 ? datePrayers.map(p => (
                       <p key={p.id} className="text-gray-700">{p.opening_closing}: {toFirstLast(p.name)}</p>
-                    )) : <p className="text-gray-400">Not assigned</p>}
+                    )) : <p className="text-gray-500">Not assigned</p>}
                   </div>
                 </div>
                 {dateAnnouncements.length > 0 && (
@@ -204,7 +205,7 @@ export default function SacramentPlanning() {
               </div>
             );
           })}
-          {monthDates.length === 0 && <p className="text-gray-400 text-sm text-center py-8">No Sundays found for {monthLabel}</p>}
+          {monthDates.length === 0 && <p className="text-gray-500 text-sm text-center py-8">No Sundays found for {monthLabel}</p>}
           </div>
         </div>
       )}
@@ -320,7 +321,7 @@ export default function SacramentPlanning() {
                 <Link to={`/speaking-invitations?speakerId=${editSpeaker.id}`} className="mr-auto text-sm text-blue-600 hover:underline">✉ Create invitation</Link>
               )}
               <button type="button" onClick={() => setEditSpeaker(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -335,7 +336,7 @@ export default function SacramentPlanning() {
             <Select label="Opening/Closing" value={editPrayer.opening_closing || ''} onChange={v => setEditPrayer({ ...editPrayer, opening_closing: v })} options={['Opening', 'Closing']} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditPrayer(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -354,7 +355,7 @@ export default function SacramentPlanning() {
             <Input label="Closing Hymn" value={editMusic.closing_hymn || ''} onChange={v => setEditMusic({ ...editMusic, closing_hymn: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditMusic(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -371,7 +372,7 @@ export default function SacramentPlanning() {
             <Input label="Conducting" value={editTheme.conducting || ''} onChange={v => setEditTheme({ ...editTheme, conducting: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditTheme(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -386,7 +387,7 @@ export default function SacramentPlanning() {
             <Textarea label="Details" value={editAnnouncement.notes || ''} onChange={v => setEditAnnouncement({ ...editAnnouncement, notes: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditAnnouncement(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -406,10 +407,11 @@ function TableSection<T extends { id: number }>({
   accent?: string;
   readOnly?: boolean;
 }) {
+  const confirmDelete = useConfirm();
   if (rows.length === 0) return null;
   return (
     <div>
-      <div className={`text-xs font-bold uppercase tracking-widest px-1 py-2 ${accent ?? 'text-gray-400'}`}>{label}</div>
+      <div className={`text-xs font-bold uppercase tracking-widest px-1 py-2 ${accent ?? 'text-gray-500'}`}>{label}</div>
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto mb-4">
         <table className="cards-sm w-full text-sm">
           <thead>
@@ -428,7 +430,7 @@ function TableSection<T extends { id: number }>({
                 })}
                 {!readOnly && (
                   <td className="px-3 py-2">
-                    <button onClick={e => { e.stopPropagation(); onDelete(r.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                    <button onClick={async e => { e.stopPropagation(); if (await confirmDelete({ message: 'Delete this entry?' })) onDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                   </td>
                 )}
               </tr>
@@ -458,11 +460,11 @@ function CrudTable<T extends { id: number }>({ rows, columns, onAdd, onEdit, onD
     <>
       {!readOnly && (
         <div className="flex justify-end mb-3">
-          <button onClick={onAdd} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+          <button onClick={onAdd} className="btn btn-primary">+ Add</button>
         </div>
       )}
       {current.length === 0 && future.length === 0 && past.length === 0 && (
-        <p className="text-gray-400 text-sm italic text-center py-6">Nothing recorded yet.</p>
+        <p className="text-gray-500 text-sm italic text-center py-6">Nothing recorded yet.</p>
       )}
       <TableSection label="This Sunday" rows={current} columns={columns} onEdit={onEdit} onDelete={onDelete} accent="text-blue-600" readOnly={readOnly} />
       <TableSection label="Upcoming" rows={future} columns={columns} onEdit={onEdit} onDelete={onDelete} accent="text-green-600" readOnly={readOnly} />
@@ -616,7 +618,7 @@ function AgendaModal(props: AgendaModalProps) {
         ) : (<>
         {/* Theme */}
         <section className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Theme</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Theme</h3>
           <Input label="Theme" value={theme.theme} onChange={v => { setTheme({ ...theme, theme: v }); mark(); }} />
           <Input label="Presiding" value={theme.presiding} onChange={v => { setTheme({ ...theme, presiding: v }); mark(); }} />
           <Input label="Conducting" value={theme.conducting} onChange={v => { setTheme({ ...theme, conducting: v }); mark(); }} />
@@ -640,7 +642,7 @@ function AgendaModal(props: AgendaModalProps) {
 
         {/* Music */}
         <section className="space-y-3 border-t border-gray-100 pt-4">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Music</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Music</h3>
           <Input label="Opening Hymn" value={mus.opening_hymn} onChange={v => { setMus({ ...mus, opening_hymn: v }); mark(); }} />
           <Input label="Sacrament Hymn" value={mus.sacrament_hymn} onChange={v => { setMus({ ...mus, sacrament_hymn: v }); mark(); }} />
           <Input label="Rest/Special" value={mus.rest_special} onChange={v => { setMus({ ...mus, rest_special: v }); mark(); }} />
@@ -658,15 +660,15 @@ function AgendaModal(props: AgendaModalProps) {
           ) : (
             <>
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Speakers</h3>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Speakers</h3>
                 <button type="button" onClick={() => { setSpeakerRows(r => [...r, { speaker: '', speaker_type: 'Adult Speaker', topic: '', accepted: '' }]); mark(); }}
                   className="text-xs text-blue-600 hover:text-blue-800">+ Add speaker</button>
               </div>
-              {speakerRows.length === 0 && <p className="text-xs text-gray-400">No speakers yet.</p>}
+              {speakerRows.length === 0 && <p className="text-xs text-gray-500">No speakers yet.</p>}
               {speakerRows.map((r, i) => (
                 <div key={i} className="rounded-md border border-gray-200 p-3 space-y-2 relative">
                   <button type="button" onClick={() => { setSpeakerRows(rows => rows.filter((_, idx) => idx !== i)); mark(); }} aria-label="Remove"
-                    className="absolute top-2 right-2 text-gray-300 hover:text-red-500 text-sm leading-none">×</button>
+                    className="absolute top-2 right-2 text-gray-400 hover:text-red-500 text-sm leading-none">×</button>
                   <MemberNameInput label={`Speaker ${i + 1}`} format="firstLast" value={r.speaker} onChange={v => updateSpeakerRow(i, { speaker: v })} />
                   <div className="grid grid-cols-2 gap-3">
                     <Select label="Type" value={r.speaker_type} onChange={v => updateSpeakerRow(i, { speaker_type: v })} options={SPEAKER_TYPES} />
@@ -681,7 +683,7 @@ function AgendaModal(props: AgendaModalProps) {
 
         {/* Prayers */}
         <section className="space-y-3 border-t border-gray-100 pt-4">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Prayers</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Prayers</h3>
           <div className="grid grid-cols-2 gap-3">
             <MemberNameInput label="Opening" format="firstLast" value={openingName} onChange={v => { setOpeningName(v); mark(); }} />
             <MemberNameInput label="Closing" format="firstLast" value={closingName} onChange={v => { setClosingName(v); mark(); }} />
@@ -691,15 +693,15 @@ function AgendaModal(props: AgendaModalProps) {
         {/* Announcements */}
         <section className="space-y-3 border-t border-gray-100 pt-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Announcements & Ward Business</h3>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Announcements & Ward Business</h3>
             <button type="button" onClick={() => { setAnnounceRows(r => [...r, { title: '', notes: '' }]); mark(); }}
               className="text-xs text-blue-600 hover:text-blue-800">+ Add</button>
           </div>
-          {announceRows.length === 0 && <p className="text-xs text-gray-400">None.</p>}
+          {announceRows.length === 0 && <p className="text-xs text-gray-500">None.</p>}
           {announceRows.map((r, i) => (
             <div key={i} className="rounded-md border border-gray-200 p-3 space-y-2 relative">
               <button type="button" onClick={() => { setAnnounceRows(rows => rows.filter((_, idx) => idx !== i)); mark(); }} aria-label="Remove"
-                className="absolute top-2 right-2 text-gray-300 hover:text-red-500 text-sm leading-none">×</button>
+                className="absolute top-2 right-2 text-gray-400 hover:text-red-500 text-sm leading-none">×</button>
               <Input label="Title" value={r.title} onChange={v => updateAnnounceRow(i, { title: v })} />
               <Textarea label="Details" value={r.notes} onChange={v => updateAnnounceRow(i, { notes: v })} rows={2} />
             </div>
@@ -720,7 +722,7 @@ function AgendaModal(props: AgendaModalProps) {
                 Discard
               </button>
               <button type="button" onClick={() => { setConfirmDiscard(false); handleSave(); }} disabled={saving}
-                className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 disabled:opacity-50">
+                className="btn btn-primary btn-sm">
                 {saving ? 'Saving…' : 'Save'}
               </button>
             </div>
@@ -728,7 +730,7 @@ function AgendaModal(props: AgendaModalProps) {
         ) : (
           <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
             <button type="button" onClick={handleClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-            <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+            <button type="submit" disabled={saving} className="btn btn-primary">
               {saving ? 'Saving…' : 'Save Agenda'}
             </button>
           </div>

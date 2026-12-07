@@ -19,7 +19,7 @@ function dueSoonClass(due: string | undefined): string {
   if (!due) return '';
   if (due < TODAY) return 'text-red-600 font-semibold';
   if (due <= IN_3_DAYS) return 'text-amber-600 font-semibold';
-  return 'text-gray-400';
+  return 'text-gray-500';
 }
 
 function parseShareWith(s: string | undefined): string[] {
@@ -101,7 +101,7 @@ export default function Tasks() {
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
         <h1 className="text-2xl font-bold text-gray-900">Action Items</h1>
-        <button onClick={openNew} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+        <button onClick={openNew} className="btn btn-primary">
           + New Item
         </button>
       </div>
@@ -121,16 +121,16 @@ export default function Tasks() {
         </label>
       </div>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="space-y-1">
           {filtered.map(t => (
             <div key={t.id} className={`flex items-center gap-3 bg-white border border-gray-200 rounded-lg px-3 py-2 ${t.done ? 'opacity-50' : ''}`}>
               <input type="checkbox" checked={!!t.done} onChange={() => toggleDone(t)}
                 className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
               <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setEditing(t)}>
-                <p className={`text-sm ${t.done ? 'line-through text-gray-400' : 'text-gray-900'}`}>{t.task}</p>
+                <p className={`text-sm ${t.done ? 'line-through text-gray-500' : 'text-gray-900'}`}>{t.task}</p>
                 {t.notes?.trim() && <p className="text-xs text-gray-600 whitespace-pre-wrap line-clamp-3 mt-0.5">{t.notes}</p>}
-                <div className="flex items-center gap-2 text-xs text-gray-400 mt-0.5 flex-wrap">
+                <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5 flex-wrap">
                   {t.assigned_to && <span>{t.assigned_to}</span>}
                   {t.due_date && (
                     <span className={dueSoonClass(t.due_date)}>
@@ -142,10 +142,10 @@ export default function Tasks() {
                   ))}
                 </div>
               </div>
-              <button onClick={async () => { if (await confirm({ message: `Delete "${t.task}"?` })) remove(t.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+              <button onClick={async () => { if (await confirm({ message: `Delete "${t.task}"?` })) remove(t.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
             </div>
           ))}
-          {filtered.length === 0 && <p className="text-sm text-gray-400 text-center py-8">No action items found</p>}
+          {filtered.length === 0 && <p className="text-sm text-gray-500 text-center py-8">No action items found</p>}
         </div>
       )}
 
@@ -164,7 +164,7 @@ export default function Tasks() {
             <LastEdited updatedBy={editing.updated_by} updatedAt={editing.updated_at} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}

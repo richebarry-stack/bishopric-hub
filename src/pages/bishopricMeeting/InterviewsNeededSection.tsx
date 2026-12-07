@@ -19,11 +19,11 @@ export default function InterviewsNeededSection() {
     <section>
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-sm font-semibold text-gray-700">Interviews Needed</h2>
-        <span className="text-xs text-gray-400">Carries over automatically until cleared — nothing to copy</span>
+        <span className="text-xs text-gray-500">Carries over automatically until cleared — nothing to copy</span>
       </div>
       <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
         {flagged.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-2">
+          <p className="text-sm text-gray-500 text-center py-2">
             No interviews flagged — flag one from a member's interview row.
           </p>
         ) : (
@@ -42,7 +42,7 @@ export default function InterviewsNeededSection() {
                       <input type="checkbox" checked={!!r.flagged_for_meeting} onChange={() => clearFlag(r.id)}
                         className="rounded border-gray-300" />
                       <span className="text-gray-800">{r.member}</span>
-                      <span className="text-gray-400 text-xs">{r.type_of_interview}</span>
+                      <span className="text-gray-500 text-xs">{r.type_of_interview}</span>
                     </label>
                   ))}
                 </div>

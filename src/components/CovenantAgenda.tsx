@@ -15,7 +15,7 @@ export function BishopricCovenantAgenda({ textClass = 'text-sm', showEmpty = tru
   if (!loaded) return null;
   if (mine.length === 0) {
     return showEmpty ? (
-      <p className="text-sm text-gray-400 py-2">
+      <p className="text-sm text-gray-500 py-2">
         No one added yet. Use the Bishopric button on <Link to="/covenant-path" className="text-blue-600 hover:underline">Covenant Path</Link>.
       </p>
     ) : null;
@@ -32,7 +32,7 @@ export function BishopricCovenantAgenda({ textClass = 'text-sm', showEmpty = tru
           </div>
           <button type="button" title="Take off the bishopric agenda"
             onClick={async () => { await putEntry(e.id, { for_bishopric: 0 }); reload(); }}
-            className="text-xs text-gray-400 hover:text-red-600 shrink-0">Remove</button>
+            className="text-xs text-gray-500 hover:text-red-600 shrink-0">Remove</button>
         </li>
       ))}
     </ul>
@@ -45,7 +45,7 @@ export function CouncilCovenantAgenda({ textClass = 'text-sm', showEmpty = true 
   // Bishopric users get the full list from the server; show them only what the council sees.
   const entries = raw.filter(e => e.for_ward_council === undefined || e.for_ward_council === 1);
   if (!loaded) return null;
-  if (entries.length === 0) return showEmpty ? <p className="text-sm text-gray-400 py-2">Nothing from the bishopric right now.</p> : null;
+  if (entries.length === 0) return showEmpty ? <p className="text-sm text-gray-500 py-2">Nothing from the bishopric right now.</p> : null;
   return (
     <ul className="divide-y divide-gray-100">
       {entries.map(e => (

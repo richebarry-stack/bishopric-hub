@@ -63,12 +63,12 @@ export default function InterviewsPage({ title, description, types, showAge, sho
           {showSyncNow && (
             <button onClick={handleSyncNow} disabled={syncing}
               title="Immediately check for recommends expiring within 2 months and add them below, instead of waiting for the once-a-day automatic check."
-              className="border border-gray-300 text-gray-700 px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-50 disabled:opacity-50">
+              className="btn btn-secondary">
               {syncing ? 'Syncing…' : 'Sync now'}
             </button>
           )}
           <button onClick={() => h.setEditing({ ...EMPTY_INTERVIEW, type_of_interview: allowedTypes[0] || '' })}
-            className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+            className="btn btn-primary">
             + New Interview
           </button>
         </div>
@@ -104,7 +104,7 @@ export default function InterviewsPage({ title, description, types, showAge, sho
             {INTERVIEW_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
           <button onClick={h.handleBulkStatus} disabled={!h.bulkStatus}
-            className="px-3 py-1 bg-blue-600 text-white rounded text-sm disabled:opacity-40 hover:bg-blue-700">Apply</button>
+            className="btn btn-primary btn-sm">Apply</button>
           <span className="text-blue-300">|</span>
           <input list="interview-bulk-assign-options" value={h.bulkAssignedTo} onChange={e => h.setBulkAssignedTo(e.target.value)} placeholder="Interviewer…"
             className="rounded border border-blue-300 px-2 py-1 text-sm bg-white w-32" />
@@ -112,7 +112,7 @@ export default function InterviewsPage({ title, description, types, showAge, sho
             {h.bishopricOptions.map(o => <option key={o} value={o} />)}
           </datalist>
           <button onClick={h.handleBulkAssign} disabled={!h.bulkAssignedTo.trim()}
-            className="px-3 py-1 bg-blue-600 text-white rounded text-sm disabled:opacity-40 hover:bg-blue-700">Assign</button>
+            className="btn btn-primary btn-sm">Assign</button>
           <span className="text-blue-300">|</span>
           <select value={h.bulkSetupStatus} onChange={e => h.setBulkSetupStatus(e.target.value)}
             className="rounded border border-blue-300 px-2 py-1 text-sm bg-white">
@@ -120,14 +120,14 @@ export default function InterviewsPage({ title, description, types, showAge, sho
             {SETUP_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
           <button onClick={h.handleBulkSetupStatus} disabled={!h.bulkSetupStatus}
-            className="px-3 py-1 bg-blue-600 text-white rounded text-sm disabled:opacity-40 hover:bg-blue-700">Apply</button>
+            className="btn btn-primary btn-sm">Apply</button>
           <input list="interview-bulk-setup-assign-options" value={h.bulkSetupAssignedTo} onChange={e => h.setBulkSetupAssignedTo(e.target.value)} placeholder="Setup assign…"
             className="rounded border border-blue-300 px-2 py-1 text-sm bg-white w-32" />
           <datalist id="interview-bulk-setup-assign-options">
             {h.setupOptions.map(o => <option key={o} value={o} />)}
           </datalist>
           <button onClick={h.handleBulkSetupAssign} disabled={!h.bulkSetupAssignedTo.trim()}
-            className="px-3 py-1 bg-blue-600 text-white rounded text-sm disabled:opacity-40 hover:bg-blue-700">Assign</button>
+            className="btn btn-primary btn-sm">Assign</button>
           <button onClick={() => h.setSelected(new Set())} className="ml-auto text-blue-500 hover:text-blue-700">Clear</button>
         </div>
       )}
@@ -144,24 +144,24 @@ export default function InterviewsPage({ title, description, types, showAge, sho
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-rose-50 border border-rose-300 inline-block" />Interview overdue/due</span>
       </div>
 
-      {h.isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {h.isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="space-y-8">
           {grouped.map(([type, typeRows]) => (
             <div key={type}>
               <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-2">
                 {type}
-                <span className="text-gray-400 font-normal normal-case tracking-normal">({typeRows.length})</span>
+                <span className="text-gray-500 font-normal normal-case tracking-normal">({typeRows.length})</span>
                 {type === mergedSectionLabel && (h.agedOutYouthCount > 0 || h.upToDateYouthCount > 0) && (
                   <div className="ml-auto flex items-center gap-3">
                     {h.upToDateYouthCount > 0 && (
                       <button onClick={() => h.setShowUpToDateYouth(s => !s)}
-                        className="text-xs text-gray-400 hover:text-gray-600 normal-case tracking-normal font-normal">
+                        className="text-xs text-gray-500 hover:text-gray-600 normal-case tracking-normal font-normal">
                         {h.showUpToDateYouth ? 'Hide' : 'Show'} up to date ({h.upToDateYouthCount})
                       </button>
                     )}
                     {h.agedOutYouthCount > 0 && (
                       <button onClick={() => h.setShowAgedOutYouth(s => !s)}
-                        className="text-xs text-gray-400 hover:text-gray-600 normal-case tracking-normal font-normal">
+                        className="text-xs text-gray-500 hover:text-gray-600 normal-case tracking-normal font-normal">
                         {h.showAgedOutYouth ? 'Hide' : 'Show'} aged-out/inactive ({h.agedOutYouthCount})
                       </button>
                     )}
@@ -169,7 +169,7 @@ export default function InterviewsPage({ title, description, types, showAge, sho
                 )}
               </h2>
               {typeRows.length === 0 ? (
-                <p className="text-gray-400 text-sm text-center py-4 bg-white rounded-lg border border-gray-200 border-dashed">
+                <p className="text-gray-500 text-sm text-center py-4 bg-white rounded-lg border border-gray-200 border-dashed">
                   No {type} interviews
                 </p>
               ) : (

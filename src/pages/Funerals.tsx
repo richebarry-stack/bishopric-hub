@@ -88,15 +88,15 @@ export default function Funerals() {
     <div>
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-2xl font-bold text-gray-900">Funerals</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>
+        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>
       </div>
       <p className="text-sm text-gray-500 mb-4">
         Planning a funeral with the family (General Handbook 29.5). The bishop or a counselor oversees it; the elders quorum and Relief Society
         help the family. Funerals are usually no longer than 1½ hours and aren't normally held on Sunday.
       </p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : active.length === 0 ? (
-        <p className="text-gray-400 text-sm text-center py-8">No funerals being planned.</p>
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : active.length === 0 ? (
+        <p className="text-gray-500 text-sm text-center py-8">No funerals being planned.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{active.map(card)}</div>
       )}
@@ -143,7 +143,7 @@ export default function Funerals() {
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+                <button type="submit" className="btn btn-primary">Save</button>
               </div>
             </div>
           </form>

@@ -70,7 +70,7 @@ function NameList({ label, names }: { label: string; names: string[] }) {
   if (names.length === 0) return null;
   return (
     <p className="text-xs text-gray-500 mt-1">
-      <span className="text-gray-400">{label}:</span> {names.join(', ')}
+      <span className="text-gray-500">{label}:</span> {names.join(', ')}
     </p>
   );
 }
@@ -169,12 +169,12 @@ function LcrSyncHistory() {
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <div>
         <h2 className="font-semibold text-gray-800 text-sm">LCR Sync History</h2>
-        <p className="text-xs text-gray-400 mt-0.5">Weekly roster/recommend/stake-activation/callings/missionary sync run from your computer (scripts/lcr-sync) — not automatic on the server.</p>
+        <p className="text-xs text-gray-500 mt-0.5">Weekly roster/recommend/stake-activation/callings/missionary sync run from your computer (scripts/lcr-sync) — not automatic on the server.</p>
       </div>
       {isLoading ? (
-        <p className="text-sm text-gray-400">Loading…</p>
+        <p className="text-sm text-gray-500">Loading…</p>
       ) : recent.length === 0 ? (
-        <p className="text-sm text-gray-400 py-2">No sync runs yet.</p>
+        <p className="text-sm text-gray-500 py-2">No sync runs yet.</p>
       ) : (
         <>
           <div className="divide-y divide-gray-100">
@@ -236,7 +236,7 @@ function WardNameSetting() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <h2 className="font-semibold text-gray-800 text-sm">Ward Name</h2>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-500">
         Shown as "{wardName.trim() || '(Ward Name)'} Ward Leadership Hub" on the login page and sidebar.
       </p>
       <div className="flex items-center gap-2">
@@ -286,7 +286,7 @@ function TimeZoneSetting() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <h2 className="font-semibold text-gray-800 text-sm">Time Zone</h2>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-500">
         Used to decide calendar-day boundaries, e.g. when "Last Access" on the Users page counts as "today".
       </p>
       <div className="flex items-center gap-2">
@@ -336,7 +336,7 @@ function MailerScheduleSetting() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <h2 className="font-semibold text-gray-800 text-sm">Weekly Assignment Email</h2>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-500">
         When the "everything currently assigned to you" digest goes out, in the ward's time zone above.
         New assignments also email as they happen, regardless of this schedule.
       </p>
@@ -394,7 +394,7 @@ function EmailPreferenceSetting() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <h2 className="font-semibold text-gray-800 text-sm">My Email Notifications</h2>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-500">
         Email me at {user?.email} when I'm assigned a new action item, the weekly digest of everything still open, and a Saturday reminder when I have a prayer or spiritual thought at Ward Council that week.
       </p>
       <label className="flex items-center gap-2 text-sm text-gray-700">
@@ -422,12 +422,12 @@ function MailerStatus() {
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <div>
         <h2 className="font-semibold text-gray-800 text-sm">Action Item Emails</h2>
-        <p className="text-xs text-gray-400 mt-0.5">Runs of the background mailer (workers/mailer) — only shown when it sent mail or hit an error.</p>
+        <p className="text-xs text-gray-500 mt-0.5">Runs of the background mailer (workers/mailer) — only shown when it sent mail or hit an error.</p>
       </div>
       {isLoading ? (
-        <p className="text-sm text-gray-400">Loading…</p>
+        <p className="text-sm text-gray-500">Loading…</p>
       ) : recent.length === 0 ? (
-        <p className="text-sm text-gray-400 py-2">No notable runs yet — nothing has been sent or failed.</p>
+        <p className="text-sm text-gray-500 py-2">No notable runs yet — nothing has been sent or failed.</p>
       ) : (
         <div className="divide-y divide-gray-100">
           {recent.map(run => {
@@ -441,7 +441,7 @@ function MailerStatus() {
                   <span className="text-gray-500 text-xs">{run.emails_sent} email{run.emails_sent === 1 ? '' : 's'} sent</span>
                 </div>
                 {run.kind === 'seed' && (
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="text-xs text-gray-500 mt-0.5">
                     {run.items_notified} already-open item{run.items_notified === 1 ? '' : 's'} recorded without emailing — MAILER_MODE is still "seed". Flip to "live" once this looks right.
                   </p>
                 )}
@@ -475,13 +475,13 @@ export default function EmailNotifications() {
       <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
         <h2 className="font-semibold text-gray-800 text-sm">Daily Jobs</h2>
         {isLoading ? (
-          <p className="text-sm text-gray-400">Loading…</p>
+          <p className="text-sm text-gray-500">Loading…</p>
         ) : (
           <>
-            <p className="text-xs text-gray-400">Last ran: {formatWhen(data?.last_run ?? null)}</p>
+            <p className="text-xs text-gray-500">Last ran: {formatWhen(data?.last_run ?? null)}</p>
             <div className="divide-y divide-gray-100">
               {Object.keys(data?.results || {}).length === 0 && (
-                <p className="text-sm text-gray-400 py-2">Jobs run automatically once a day the next time anyone uses the app — nothing has run yet.</p>
+                <p className="text-sm text-gray-500 py-2">Jobs run automatically once a day the next time anyone uses the app — nothing has run yet.</p>
               )}
               {Object.entries(data?.results || {}).map(([key, result]) => {
                 const counts = JOB_COUNT_LABELS

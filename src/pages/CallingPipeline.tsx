@@ -91,7 +91,7 @@ function MemberInput({ value, onChange }: { value: string; onChange: (v: string)
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-medium text-gray-700">Member <span className="text-xs font-normal text-gray-400">(select text + B to bold)</span></span>
+        <span className="text-sm font-medium text-gray-700">Member <span className="text-xs font-normal text-gray-500">(select text + B to bold)</span></span>
         {/* onMouseDown preventDefault keeps the input's text selection from clearing on button click */}
         <button type="button" onMouseDown={e => e.preventDefault()} onClick={applyBold}
           className="text-xs px-2 py-0.5 border border-gray-300 rounded hover:bg-gray-50 font-bold">B</button>
@@ -104,7 +104,7 @@ function MemberInput({ value, onChange }: { value: string; onChange: (v: string)
         className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
       />
       {value.includes('**') && (
-        <p className="text-xs text-gray-400 mt-0.5">Preview: <span className="text-gray-600">{renderRichText(value)}</span></p>
+        <p className="text-xs text-gray-500 mt-0.5">Preview: <span className="text-gray-600">{renderRichText(value)}</span></p>
       )}
     </div>
   );
@@ -136,7 +136,7 @@ function HistoryList({ entries }: { entries: CallingPipelineHistoryEntry[] }) {
         <ul className="mt-2 space-y-2 max-h-48 overflow-y-auto">
           {groups.map((g, i) => (
             <li key={i} className="text-xs text-gray-600">
-              <span className="text-gray-400">{historyTimestamp(g.changed_at)}</span> — <span className="font-medium">{g.changed_by}</span>
+              <span className="text-gray-500">{historyTimestamp(g.changed_at)}</span> — <span className="font-medium">{g.changed_by}</span>
               <ul className="pl-3 list-disc list-inside text-gray-500">
                 {g.fields.map(f => (
                   <li key={f.id}>
@@ -475,11 +475,11 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
         <div key={org} className="mb-8">
           <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
             <span className="bg-gray-100 text-gray-700 rounded px-2 py-0.5">{org}</span>
-            <span className="text-gray-400">({rows.length})</span>
+            <span className="text-gray-500">({rows.length})</span>
           </h3>
           {callingRows.length > 0 && (
             <div className="mb-3">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5 ml-1">Callings ({callingRows.length})</p>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5 ml-1">Callings ({callingRows.length})</p>
               <Table rows={callingRows} {...tableProps} />
             </div>
           )}
@@ -509,7 +509,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
               + New Presidency
             </button>
           )}
-          <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+          <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">
             + New Calling / Release
           </button>
         </div>
@@ -557,7 +557,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
               className={`text-xs px-2 py-1 rounded-full border transition-colors ${
                 orgStatusFilter.has(s)
                   ? 'bg-blue-50 border-blue-300 text-blue-700'
-                  : 'bg-white border-gray-200 text-gray-400 line-through'
+                  : 'bg-white border-gray-200 text-gray-500 line-through'
               }`}>
               {s}
             </button>
@@ -584,7 +584,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
       )}
 
       {isLoading ? (
-        <p className="text-gray-400 text-sm">Loading...</p>
+        <p className="text-gray-500 text-sm">Loading...</p>
       ) : statusFilter ? (
         <Table rows={filtered} {...tableProps} />
       ) : groupBy === 'sustained' ? (() => {
@@ -593,7 +593,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
             <>
               <h2 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-2">Needs Set Apart ({sustainedRows.length})</h2>
               {sustainedRows.length === 0
-                ? <p className="text-gray-400 text-sm">No sustained callings.</p>
+                ? <p className="text-gray-500 text-sm">No sustained callings.</p>
                 : renderGroupedByOrg(sustainedRows)}
             </>
           );
@@ -608,7 +608,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
           return (
             <>
               <h2 className="text-lg font-bold text-gray-800 mb-1 border-b border-gray-200 pb-2">Time in Current Status</h2>
-              <p className="text-xs text-gray-400 mb-4">Each bar shows days since last status update. Sorted oldest first within each status.</p>
+              <p className="text-xs text-gray-500 mb-4">Each bar shows days since last status update. Sorted oldest first within each status.</p>
               {groupByStatus(filtered).map(([status, items]) => {
                 const sorted = [...items].sort((a, b) => (a.updated_at || '').localeCompare(b.updated_at || ''));
                 return (
@@ -680,7 +680,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
                     <button key={r.id} type="button" onClick={() => setEditing(r)}
                       className="text-xs bg-gray-50 border border-gray-200 rounded px-2 py-0.5 hover:bg-gray-100 text-left">
                       <span className="text-gray-700">{r.calling || (r.type === 'Release' ? 'Release' : 'Calling')}</span>
-                      <span className="text-gray-400"> · {r.status}</span>
+                      <span className="text-gray-500"> · {r.status}</span>
                     </button>
                   ))}
                 </div>
@@ -843,7 +843,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
             {editing.id && <HistoryList entries={history} />}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={closeEditor} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
+              <button type="submit" disabled={saving} className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -861,7 +861,7 @@ function Th({ col, label, sortKey, sortAsc, onSort }: {
     <th className="text-left px-3 py-2 font-medium text-gray-600 cursor-pointer select-none hover:text-gray-900 whitespace-nowrap"
       onClick={() => onSort(col)}>
       {label}
-      <span className="ml-1 text-gray-400">{sortKey === col ? (sortAsc ? '↑' : '↓') : '↕'}</span>
+      <span className="ml-1 text-gray-500">{sortKey === col ? (sortAsc ? '↑' : '↓') : '↕'}</span>
     </th>
   );
 }
@@ -919,7 +919,7 @@ function Table({ rows, onEdit, onDelete, onAdvance, assignees, initialSort = 'me
         <tbody>
           {sorted.map(r => (
             <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50 cursor-pointer" onClick={() => onEdit(r)}>
-              <td className="px-3 py-1.5 font-medium text-gray-900">{r.member?.trim() ? renderRichText(r.member) : <span className="text-gray-300 font-normal">—</span>}</td>
+              <td className="px-3 py-1.5 font-medium text-gray-900">{r.member?.trim() ? renderRichText(r.member) : <span className="text-gray-400 font-normal">—</span>}</td>
               <td className="px-3 py-1.5 text-gray-700">
                 {r.calling}
                 {r.notes?.trim() && <p className="text-xs text-gray-500 leading-snug line-clamp-2 max-w-xs" title={r.notes}>{r.notes}</p>}
@@ -981,7 +981,7 @@ function Table({ rows, onEdit, onDelete, onAdvance, assignees, initialSort = 'me
                   : <>{r.sustain_recorded ? '✓S' : ''}{r.set_apart_recorded ? ' ✓A' : ''}</>}
               </td>
               <td className="px-3 py-1.5">
-                <button onClick={async e => { e.stopPropagation(); if (await confirm({ message: `Delete ${stripBold(r.member || '') || 'this entry'}${r.calling ? ` — ${r.calling}` : ''}?` })) onDelete(r.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                <button onClick={async e => { e.stopPropagation(); if (await confirm({ message: `Delete ${stripBold(r.member || '') || 'this entry'}${r.calling ? ` — ${r.calling}` : ''}?` })) onDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
               </td>
             </tr>
           ))}

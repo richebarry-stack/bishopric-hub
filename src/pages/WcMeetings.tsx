@@ -51,7 +51,7 @@ function MeetingTable({ meetings, readOnly, onUpdate, onDelete, confirm }: {
         </thead>
         <tbody>
           {meetings.length === 0 && (
-            <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-gray-400">None</td></tr>
+            <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-gray-500">None</td></tr>
           )}
           {meetings.map(m => (
             <tr key={m.id} className="border-b border-gray-50 hover:bg-gray-50">
@@ -74,7 +74,7 @@ function MeetingTable({ meetings, readOnly, onUpdate, onDelete, confirm }: {
               <td className="px-3 py-2">
                 {!readOnly && (
                   <button onClick={async () => { if (await confirm('Delete this meeting?')) onDelete(m.id); }}
-                    className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                    className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                 )}
               </td>
             </tr>
@@ -121,13 +121,13 @@ export default function WcMeetings() {
       </div>
       <p className="text-sm text-gray-500">Opening prayer, spiritual thought, and closing prayer assignments for upcoming ward council meetings.</p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading…</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading…</p> : (
         <>
           <MeetingTable meetings={upcoming} readOnly={!canEdit} onUpdate={handleUpdate} onDelete={remove} confirm={confirm} />
 
           <div>
             <button onClick={() => setShowPast(p => !p)}
-              className="text-sm text-gray-400 hover:text-gray-600 flex items-center gap-1 mb-2">
+              className="text-sm text-gray-500 hover:text-gray-600 flex items-center gap-1 mb-2">
               {showPast ? '▼' : '▶'} Past meetings ({past.length})
             </button>
             {showPast && <MeetingTable meetings={past} readOnly onUpdate={handleUpdate} onDelete={remove} confirm={confirm} />}

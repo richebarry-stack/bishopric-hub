@@ -17,7 +17,7 @@ function ItemText({ item, onSave }: { item: BishopricMoveItem; onSave: (v: strin
   }
   return (
     <button type="button" onClick={() => setEditing(true)}
-      className={`flex-1 text-left text-sm ${item.done ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+      className={`flex-1 text-left text-sm ${item.done ? 'line-through text-gray-500' : 'text-gray-800'}`}>
       {item.item}
     </button>
   );
@@ -87,7 +87,7 @@ export default function MoveItemsSection({ kind, date, title, meetingDates, onAd
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-sm font-semibold text-gray-700">{title}</h2>
         {priorItems.length > 0 && (
-          <button onClick={handleCopyFromLastWeek} className="text-xs text-gray-400 hover:text-gray-600">
+          <button onClick={handleCopyFromLastWeek} className="text-xs text-gray-500 hover:text-gray-600">
             Copy from last week ({priorItems.length})
           </button>
         )}
@@ -98,13 +98,13 @@ export default function MoveItemsSection({ kind, date, title, meetingDates, onAd
           placeholder={`Add ${title.toLowerCase()}...`}
           className="flex-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm" />
         <button onClick={handleAdd} disabled={!newItem.trim()}
-          className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+          className="btn btn-primary btn-sm">
           Add
         </button>
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-3 bg-white rounded-lg border border-gray-200 border-dashed">
+        <p className="text-sm text-gray-500 text-center py-3 bg-white rounded-lg border border-gray-200 border-dashed">
           No {title.toLowerCase()} yet
         </p>
       ) : (
@@ -123,10 +123,10 @@ export default function MoveItemsSection({ kind, date, title, meetingDates, onAd
                   )
                 )}
                 <button onClick={() => moveItem(item, -1)} disabled={idx === 0}
-                  className="text-gray-400 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▲</button>
+                  className="text-gray-500 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▲</button>
                 <button onClick={() => moveItem(item, 1)} disabled={idx === items.length - 1}
-                  className="text-gray-400 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▼</button>
-                <button onClick={() => deleteItem(item)} className="text-red-400 hover:text-red-600 text-xs px-1">Del</button>
+                  className="text-gray-500 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▼</button>
+                <button onClick={() => deleteItem(item)} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
               </div>
             </div>
           ))}

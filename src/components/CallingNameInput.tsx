@@ -151,7 +151,7 @@ export default function CallingNameInput({ label, value, onChange, onPick, only 
             onClick={() => { setUnfilledOnly(u => !u); refocus(); }}>
             Unfilled only ({unfilledCount})
           </button>
-          <span className="text-gray-300 mx-0.5">|</span>
+          <span className="text-gray-400 mx-0.5">|</span>
           {orgs.map(o => (
             <button key={o} type="button" className={pillClass(orgFilter.includes(o))} aria-pressed={orgFilter.includes(o)}
               onClick={() => toggleOrg(o)}>
@@ -176,8 +176,8 @@ export default function CallingNameInput({ label, value, onChange, onPick, only 
               onMouseEnter={() => setHighlight(i)}
               className={`px-3 py-1.5 cursor-pointer flex items-baseline gap-2 ${i === highlight ? 'bg-blue-50 text-blue-800' : 'text-gray-800'}`}>
               <span>{k.calling}</span>
-              <span className="text-xs text-gray-400">{k.groups.join(' · ')}</span>
-              {k.unfilled && <span className="ml-auto text-[10px] font-medium uppercase tracking-wide text-amber-700 bg-amber-50 rounded px-1">Unfilled</span>}
+              <span className="text-xs text-gray-500">{k.groups.join(' · ')}</span>
+              {k.unfilled && <span className="ml-auto text-[11px] font-medium uppercase tracking-wide text-amber-700 bg-amber-50 rounded px-1">Unfilled</span>}
             </li>
           ))}
         </ul>

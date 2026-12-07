@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 7, 2026',
               items: [
+                'Look and feel: buttons share one style across the site. The small red “Del” links are now a trash button that’s easier to tap, and every delete asks first (a few didn’t before: interviews, calendar events, member needs, sacrament planning rows and missionaries). Ward Council Members and Wins for the Ward rows open when you tap them, like other lists. Light gray text is a shade darker and the smallest text is a little bigger, so hints and dates are easier to read on a phone.',
                 'Phones: lists that used to scroll sideways (Calling Pipeline, All Callings, Member Needs, Users, Ward Members, Youth Activities and the rest) now show each row as a stacked card, with each value labeled. The schedule and tithing calendars show 1 or 3 days at a time on a phone instead of a whole week.',
                 'Sidebar: Ward Care is split into Callings, Interviews, Members, and Missionary & Covenant Path. A “Go to page…” box at the top finds any page as you type (Enter opens the first match). Pin your most-used pages to the top with the pin button next to each link; pins are saved to your account, so they follow you between phone and computer.',
                 'Schedule: Bishop Schedule, Counselor Schedule, Interview Booking, Tithing Declaration and Out of Town are now one Schedule link, with a tab for each. Old links and bookmarks still open the right tab.',

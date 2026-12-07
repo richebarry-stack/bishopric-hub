@@ -624,9 +624,9 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
               ))}
             </div>
           )}
-          <button onClick={goToday} className="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm hover:bg-gray-50">Today</button>
-          <button onClick={goPrev} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">‹</button>
-          <button onClick={goNext} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">›</button>
+          <button onClick={goToday} className="btn btn-secondary btn-sm">Today</button>
+          <button onClick={goPrev} className="btn btn-secondary btn-sm">‹</button>
+          <button onClick={goNext} className="btn btn-secondary btn-sm">›</button>
           <div className="relative">
             <button onClick={() => { setPickerYearView(weekStart.getFullYear()); setMonthPicker(!monthPicker); }}
               className="font-semibold text-gray-800 text-sm px-2 py-1.5 hover:bg-gray-100 rounded-md sm:min-w-[220px] text-center">
@@ -680,7 +680,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
         </div>
       )}
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto xl:overflow-visible"
           style={{
             cursor: dragState?.type === 'move' ? 'grabbing' : dragState?.type === 'resize' ? 's-resize' : 'default',
@@ -703,7 +703,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                 })}
               </tr>
               <tr className="bg-white">
-                <th className="w-16 px-2 py-1 text-right text-gray-400 font-normal border-r border-gray-200 shadow-[inset_0_-1px_0_#e5e7eb] sticky left-0 bg-white z-20 whitespace-nowrap" style={{ fontSize: 11 }}>
+                <th className="w-16 px-2 py-1 text-right text-gray-500 font-normal border-r border-gray-200 shadow-[inset_0_-1px_0_#e5e7eb] sticky left-0 bg-white z-20 whitespace-nowrap" style={{ fontSize: 12 }}>
                   All day
                 </th>
                 {weekDays.map(d => {
@@ -742,8 +742,8 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                 const isHour = slot.endsWith(':00');
                 return (
                   <tr key={slot}>
-                    <td className="px-2 py-0 text-right text-gray-400 font-mono border-r border-gray-200 sticky left-0 bg-white z-10 overflow-hidden whitespace-nowrap"
-                      style={{ height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 11, boxShadow: isHour ? HOUR_LINE : undefined }}>
+                    <td className="px-2 py-0 text-right text-gray-500 font-mono border-r border-gray-200 sticky left-0 bg-white z-10 overflow-hidden whitespace-nowrap"
+                      style={{ height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 12, boxShadow: isHour ? HOUR_LINE : undefined }}>
                       {isHour ? formatTime12(slot) : ''}
                     </td>
                     {weekDays.map(d => {
@@ -1029,7 +1029,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
             })()}
 
             {editing.id && editing.recurrence_id && editing.recurrence_frequency && editing.recurrence_end_date && (
-              <p className="text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
+              <p className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
                 Part of a recurring series — {describeRecurrence(editing.recurrence_frequency, editing.recurrence_interval || 1, editing.recurrence_end_date, editing.date).toLowerCase()}. Saving below only changes this appointment.
               </p>
             )}
@@ -1039,7 +1039,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                 onChange={v => setEditing({ ...editing, with_name: v })}
                 placeholder="Search the ward list…"
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
-              <p className="text-xs text-gray-400 mt-1">Who the appointment is with. A youth picked here (or named in the Title) gets this as their interview on Youth Interviews.</p>
+              <p className="text-xs text-gray-500 mt-1">Who the appointment is with. A youth picked here (or named in the Title) gets this as their interview on Youth Interviews.</p>
             </div>
             <Textarea label="Notes" value={editing.notes} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-between pt-2">
@@ -1061,7 +1061,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
                     Save + apply to future
                   </button>
                 )}
-                <button type="submit" disabled={saving || editing.calendars.length === 0} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saving || editing.calendars.length === 0} className="btn btn-primary">
                   {saving ? 'Saving…' : 'Save'}
                 </button>
               </div>

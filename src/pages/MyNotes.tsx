@@ -64,20 +64,20 @@ function ItemRow({ item, onToggle, onEdit }: { item: PersonalItem; onToggle: () 
         <input type="checkbox" checked={!!item.done} onChange={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'}
           className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0" />
       ) : (
-        <span className="mt-0.5 w-4 text-center text-gray-400 shrink-0" title="Note">✎</span>
+        <span className="mt-0.5 w-4 text-center text-gray-500 shrink-0" title="Note">✎</span>
       )}
       <button type="button" onClick={onEdit} className="flex-1 min-w-0 text-left">
-        <p className={`text-sm font-medium break-words ${item.done ? 'line-through text-gray-400' : 'text-gray-900'}`}>
-          {item.title || <span className="text-gray-400 italic">Untitled</span>}
+        <p className={`text-sm font-medium break-words ${item.done ? 'line-through text-gray-500' : 'text-gray-900'}`}>
+          {item.title || <span className="text-gray-500 italic">Untitled</span>}
         </p>
         {item.details?.trim() && (
-          <p className={`text-sm whitespace-pre-wrap break-words mt-0.5 ${item.done ? 'text-gray-300' : 'text-gray-500'}`}>{item.details}</p>
+          <p className={`text-sm whitespace-pre-wrap break-words mt-0.5 ${item.done ? 'text-gray-400' : 'text-gray-500'}`}>{item.details}</p>
         )}
         <div className="flex flex-wrap items-center gap-1.5 mt-1">
-          <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${IMPORTANCE_STYLE[item.importance] ?? IMPORTANCE_STYLE.Medium}`}>{item.importance}</span>
-          <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">{item.kind === 'note' ? 'Note' : 'To-Do'}</span>
+          <span className={`text-[12px] font-semibold px-1.5 py-0.5 rounded ${IMPORTANCE_STYLE[item.importance] ?? IMPORTANCE_STYLE.Medium}`}>{item.importance}</span>
+          <span className="text-[12px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">{item.kind === 'note' ? 'Note' : 'To-Do'}</span>
           {item.due_date && (
-            <span className={`text-[11px] ${overdue ? 'text-red-600 font-semibold' : 'text-gray-500'}`}>
+            <span className={`text-[12px] ${overdue ? 'text-red-600 font-semibold' : 'text-gray-500'}`}>
               {overdue ? 'Overdue · ' : 'Due '}{formatDue(item.due_date)}
             </span>
           )}
@@ -176,7 +176,7 @@ export default function MyNotes() {
           <button type="button" onClick={() => setEditing({ ...quick })}
             className="text-xs text-gray-500 hover:text-gray-700 underline">Add details…</button>
           <button type="submit" disabled={!quick.title.trim() || saving}
-            className="ml-auto bg-blue-600 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+            className="btn btn-primary btn-sm ml-auto">
             Add
           </button>
         </div>
@@ -187,17 +187,17 @@ export default function MyNotes() {
           <button key={f} type="button" onClick={() => setFilter(f)}
             className={`px-3 py-1.5 text-xs font-medium border-r last:border-r-0 border-gray-300 ${
               filter === f ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>
-            {label} <span className={filter === f ? 'text-blue-100' : 'text-gray-400'}>({counts[f]})</span>
+            {label} <span className={filter === f ? 'text-blue-100' : 'text-gray-500'}>({counts[f]})</span>
           </button>
         ))}
       </div>
 
       {isLoading ? (
-        <p className="text-gray-400 text-sm">Loading...</p>
+        <p className="text-gray-500 text-sm">Loading...</p>
       ) : (
         <>
           {open.length === 0 ? (
-            <div className="bg-white rounded-lg border border-gray-200 p-6 text-center text-sm text-gray-400">
+            <div className="bg-white rounded-lg border border-gray-200 p-6 text-center text-sm text-gray-500">
               Nothing here yet. Add a to-do or note above.
             </div>
           ) : (
@@ -248,7 +248,7 @@ export default function MyNotes() {
               )}
               <div className="ml-auto flex gap-2">
                 <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800">Cancel</button>
-                <button type="submit" disabled={saving || !editing.title.trim()} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">Save</button>
+                <button type="submit" disabled={saving || !editing.title.trim()} className="btn btn-primary">Save</button>
               </div>
             </div>
           </form>

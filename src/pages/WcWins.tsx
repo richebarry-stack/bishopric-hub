@@ -40,13 +40,12 @@ function WinsTable({ items, onEdit, onDelete, confirm }: {
       </thead>
       <tbody>
         {items.map(w => (
-          <tr key={w.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-            <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap align-top">{formatDate(w.date)}</td>
+          <tr key={w.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50 cursor-pointer" onClick={() => onEdit(w)}>
+            <td className="px-4 py-2 text-xs text-gray-500 whitespace-nowrap align-top">{formatDate(w.date)}</td>
             <td className="px-4 py-2 text-sm text-gray-800">{w.description}</td>
-            <td className="px-4 py-2 text-right whitespace-nowrap align-top">
-              <button onClick={() => onEdit(w)} className="text-blue-500 hover:text-blue-700 text-xs mr-2">Edit</button>
+            <td className="px-4 py-2 text-right whitespace-nowrap align-top" onClick={e => e.stopPropagation()}>
               <button onClick={async () => { if (await confirm('Delete this win?')) onDelete(w.id); }}
-                className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
             </td>
           </tr>
         ))}
@@ -98,19 +97,19 @@ export default function WcWins() {
       </div>
       <p className="text-sm text-gray-500">A running log of good things happening in the ward.</p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading…</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading…</p> : (
         <>
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">This week</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">This week</p>
             {current.length === 0
-              ? <p className="text-sm text-gray-400 text-center py-6">No wins yet this week. Add one!</p>
+              ? <p className="text-sm text-gray-500 text-center py-6">No wins yet this week. Add one!</p>
               : <WinsTable items={current} onEdit={setEditing} onDelete={remove} confirm={confirm} />}
           </div>
 
           {older.length > 0 && (
             <div>
               <button onClick={() => setShowOld(s => !s)}
-                className="text-sm text-gray-400 hover:text-gray-600 flex items-center gap-1 mb-2">
+                className="text-sm text-gray-500 hover:text-gray-600 flex items-center gap-1 mb-2">
                 {showOld ? '▼' : '▶'} Older wins ({older.length})
               </button>
               {showOld && <WinsTable items={older} onEdit={setEditing} onDelete={remove} confirm={confirm} />}

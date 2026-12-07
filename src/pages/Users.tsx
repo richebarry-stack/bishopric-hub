@@ -274,16 +274,16 @@ export default function Users() {
         <h1 className="text-2xl font-bold text-gray-900">Users</h1>
         <div className="flex gap-2">
           <button onClick={() => { setEmailForm({ email: currentUser?.email || '' }); setEmailSuccess(''); setEmailError(''); setChangingEmail(true); }}
-            className="border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-50">
+            className="btn btn-secondary">
             Change Email
           </button>
           <button onClick={() => setChangingPassword(true)}
-            className="border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-50">
+            className="btn btn-secondary">
             Change Password
           </button>
           {isAdmin && (
             <button onClick={() => setAdding(true)}
-              className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+              className="btn btn-primary">
               + Add User
             </button>
           )}
@@ -349,7 +349,7 @@ export default function Users() {
                       </select>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-xs text-gray-400 whitespace-nowrap">
+                  <td className="px-3 py-2 text-xs text-gray-500 whitespace-nowrap">
                     {new Date(req.requested_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     {' '}
                     {new Date(req.requested_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
@@ -377,7 +377,7 @@ export default function Users() {
         </div>
       )}
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="space-y-6">
           {GROUP_ORDER.map(hub => {
             const group = grouped[hub];
@@ -411,18 +411,18 @@ export default function Users() {
                             {isAdmin && (hub === 'both' || hub === 'wc') && (
                               verifiedMap.get(u.id) ? (
                                 <span title="This address is verified with Cloudflare and can receive assignment emails."
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-green-100 text-green-700 whitespace-nowrap">
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-green-100 text-green-700 whitespace-nowrap">
                                   ✓ Verified
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1">
                                   <span title="This address hasn't been verified with Cloudflare yet, so it can't receive assignment emails until it is."
-                                    className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-700 whitespace-nowrap">
+                                    className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-700 whitespace-nowrap">
                                     ⏳ Pending
                                   </span>
                                   <button type="button" onClick={() => resendMutation.mutate(u.id)} disabled={resendingId === u.id}
                                     title="Ask Cloudflare to (re)send this address a verification email"
-                                    className="text-[10px] text-blue-600 hover:text-blue-800 disabled:opacity-50 whitespace-nowrap">
+                                    className="text-[11px] text-blue-600 hover:text-blue-800 disabled:opacity-50 whitespace-nowrap">
                                     {resendingId === u.id ? 'Sending…' : 'Resend'}
                                   </button>
                                 </span>
@@ -472,7 +472,7 @@ export default function Users() {
                           </td>
                         )}
                         {isAdmin && (
-                          <td className="px-3 py-2 text-xs text-gray-400 whitespace-nowrap">
+                          <td className="px-3 py-2 text-xs text-gray-500 whitespace-nowrap">
                             {u.last_access
                               ? new Date(u.last_access).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                               : <span className="italic">Never</span>}
@@ -487,7 +487,7 @@ export default function Users() {
                                 className="text-yellow-600 hover:text-yellow-800 text-xs font-medium">Reset PW</button>
                               {u.id !== currentUser?.id && (
                                 <button onClick={async () => { if (await confirmDialog({ message: `Delete ${u.name}?` })) deleteMutation.mutate(u.id); }}
-                                  className="text-red-400 hover:text-red-600 text-xs">Del</button>
+                                  className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                               )}
                             </div>
                           </td>
@@ -538,7 +538,7 @@ export default function Users() {
             {editError && <p className="text-red-600 text-sm">{editError}</p>}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => { setEditingUser(null); setEditError(''); }} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}
@@ -552,7 +552,7 @@ export default function Users() {
           {emailSuccess && <p className="text-green-600 text-sm">{emailSuccess}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setChangingEmail(false); setEmailError(''); setEmailSuccess(''); }} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-            {!emailSuccess && <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>}
+            {!emailSuccess && <button type="submit" className="btn btn-primary">Save</button>}
           </div>
         </form>
       </Modal>
@@ -599,16 +599,16 @@ export default function Users() {
               )}
             </div>
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500">
             {isKnownCalling
               ? 'Hub access is automatically set based on calling.'
               : "This is a new calling not on the standard list — please choose which hub this person should access."}
           </p>
-          <p className="text-xs text-gray-400">A temporary password will be generated and shown after creating this user.</p>
+          <p className="text-xs text-gray-500">A temporary password will be generated and shown after creating this user.</p>
           {addError && <p className="text-red-600 text-sm">{addError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setAdding(false); setAddError(''); }} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-            <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Create</button>
+            <button type="submit" className="btn btn-primary">Create</button>
           </div>
         </form>
       </Modal>
@@ -623,7 +623,7 @@ export default function Users() {
           {pwSuccess && <p className="text-green-600 text-sm">{pwSuccess}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setChangingPassword(false); setPwError(''); setPwSuccess(''); }} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-            <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Change</button>
+            <button type="submit" className="btn btn-primary">Change</button>
           </div>
         </form>
       </Modal>
@@ -640,7 +640,7 @@ export default function Users() {
             </div>
             <p className="text-sm text-gray-500">They will be prompted to set a new password on their next login.</p>
             <div className="flex justify-end pt-2">
-              <button onClick={() => setTempPassword(null)} className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Done</button>
+              <button onClick={() => setTempPassword(null)} className="btn btn-primary">Done</button>
             </div>
           </div>
         )}

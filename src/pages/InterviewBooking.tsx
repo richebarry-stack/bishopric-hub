@@ -179,16 +179,16 @@ export default function InterviewBooking() {
           </label>
           <div className="col-span-2 md:col-span-4"><Input label="Location" value={form.location} onChange={v => setForm({ ...form, location: v })} /></div>
           <div className="col-span-2 md:col-span-2">
-            <button type="submit" disabled={adding} className="w-full bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+            <button type="submit" disabled={adding} className="btn btn-primary w-full">
               {adding ? 'Adding…' : 'Add open times'}
             </button>
           </div>
         </form>
-        <p className="text-xs text-gray-400 mt-2">Times that clash with something already on the {calendar}'s calendar are skipped.</p>
+        <p className="text-xs text-gray-500 mt-2">Times that clash with something already on the {calendar}'s calendar are skipped.</p>
       </div>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : grouped.size === 0 ? (
-        <p className="text-gray-400 text-sm text-center py-8">No upcoming times for the {calendar}.</p>
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : grouped.size === 0 ? (
+        <p className="text-gray-500 text-sm text-center py-8">No upcoming times for the {calendar}.</p>
       ) : (
         <div className="space-y-4">
           {[...grouped.entries()].map(([date, daySlots]) => (
@@ -201,7 +201,7 @@ export default function InterviewBooking() {
                     <li key={s.id} className="px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                       <div>
                         <span className="font-medium text-gray-800">{formatTime12(s.start_time)}–{formatTime12(s.end_time)}</span>
-                        {s.location && <span className="text-gray-400 ml-2">{s.location}</span>}
+                        {s.location && <span className="text-gray-500 ml-2">{s.location}</span>}
                         {s.reserved_by ? (
                           <div className="text-green-700">
                             Booked: <span className="font-medium">{s.reserved_by}</span>
@@ -209,7 +209,7 @@ export default function InterviewBooking() {
                             {s.reserved_contact && <span className="text-gray-500"> · {s.reserved_contact}</span>}
                           </div>
                         ) : busy ? (
-                          <div className="text-gray-400">Hidden from members: {busy}</div>
+                          <div className="text-gray-500">Hidden from members: {busy}</div>
                         ) : (
                           <div className="text-blue-600">Open</div>
                         )}

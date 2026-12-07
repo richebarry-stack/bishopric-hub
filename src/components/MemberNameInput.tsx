@@ -178,14 +178,14 @@ export default function MemberNameInput({
                 onMouseEnter={() => setHighlight(i)}
                 className={`px-3 py-1.5 cursor-pointer ${i === highlight ? 'bg-blue-50 text-blue-800' : 'text-gray-800'}`}>
                 {shown}
-                {shown !== legal && <span className="text-xs text-gray-400 ml-2">({legal})</span>}
+                {shown !== legal && <span className="text-xs text-gray-500 ml-2">({legal})</span>}
               </li>
             );
           })}
         </ul>
       )}
       {showNote && !open && plain.trim() && !exact && members.length > 0 && (
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-gray-500 mt-1">
           Not on the ward roster.
           {guess ? (
             <> Did you mean{' '}

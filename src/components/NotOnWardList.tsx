@@ -13,7 +13,7 @@ export function NotOnWardListSection({ count, intro, children }: { count: number
   if (count === 0) return null;
   return (
     <div>
-      <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-1">Not on ward list <span className="font-normal normal-case text-gray-400">({count})</span></h2>
+      <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-1">Not on ward list <span className="font-normal normal-case text-gray-500">({count})</span></h2>
       <p className="text-xs text-gray-500 px-1 mb-2">{intro}</p>
       <div className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
         {children}
@@ -50,7 +50,7 @@ export function NotOnWardListItem({ label, suggestion, nameIndex, minAge, onMatc
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             {suggestion ? (
               <button type="button" disabled={busy} onClick={() => run(suggestion)}
-                className="rounded bg-blue-600 text-white px-2 py-0.5 hover:bg-blue-700 disabled:opacity-50">
+                className="btn btn-primary btn-xs">
                 Match to {displayName(suggestion)}
               </button>
             ) : <span className="text-gray-500">No close match</span>}
@@ -65,7 +65,7 @@ export function NotOnWardListItem({ label, suggestion, nameIndex, minAge, onMatc
               className="block w-full rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400" />
             <div className="flex items-center gap-2 text-xs">
               <button type="button" disabled={!pickedMember || busy} onClick={() => pickedMember && run(pickedMember)}
-                className="rounded bg-blue-600 text-white px-2 py-0.5 hover:bg-blue-700 disabled:opacity-40">
+                className="btn btn-primary btn-xs">
                 {pickedMember ? `Match to ${displayName(pickedMember)}` : 'Match'}
               </button>
               <button type="button" onClick={() => { setChoosing(false); setPicked(''); }}

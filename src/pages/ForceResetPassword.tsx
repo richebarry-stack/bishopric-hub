@@ -38,7 +38,7 @@ export default function ForceResetPassword() {
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
           </div>
           {error && <p className="text-red-600 text-sm">{error}</p>}
-          <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-md text-sm font-medium hover:bg-blue-700">Set Password</button>
+          <button type="submit" className="btn btn-primary w-full">Set Password</button>
         </form>
         <button onClick={logout} className="w-full mt-3 text-sm text-gray-500 hover:text-gray-700">Sign out</button>
       </div>

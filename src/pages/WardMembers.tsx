@@ -40,7 +40,7 @@ function ageGroup(birthDate: string | null): 'adult' | 'youth' | 'child' | 'unkn
 function AgeTag({ birthDate }: { birthDate: string | null }) {
   const age = currentAge(birthDate);
   if (age === null) return null;
-  return <span className="text-xs text-gray-400 font-normal ml-1.5">age {age}</span>;
+  return <span className="text-xs text-gray-500 font-normal ml-1.5">age {age}</span>;
 }
 
 function BirthDateCell({ member, onSave }: { member: WardMember; onSave: (v: string) => void }) {
@@ -127,7 +127,7 @@ function PreferredNameCell({ member, onSave }: { member: WardMember; onSave: (fi
   return (
     <button type="button" onClick={() => setEditing(true)}
       className="text-xs text-gray-500 hover:text-blue-600 hover:underline" aria-label={`Edit preferred name for ${legalName(member)}`}>
-      {shown || <span className="text-gray-300">—</span>}
+      {shown || <span className="text-gray-400">—</span>}
     </button>
   );
 }
@@ -164,7 +164,7 @@ function RecommendCell({ member, onSave }: { member: WardMember; onSave: (fields
   return (
     <button type="button" onClick={() => setEditing(true)}
       className="text-xs text-gray-500 hover:text-blue-600 hover:underline" aria-label={`Edit temple recommend for ${legalName(member)}`}>
-      {shown || <span className="text-gray-300">—</span>}
+      {shown || <span className="text-gray-400">—</span>}
     </button>
   );
 }
@@ -188,7 +188,7 @@ function CallingsCell({ callings }: { callings: MemberCalling[] }) {
   const names = callings.map(c => c.calling).join(', ');
   return (
     <span className="text-xs text-gray-600 max-w-[180px] truncate block" title={names || undefined}>
-      {names || <span className="text-gray-300">—</span>}
+      {names || <span className="text-gray-400">—</span>}
     </span>
   );
 }
@@ -211,7 +211,7 @@ function SortHeader({ label, sortKey, current, asc, onSort, align = 'left', clas
     <th className={`${align === 'center' ? 'text-center' : 'text-left'} px-4 py-2 font-medium text-gray-600 ${className || ''}`}>
       <button type="button" onClick={() => onSort(sortKey)} className="hover:text-gray-900 inline-flex items-center gap-1">
         {label}
-        <span className="text-gray-400">{active ? (asc ? '▲' : '▼') : '↕'}</span>
+        <span className="text-gray-500">{active ? (asc ? '▲' : '▼') : '↕'}</span>
       </button>
     </th>
   );
@@ -223,7 +223,7 @@ function OrdinancesCell({ member: m }: { member: WardMember }) {
   const pb = m.pb_status === 'Received'
     ? <span title="Patriarchal blessing received (from LCR)" className="text-xs rounded px-1.5 py-0.5 whitespace-nowrap bg-gray-100 text-gray-700">PB</span>
     : null;
-  if (m.baptized === null || m.baptized === undefined) return <div className="flex flex-wrap gap-1 items-center"><span className="text-gray-300 text-xs">—</span>{pb}</div>;
+  if (m.baptized === null || m.baptized === undefined) return <div className="flex flex-wrap gap-1 items-center"><span className="text-gray-400 text-xs">—</span>{pb}</div>;
   const badge = (label: string, title: string, cls: string) => (
     <span key={label} title={title} className={`text-xs rounded px-1.5 py-0.5 whitespace-nowrap ${cls}`}>{label}</span>
   );
@@ -259,7 +259,7 @@ function MemberSection({ title, members, onToggleActive, onDelete, onToggleExclu
   return (
     <div className="mb-6">
       <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 mb-2">
-        {title} <span className="font-normal normal-case text-gray-400">({members.length})</span>
+        {title} <span className="font-normal normal-case text-gray-500">({members.length})</span>
       </h2>
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <table className="cards-sm w-full text-sm">
@@ -335,7 +335,7 @@ function MemberSection({ title, members, onToggleActive, onDelete, onToggleExclu
                   <CallingsCell callings={memberLcrCallings} />
                 </td>
                 <td className="px-4 py-2 text-xs text-gray-500">
-                  {sustained || <span className="text-gray-300">—</span>}
+                  {sustained || <span className="text-gray-400">—</span>}
                 </td>
                 <td className="px-4 py-2 text-right space-x-2">
                   <button onClick={() => onToggleOutOfWard(m)}
@@ -543,12 +543,12 @@ export default function WardMembers() {
           <span className="text-sm text-gray-500">{activeCount} in ward{inactiveCount > 0 && `, ${inactiveCount} removed`}</span>
           {isAdmin && (
             <button onClick={() => setImporting(true)}
-              className="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm font-medium hover:bg-gray-50">
+              className="btn btn-secondary btn-sm">
               Import CSV
             </button>
           )}
           <button onClick={() => setAdding(true)}
-            className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700">
+            className="btn btn-primary btn-sm">
             + Add Member
           </button>
         </div>
@@ -604,7 +604,7 @@ export default function WardMembers() {
             placeholder="First name"
             className="rounded-md border border-gray-300 px-3 py-1.5 text-sm w-36" />
           <button onClick={handleAdd} disabled={saving || !newLast.trim()}
-            className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+            className="btn btn-primary btn-sm">
             {saving ? 'Adding...' : 'Add'}
           </button>
           <button onClick={() => { setAdding(false); setNewLast(''); setNewFirst(''); }}
@@ -617,7 +617,7 @@ export default function WardMembers() {
       <MemberSection title="Children" members={grouped.children} {...sectionProps} showRecommend={false} />
       <MemberSection title="No Birth Date" members={grouped.unknown} {...sectionProps} />
 
-      <p className="text-xs text-gray-400 mt-2">
+      <p className="text-xs text-gray-500 mt-2">
         "Remove from ward" takes them off the active roster — hides them from Speakers &amp; Prayers, but preserves their history.
         "Flag: records elsewhere" is unrelated — it just marks someone who attends here but whose membership record is in another ward. It's informational only and doesn't remove them from anything.
         Age groups: children (&lt;12 this year), youth (12–17 this year), adults (18+ this year).

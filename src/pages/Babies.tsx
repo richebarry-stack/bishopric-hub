@@ -42,11 +42,11 @@ export default function Babies() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-900">Babies</h1>
-        {!isGuest && <button onClick={() => setEditing({ ...EMPTY })} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">+ Add</button>}
+        {!isGuest && <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary">+ Add</button>}
       </div>
       <p className="text-sm text-gray-500 mb-4">New babies, from expecting through blessed and recorded.</p>
 
-      {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
+      {isLoading ? <p className="text-gray-500 text-sm">Loading...</p> : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {rows.map(b => (
             <div key={b.id} className={`bg-white rounded-lg border border-gray-200 p-4 ${!isGuest ? 'cursor-pointer hover:shadow-sm' : ''}`}
@@ -55,7 +55,7 @@ export default function Babies() {
                 <h3 className="font-medium text-gray-900">{b.name}</h3>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={b.status} colors={COLORS} />
-                  {!isGuest && <button onClick={async e => { e.stopPropagation(); if (await confirm(`Delete ${b.name}?`)) remove(b.id); }} className="text-red-400 hover:text-red-600 text-xs">Del</button>}
+                  {!isGuest && <button onClick={async e => { e.stopPropagation(); if (await confirm(`Delete ${b.name}?`)) remove(b.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>}
                 </div>
               </div>
               <div className="text-sm text-gray-500 space-y-0.5">
@@ -86,7 +86,7 @@ export default function Babies() {
             <Textarea label="Notes" value={editing.notes || ''} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700">Save</button>
+              <button type="submit" className="btn btn-primary">Save</button>
             </div>
           </form>
         )}

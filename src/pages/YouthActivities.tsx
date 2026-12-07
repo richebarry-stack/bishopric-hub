@@ -129,7 +129,7 @@ function AddDateModal({ onSave, onClose }: {
       <div className="bg-white rounded-lg shadow-xl w-full max-w-xs flex flex-col">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
           <h2 className="font-semibold text-gray-900">Add Activity Date</h2>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
         <form onSubmit={submit} className="p-4 space-y-4">
           <label className="block">
@@ -140,7 +140,7 @@ function AddDateModal({ onSave, onClose }: {
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="submit" disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Add Date'}
             </button>
           </div>
@@ -176,7 +176,7 @@ function EventModal({ initial, onSave, onClose }: {
       <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90dvh] flex flex-col">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
           <h2 className="font-semibold text-gray-900">Youth Activity</h2>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
         <form onSubmit={submit} className="flex flex-col flex-1 overflow-hidden">
           <div className="p-4 space-y-4 overflow-y-auto">
@@ -231,7 +231,7 @@ function EventModal({ initial, onSave, onClose }: {
           <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-200 shrink-0">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
             <button type="submit" disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+              className="btn btn-primary">
               {saving ? 'Saving…' : 'Save'}
             </button>
           </div>
@@ -294,7 +294,7 @@ function GroupCellModal({ row, groupKey, groupLabel, onSave, onDelete, onClose }
             <h2 className="font-semibold text-gray-900">{groupLabel}</h2>
             <p className="text-xs text-gray-500 mt-0.5">{formatDate(row.date)}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
         <form onSubmit={submit} className="p-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">
@@ -341,7 +341,7 @@ function GroupCellModal({ row, groupKey, groupLabel, onSave, onDelete, onClose }
             <div className="flex gap-2">
               <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-600">Cancel</button>
               <button type="submit" disabled={saving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 disabled:opacity-50">
+                className="btn btn-primary">
                 {saving ? 'Saving…' : 'Save'}
               </button>
             </div>
@@ -363,7 +363,7 @@ function AllGroupsTable({ rows, isPast, readOnly, onEdit, onEditCell, onDelete, 
   onConfirmDelete: (id: number) => void;
   onCancelDelete: () => void;
 }) {
-  if (rows.length === 0) return <p className="text-sm text-gray-400 italic py-2">None</p>;
+  if (rows.length === 0) return <p className="text-sm text-gray-500 italic py-2">None</p>;
 
   return (
     <div className="overflow-x-auto rounded-lg border border-gray-200">
@@ -404,13 +404,13 @@ function AllGroupsTable({ rows, isPast, readOnly, onEdit, onEditCell, onDelete, 
                           {act  && <div className="text-gray-800 line-clamp-3">{act}</div>}
                         </div>
                       ) : (
-                        <span className={`${!readOnly ? 'text-gray-200 group-hover:text-blue-300' : 'text-gray-300'}`}>—</span>
+                        <span className={`${!readOnly ? 'text-gray-200 group-hover:text-blue-300' : 'text-gray-400'}`}>—</span>
                       )}
                     </td>
                   );
                 })}
                 <td className="px-3 py-2 text-gray-500 max-w-[160px] align-top">
-                  {row.notes ? <span className="line-clamp-2">{row.notes}</span> : <span className="text-gray-300">—</span>}
+                  {row.notes ? <span className="line-clamp-2">{row.notes}</span> : <span className="text-gray-400">—</span>}
                 </td>
                 {!readOnly && (
                   <td className="px-3 py-2 whitespace-nowrap align-top">
@@ -419,12 +419,12 @@ function AllGroupsTable({ rows, isPast, readOnly, onEdit, onEditCell, onDelete, 
                       {confirmDelete === row.id ? (
                         <>
                           <button onClick={() => onDelete(row.id)} className="text-xs text-red-600 hover:text-red-800">Confirm</button>
-                          <button onClick={onCancelDelete} className="text-xs text-gray-400 hover:text-gray-600">Cancel</button>
+                          <button onClick={onCancelDelete} className="text-xs text-gray-500 hover:text-gray-600">Cancel</button>
                         </>
                       ) : (
                         <button onClick={() => onConfirmDelete(row.id)}
                           title="Delete this date and all groups' activities on it"
-                          className="text-xs text-gray-400 hover:text-red-500">Delete</button>
+                          className="text-xs text-gray-500 hover:text-red-500">Delete</button>
                       )}
                     </div>
                   </td>
@@ -449,7 +449,7 @@ function GroupTable({ rows, groupKey, isPast, readOnly, onEdit, onDeleteGroup, c
   onConfirmDelete: (id: number) => void;
   onCancelDelete: () => void;
 }) {
-  if (rows.length === 0) return <p className="text-sm text-gray-400 italic py-2">None</p>;
+  if (rows.length === 0) return <p className="text-sm text-gray-500 italic py-2">None</p>;
 
   return (
     <div className="overflow-x-auto rounded-lg border border-gray-200">
@@ -474,13 +474,13 @@ function GroupTable({ rows, groupKey, isPast, readOnly, onEdit, onDeleteGroup, c
               <tr key={row.id}
                 className={`border-t border-gray-100 hover:bg-gray-50 ${isPast && !hasContent ? 'opacity-40' : isPast ? 'opacity-70' : ''}`}>
                 <td className="px-3 py-2 font-medium text-gray-800 whitespace-nowrap">{formatDate(row.date)}</td>
-                <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{formatTime(time) || <span className="text-gray-300">—</span>}</td>
-                <td className="px-3 py-2 text-gray-600">{loc || <span className="text-gray-300">—</span>}</td>
+                <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{formatTime(time) || <span className="text-gray-400">—</span>}</td>
+                <td className="px-3 py-2 text-gray-600">{loc || <span className="text-gray-400">—</span>}</td>
                 <td className="px-3 py-2 text-gray-700 max-w-[240px]">
-                  {act ? <span className="line-clamp-3">{act}</span> : <span className="text-gray-300">—</span>}
+                  {act ? <span className="line-clamp-3">{act}</span> : <span className="text-gray-400">—</span>}
                 </td>
                 <td className="px-3 py-2 text-gray-500 max-w-[180px]">
-                  {row.notes ? <span className="line-clamp-2">{row.notes}</span> : <span className="text-gray-300">—</span>}
+                  {row.notes ? <span className="line-clamp-2">{row.notes}</span> : <span className="text-gray-400">—</span>}
                 </td>
                 {!readOnly && (
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -490,12 +490,12 @@ function GroupTable({ rows, groupKey, isPast, readOnly, onEdit, onDeleteGroup, c
                         confirmDelete === row.id ? (
                           <>
                             <button onClick={() => onDeleteGroup(row)} className="text-xs text-red-600 hover:text-red-800">Confirm</button>
-                            <button onClick={onCancelDelete} className="text-xs text-gray-400 hover:text-gray-600">Cancel</button>
+                            <button onClick={onCancelDelete} className="text-xs text-gray-500 hover:text-gray-600">Cancel</button>
                           </>
                         ) : (
                           <button onClick={() => onConfirmDelete(row.id)}
                             title="Remove this class's activity for this date — other classes are not affected"
-                            className="text-xs text-gray-400 hover:text-red-500">Clear</button>
+                            className="text-xs text-gray-500 hover:text-red-500">Clear</button>
                         )
                       )}
                     </div>
@@ -573,7 +573,7 @@ export default function YouthActivities() {
     onCancelDelete: () => setConfirmDelete(null),
   };
 
-  if (isLoading) return <p className="text-gray-400 text-sm">Loading…</p>;
+  if (isLoading) return <p className="text-gray-500 text-sm">Loading…</p>;
 
   return (
     <div className="space-y-6">
@@ -605,7 +605,7 @@ export default function YouthActivities() {
         <h1 className="text-2xl font-bold text-gray-900">Youth Activities</h1>
         {!readOnly && (
           <button onClick={() => setAddDateOpen(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 shrink-0">
+            className="btn btn-primary shrink-0">
             + Add Date
           </button>
         )}
@@ -628,7 +628,7 @@ export default function YouthActivities() {
       <section>
         <h2 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
           Upcoming
-          <span className="text-sm font-normal text-gray-400">({upcoming.length})</span>
+          <span className="text-sm font-normal text-gray-500">({upcoming.length})</span>
         </h2>
         {viewTab === 'all' ? (
           <AllGroupsTable rows={upcoming} isPast={false} {...tableProps} />
@@ -643,7 +643,7 @@ export default function YouthActivities() {
           onClick={() => setShowPast(p => !p)}
           className="flex items-center gap-2 text-lg font-semibold text-gray-500 hover:text-gray-700 mb-3">
           Past
-          <span className="text-sm font-normal text-gray-400">({past.length})</span>
+          <span className="text-sm font-normal text-gray-500">({past.length})</span>
           <span className="text-xs">{showPast ? '▲' : '▼'}</span>
         </button>
         {showPast && (
