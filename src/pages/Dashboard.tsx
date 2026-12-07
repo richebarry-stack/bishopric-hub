@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import type { CalendarEvent, Task, MemberNeed, MissionaryPipeline, BishopricMeeting, AnnualDuty, Baby } from '../lib/api';
 import { MISSIONARY_PRAYER_STATUSES } from '../lib/constants';
-import { type ActivityRow, sinceLastSunday, summarizeWeek } from '../../shared/activityLog';
+import { type ActivityRow, sinceLastSunday, summarizeWeek, weekdayLabel } from '../../shared/activityLog';
 import {
   type DashboardConfig, type FontSize,
   DEFAULT_CONFIG, FONT_SIZE_LABELS, FONT_SIZE_CLASS,
@@ -558,18 +558,18 @@ export default function Dashboard() {
                 {weekGroups.length === 0
                   ? <p className="text-xs text-gray-400 py-2">Nothing has moved forward yet this week.</p>
                   : weekGroups.map(g => (
-                    <div key={g.title} className="mb-2">
-                      <div className="text-xs font-semibold text-gray-500">{g.title} ({g.lines.length})</div>
-                      {g.lines.map(l => (
-                        <div key={l.key} className="flex items-baseline justify-between py-0.5 gap-2">
-                          <span className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-700 min-w-0 break-words`}>
-                            {l.text}{l.detail && <span className="text-gray-400"> · {l.detail}</span>}
-                          </span>
-                          {cfg.callings.showStatusBadge && (
-                            <span className="text-xs text-gray-400 whitespace-nowrap">{l.by}</span>
-                          )}
-                        </div>
-                      ))}
+                    <div key={g.title} className="mb-3 last:mb-1">
+                      <div className="text-xs font-semibold text-gray-500 mb-0.5">{g.title}</div>
+                      <ul className="space-y-1">
+                        {g.lines.map(l => (
+                          <li key={l.key} className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-800 break-words leading-snug`}>
+                            {l.text}
+                            <span className="text-xs text-gray-400 whitespace-nowrap">
+                              {' '}· {weekdayLabel(l.when)}{cfg.callings.showStatusBadge && l.by ? `, by ${l.by}` : ''}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   ))
                 }
