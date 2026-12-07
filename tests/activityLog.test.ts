@@ -27,7 +27,13 @@ test('the week groups progress and skips early stages and bookkeeping', () => {
     row({ table_name: 'interview-pipeline', record_id: 9, label: 'Sample, Sam', detail: 'Youth 12-15', field: 'last_interview_datetime', old_value: '', new_value: '2026-12-06' }),
     row({ table_name: 'tasks', record_id: 5, label: 'Call the stake', field: 'done', old_value: '0', new_value: '1' }),
   ]);
-  assert.deepEqual(groups.map(g => g.title), ['Set apart', 'Called & accepted', 'Released', 'Interviews completed', 'Action items done']);
+  assert.deepEqual(groups.map(g => g.title), ['Callings', 'Releases', 'Interviews', 'Action items done']);
+  assert.deepEqual(groups[0].lines.map(l => l.text), [
+    'Alex Sample was set apart as Ward Clerk',
+    'Alex Sample accepted the call as Ward Clerk',
+  ]);
+  assert.deepEqual(groups[1].lines.map(l => l.text), ['Jo Sample was released as Teacher']);
+  assert.deepEqual(groups[2].lines.map(l => l.text), ['Sam Sample had a youth interview']);
 });
 
 test('the week starts last Sunday (a week back on a Sunday)', () => {

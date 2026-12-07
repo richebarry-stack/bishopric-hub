@@ -75,11 +75,12 @@ const CALLING_ACTION = new Set(['3. Approved and assigned', '3.5 With stake', '1
 /** Bookkeeping, not news: the entry just became Complete. */
 const CALLING_COMPLETE = new Set(['8. Calling complete', '13. Release complete']);
 
-/** Card order: callings furthest along first, then releases, then anything else. */
+/** Order within Callings / Releases: furthest along first. */
 const CALLING_GROUP_ORDER = [
   '7. Set apart', '6. Sustained', '5. Call & accepted, handle in class/quorum', '4. Called & accepted', '3.5 With stake', '14. Declined',
   '12. Released', '11. Need to thank at pulpit',
 ];
+const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '12. Released']);
 
 const INTERVIEW_DONE = new Set(['Interviewed', 'Delivered/Complete', 'Complete']);
 const ORDINANCE_DONE = new Set(['Completed', 'Recorded']);
@@ -87,62 +88,124 @@ const ORDINANCE_DONE = new Set(['Completed', 'Recorded']);
 /** "6. Sustained" → "Sustained". */
 export const statusName = (s: string) => s.replace(/^\d+(\.\d+)?\.?\s*/, '');
 
-export interface WeeklyLine { key: string; text: string; detail?: string; when: string; by: string }
+/** "Sample, Alex" → "Alex Sample"; anything else is left as typed. */
+export function personName(raw: string): string {
+  const s = raw.trim();
+  const parts = s.split(',');
+  return parts.length === 2 && parts[1].trim() ? `${parts[1].trim()} ${parts[0].trim()}` : s;
+}
+
+/** A calling log label is "Member — Calling"; either side may be blank. */
+function splitCallingLabel(label: string): { who: string; calling: string } {
+  const i = label.indexOf(' — ');
+  return i === -1 ? { who: personName(label), calling: '' } : { who: personName(label.slice(0, i)), calling: label.slice(i + 3).trim() };
+}
+
+/** One plain sentence for a calling status change, e.g. "Alex Sample was set apart as Ward Clerk". */
+function callingSentence(label: string, from: string, to: string): string {
+  const { who, calling } = splitCallingLabel(label);
+  const person = who || (calling ? `The ${calling} calling` : 'A calling');
+  const as = calling && who ? ` as ${calling}` : '';
+  switch (to) {
+    case '4. Called & accepted':
+    case '5. Call & accepted, handle in class/quorum': return `${person} accepted the call${as}`;
+    case '6. Sustained': return `${person} was sustained${as}`;
+    case '7. Set apart': return `${person} was set apart${as}`;
+    case '3.5 With stake': return `${person}${as ? ` (${calling})` : ''} is now with the stake`;
+    case '14. Declined': return `${person} declined the call${as}`;
+    case '11. Need to thank at pulpit': return `${person} was released${as} and will be thanked at the pulpit`;
+    case '12. Released': return `${person} was released${as}`;
+    default: return `${person}${as ? ` (${calling})` : ''} moved from ${statusName(from).toLowerCase()} back to ${statusName(to).toLowerCase()}`;
+  }
+}
+
+function interviewName(type: string): string {
+  if (/youth/i.test(type)) return 'youth interview';
+  if (/temple|limited/i.test(type)) return 'temple recommend interview';
+  if (/setting apart/i.test(type)) return 'setting apart';
+  if (!type) return 'interview';
+  return /interview/i.test(type) ? type.toLowerCase() : `${type.toLowerCase()} interview`;
+}
+
+const BABY_SENTENCES: Record<string, string> = { Born: 'was born', Blessed: 'was blessed', Recorded: 'has a church record now' };
+const MISSIONARY_SENTENCES: Record<string, string> = {
+  'Candidate Completing Forms': 'started mission papers',
+  "Ready for Bishop's Action": 'has mission papers ready for the bishop',
+  'With the Stake President': 'has mission papers with the stake president',
+  'With Church Headquarters': 'has mission papers at Church headquarters',
+  'Assignment Made': 'received a mission call',
+  'Entered the MTC': 'entered the MTC',
+  'Entered the Mission Field': 'entered the mission field',
+  'Released from Mission Field': 'returned home from a mission',
+  'Postponed Mission Start Date': 'postponed their mission start date',
+  'On Leave': 'is on leave from their mission',
+  Canceled: 'is no longer planning to serve right now',
+};
+
+export interface WeeklyLine { key: string; text: string; when: string; by: string; rank: number }
 export interface WeeklyGroup { title: string; lines: WeeklyLine[] }
 
-/** Groups the week's activity into the dashboard card's sections, newest first, one line per change. */
+/** Groups the week's activity into the dashboard card's sections as plain sentences, one per change. */
 export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
   const sorted = [...rows].sort((a, b) => b.changed_at.localeCompare(a.changed_at));
   const seen = new Set<string>();
   const once = (key: string) => (seen.has(key) ? false : (seen.add(key), true));
-
-  // Callings: one sub-group per status reached (Set apart, Sustained, Released…).
-  const callingsByStatus = new Map<string, WeeklyLine[]>();
-  const interviews: WeeklyLine[] = [];
-  const ordinances: WeeklyLine[] = [];
-  const babies: WeeklyLine[] = [];
-  const missionaries: WeeklyLine[] = [];
-  const tasks: WeeklyLine[] = [];
+  const sections: Record<string, WeeklyLine[]> = {
+    Callings: [], Releases: [], Interviews: [], Ordinances: [], Babies: [], Missionaries: [], 'Action items done': [],
+  };
 
   for (const r of sorted) {
-    const base = { when: r.changed_at, by: r.changed_by };
+    const base = { when: r.changed_at, by: r.changed_by, rank: 0 };
     // Releases the LCR sync finds with no pipeline entry have no record id; key them by name.
     const rid = r.record_id || r.label;
     if (r.table_name === 'calling-pipeline' && r.field === 'status') {
       if (CALLING_COMPLETE.has(r.new_value)) continue;
       if (!CALLING_PROGRESS.has(r.new_value) && !CALLING_ACTION.has(r.old_value)) continue;
       if (!once(`c|${rid}|${r.new_value}`)) continue;
-      const list = callingsByStatus.get(r.new_value) || [];
-      list.push({ ...base, key: `c${rid}-${r.new_value}`, text: r.label, detail: r.old_value ? `from ${statusName(r.old_value)}` : undefined });
-      callingsByStatus.set(r.new_value, list);
+      const isRelease = r.detail === 'Release' || RELEASE_STATUSES.has(r.new_value) || RELEASE_STATUSES.has(r.old_value);
+      const rank = CALLING_GROUP_ORDER.indexOf(r.new_value);
+      sections[isRelease ? 'Releases' : 'Callings'].push({
+        ...base, rank: rank === -1 ? 99 : rank, key: `c${rid}-${r.new_value}`, text: callingSentence(r.label, r.old_value, r.new_value),
+      });
     } else if (r.table_name === 'interview-pipeline') {
       const done = r.field === 'status' ? INTERVIEW_DONE.has(r.new_value) && !INTERVIEW_DONE.has(r.old_value)
         : r.field === 'last_interview_datetime' && !!r.new_value && r.new_value.slice(0, 10) > r.old_value.slice(0, 10);
-      if (done && once(`i|${r.record_id}`)) interviews.push({ ...base, key: `i${r.record_id}`, text: r.label, detail: r.detail || undefined });
+      if (done && once(`i|${r.record_id}`)) {
+        sections.Interviews.push({ ...base, key: `i${r.record_id}`, text: `${personName(r.label)} had a ${interviewName(r.detail)}` });
+      }
     } else if (r.table_name === 'ordinances' && r.field === 'status') {
       if (ORDINANCE_DONE.has(r.new_value) && once(`o|${r.record_id}|${r.new_value}`)) {
-        ordinances.push({ ...base, key: `o${r.record_id}-${r.new_value}`, text: r.label, detail: [r.detail, r.new_value].filter(Boolean).join(': ') });
+        const what = r.detail ? r.detail.toLowerCase() : 'ordinance';
+        const text = r.new_value === 'Recorded'
+          ? `${personName(r.label)}’s ${what} was recorded`
+          : `${personName(r.label)} received the ${what}`;
+        sections.Ordinances.push({ ...base, key: `o${r.record_id}-${r.new_value}`, text });
       }
     } else if (r.table_name === 'babies' && r.field === 'status') {
-      if (once(`b|${r.record_id}|${r.new_value}`)) babies.push({ ...base, key: `b${r.record_id}-${r.new_value}`, text: r.label, detail: r.new_value });
+      if (once(`b|${r.record_id}|${r.new_value}`)) {
+        const name = personName(r.label) || 'A baby';
+        sections.Babies.push({ ...base, key: `b${r.record_id}-${r.new_value}`, text: `${name} ${BABY_SENTENCES[r.new_value] || `is now ${r.new_value.toLowerCase()}`}` });
+      }
     } else if (r.table_name === 'missionary-pipeline' && r.field === 'status') {
-      if (once(`m|${r.record_id}|${r.new_value}`)) missionaries.push({ ...base, key: `m${r.record_id}-${r.new_value}`, text: r.label, detail: statusName(r.new_value.replace(/^\d+-/, '')) });
+      if (once(`m|${r.record_id}|${r.new_value}`)) {
+        const status = r.new_value.replace(/^\d+-/, '');
+        sections.Missionaries.push({ ...base, key: `m${r.record_id}-${r.new_value}`, text: `${personName(r.label)} ${MISSIONARY_SENTENCES[status] || `is now ${status.toLowerCase()}`}` });
+      }
     } else if (r.table_name === 'tasks' && r.field === 'done') {
-      if (Number(r.new_value) === 1 && once(`t|${r.record_id}`)) tasks.push({ ...base, key: `t${r.record_id}`, text: r.label, detail: r.detail || undefined });
+      if (Number(r.new_value) === 1 && once(`t|${r.record_id}`)) {
+        sections['Action items done'].push({ ...base, key: `t${r.record_id}`, text: r.detail ? `${r.label} (${r.detail})` : r.label });
+      }
     }
   }
 
-  const groups: WeeklyGroup[] = [];
-  const orderIdx = (s: string) => { const i = CALLING_GROUP_ORDER.indexOf(s); return i === -1 ? 999 : i; };
-  for (const [status, lines] of [...callingsByStatus].sort((a, b) => orderIdx(a[0]) - orderIdx(b[0]))) {
-    groups.push({ title: statusName(status), lines });
-  }
-  if (interviews.length) groups.push({ title: 'Interviews completed', lines: interviews });
-  if (ordinances.length) groups.push({ title: 'Ordinances', lines: ordinances });
-  if (babies.length) groups.push({ title: 'Babies', lines: babies });
-  if (missionaries.length) groups.push({ title: 'Missionaries', lines: missionaries });
-  if (tasks.length) groups.push({ title: 'Action items done', lines: tasks });
-  return groups;
+  for (const k of ['Callings', 'Releases']) sections[k].sort((a, b) => a.rank - b.rank || b.when.localeCompare(a.when));
+  return Object.entries(sections).filter(([, lines]) => lines.length > 0).map(([title, lines]) => ({ title, lines }));
+}
+
+/** "Tue" — the weekday a change was made, for the card. */
+export function weekdayLabel(iso: string): string {
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { weekday: 'short' });
 }
 
 /** Start of the most recent Sunday before today (today's Sunday counts as this week, so on a Sunday it's a week ago), local time. */
