@@ -724,6 +724,8 @@ export interface ScheduleEntry {
   all_day?: number | null;
   /** Last day of a multi-day entry; null/empty = same day as `date`. */
   end_date?: string | null;
+  /** Optional ward member the appointment is with. */
+  ward_member_id?: number | null;
 }
 
 export interface PrayerOther {
