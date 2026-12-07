@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 7, 2026',
               items: [
+                'Phones: lists that used to scroll sideways (Calling Pipeline, All Callings, Member Needs, Users, Ward Members, Youth Activities and the rest) now show each row as a stacked card, with each value labeled. The schedule and tithing calendars show 1 or 3 days at a time on a phone instead of a whole week.',
                 'Sidebar: Ward Care is split into Callings, Interviews, Members, and Missionary & Covenant Path. A “Go to page…” box at the top finds any page as you type (Enter opens the first match). Pin your most-used pages to the top with the pin button next to each link; pins are saved to your account, so they follow you between phone and computer.',
                 'Schedule: Bishop Schedule, Counselor Schedule, Interview Booking, Tithing Declaration and Out of Town are now one Schedule link, with a tab for each. Old links and bookmarks still open the right tab.',
                 'Dashboard: This Past Week replaces Callings Needing Action. It lists what moved forward since last Sunday: callings by step reached (set apart, sustained, called and accepted, with the stake, declined) and releases (released, ready to thank), interviews completed, ordinances completed or recorded, baby and missionary status changes, and action items checked off. New entries and early discussion steps aren’t listed. Dashboard Settings can show who made each change.',

@@ -291,7 +291,7 @@ export default function AllCallings() {
 
       {(tab === 'lcr' || tab === 'notsetapart') && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="cards-sm w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50">
                 <SortHeader label="Member Name" sortKey="member" current={callingSortKey} asc={callingSortAsc} onSort={handleCallingSort} className="w-56" />
@@ -342,7 +342,7 @@ export default function AllCallings() {
 
       {tab === 'mwc' && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="cards-sm w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50">
                 <SortHeader label="Name" sortKey="name" current={mwcSortKey} asc={mwcSortAsc} onSort={handleMwcSort} />
@@ -384,7 +384,7 @@ export default function AllCallings() {
 
       {tab === 'unfilled' && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="cards-sm w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50">
                 <SortHeader label="Calling" sortKey="calling" current={unfilledSortKey} asc={unfilledSortAsc} onSort={handleUnfilledSort} />

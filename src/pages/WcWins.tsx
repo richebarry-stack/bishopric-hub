@@ -30,7 +30,7 @@ function WinsTable({ items, onEdit, onDelete, confirm }: {
   confirm: (message: string) => Promise<boolean>;
 }) {
   return (
-    <table className="w-full border-collapse bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <table className="cards-sm w-full border-collapse bg-white rounded-lg border border-gray-200 overflow-hidden">
       <thead>
         <tr className="bg-gray-50 border-b border-gray-200">
           <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-2 w-32">Date</th>

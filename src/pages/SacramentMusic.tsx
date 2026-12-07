@@ -176,7 +176,7 @@ export default function SacramentMusic() {
       </div>
 
       <div className="overflow-x-auto rounded-md border border-gray-200 bg-white">
-        <table className="min-w-[1080px] w-full text-sm border-collapse" aria-busy={busy}>
+        <table className="cards-sm min-w-[1080px] w-full text-sm border-collapse" aria-busy={busy}>
           <thead>
             <tr className="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">
               <th className="px-2 py-2 w-40 border-b border-gray-200">Sunday</th>

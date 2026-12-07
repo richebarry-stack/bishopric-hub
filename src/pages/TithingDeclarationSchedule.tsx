@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useIsPhone, dayStart, daysFrom } from '../lib/useIsPhone';
 import { useTable } from '../lib/useTable';
 import type { TithingDeclarationSlot, ScheduleEntry } from '../lib/api';
 import { parseCalendars } from '../lib/scheduleCalendars';
@@ -115,7 +116,11 @@ export default function TithingDeclarationSchedule() {
   const rowHeight = ROW_HEIGHT;
 
   const todayKey = toKey(new Date());
-  const weekDays = useMemo(() => getWeekDays(weekStart), [weekStart]);
+  // Phones show 1 or 3 days at a time instead of a 7-day grid that won't fit.
+  const isPhone = useIsPhone();
+  const [phoneDays, setPhoneDays] = useState<1 | 3>(3);
+  const [phoneStart, setPhoneStart] = useState(() => dayStart(weekStart.getTime() > Date.now() ? weekStart : new Date()));
+  const weekDays = useMemo(() => (isPhone ? daysFrom(phoneStart, phoneDays) : getWeekDays(weekStart)), [isPhone, phoneStart, phoneDays, weekStart]);
 
   const entriesByDate = useMemo(() => {
     const map = new Map<string, TithingDeclarationSlot[]>();
@@ -234,12 +239,14 @@ export default function TithingDeclarationSchedule() {
     }
   };
 
-  const goToday = () => setWeekStart(defaultWeekStart());
-  const goPrev = () => setWeekStart(w => startOfWeek(addWeeks(w, -1)));
-  const goNext = () => setWeekStart(w => startOfWeek(addWeeks(w, 1)));
+  const shiftPhone = (n: number) => setPhoneStart(d => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+  const goToday = () => { setWeekStart(defaultWeekStart()); setPhoneStart(dayStart(new Date())); };
+  const goPrev = () => (isPhone ? shiftPhone(-phoneDays) : setWeekStart(w => startOfWeek(addWeeks(w, -1))));
+  const goNext = () => (isPhone ? shiftPhone(phoneDays) : setWeekStart(w => startOfWeek(addWeeks(w, 1))));
 
   const jumpToMonth = (year: number, month: number) => {
     setWeekStart(startOfWeek(new Date(year, month, 1)));
+    setPhoneStart(new Date(year, month, 1));
     setMonthPicker(false);
   };
 
@@ -247,7 +254,7 @@ export default function TithingDeclarationSchedule() {
 
   const weekLabel = (() => {
     const first = weekDays[0];
-    const last = weekDays[6];
+    const last = weekDays[weekDays.length - 1];
     if (first.getMonth() === last.getMonth())
       return `${MONTH_NAMES[first.getMonth()]} ${first.getDate()}–${last.getDate()}, ${first.getFullYear()}`;
     if (first.getFullYear() === last.getFullYear())
@@ -262,12 +269,22 @@ export default function TithingDeclarationSchedule() {
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
         <h1 className="text-2xl font-bold text-gray-900">Tithing Declaration Slots</h1>
         <div className="flex items-center gap-2">
+          {isPhone && (
+            <div className="inline-flex rounded-md border border-gray-300 overflow-hidden" role="group" aria-label="Days shown">
+              {([1, 3] as const).map(n => (
+                <button key={n} type="button" onClick={() => setPhoneDays(n)} aria-pressed={phoneDays === n}
+                  className={`px-2.5 py-1.5 text-sm ${phoneDays === n ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-50'}`}>
+                  {n === 1 ? 'Day' : '3 days'}
+                </button>
+              ))}
+            </div>
+          )}
           <button onClick={goToday} className="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm hover:bg-gray-50">Today</button>
           <button onClick={goPrev} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">‹</button>
           <button onClick={goNext} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">›</button>
           <div className="relative">
             <button onClick={() => { setPickerYearView(weekStart.getFullYear()); setMonthPicker(!monthPicker); }}
-              className="font-semibold text-gray-800 text-sm px-2 py-1.5 hover:bg-gray-100 rounded-md min-w-[220px] text-center">
+              className="font-semibold text-gray-800 text-sm px-2 py-1.5 hover:bg-gray-100 rounded-md sm:min-w-[220px] text-center">
               {weekLabel}
             </button>
             {monthPicker && (
@@ -300,7 +317,7 @@ export default function TithingDeclarationSchedule() {
 
       {isLoading ? <p className="text-gray-400 text-sm">Loading...</p> : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto xl:overflow-visible">
-          <table className="w-full border-collapse text-xs" style={{ minWidth: 800 }}>
+          <table className="w-full border-collapse text-xs" style={{ minWidth: isPhone ? undefined : 800 }}>
             <thead className="sticky top-0 z-[15]">
               <tr className="bg-gray-50">
                 <th className="w-16 px-2 py-2 text-right text-gray-500 font-medium border-r border-gray-200 shadow-[inset_0_-1px_0_#e5e7eb] sticky left-0 bg-gray-50 z-20"></th>
@@ -430,7 +447,7 @@ export default function TithingDeclarationSchedule() {
             <ul className="divide-y divide-gray-100">
               {reservations.map(r => (
                 <li key={r.id} className="px-4 py-2 flex items-center justify-between gap-2 hover:bg-gray-50 cursor-pointer"
-                  onClick={() => { setWeekStart(startOfWeek(parseDateKey(r.date))); openEditor(r); }}>
+                  onClick={() => { setWeekStart(startOfWeek(parseDateKey(r.date))); setPhoneStart(parseDateKey(r.date)); openEditor(r); }}>
                   <div>
                     <span className="font-medium text-gray-800">{r.reserved_by}</span>
                     {r.reserved_contact && <span className="text-gray-400 text-sm ml-2">{r.reserved_contact}</span>}

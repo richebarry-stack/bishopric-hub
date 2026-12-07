@@ -49,3 +49,26 @@ body {
     display: none !important;
   }
 }
+
+/* Phone cards: a table marked .cards-sm becomes a stack of rows below 768px wide, each cell
+   on its own line with its column name in front (data-label, filled in by useTableCardLabels).
+   Plain (unlayered) CSS so it wins over the cells' Tailwind padding and alignment. */
+@media (max-width: 767px) {
+  table.cards-sm { display: block; width: 100%; min-width: 0 !important; table-layout: auto !important; }
+  table.cards-sm > thead { display: none; }
+  table.cards-sm > tbody { display: block; }
+  table.cards-sm > tbody > tr { display: block; padding: 0.625rem 0.75rem; border-bottom: 1px solid #e5e7eb; }
+  table.cards-sm > tbody > tr:last-child { border-bottom: 0; }
+  table.cards-sm > tbody > tr > td:not(.hidden) {
+    display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: 0.5rem; align-items: baseline;
+    width: auto !important; max-width: none !important; padding: 0.125rem 0 !important; border: 0 !important;
+    text-align: left !important; white-space: normal !important; position: static !important;
+  }
+  table.cards-sm > tbody > tr > td[data-label]::before {
+    content: attr(data-label); font-size: 12px; font-weight: 600; color: #4b5563;
+  }
+  /* Cells with no column name (actions, checkboxes, group headings) take the full width. */
+  table.cards-sm > tbody > tr > td:not([data-label]):not(.hidden) { display: block; }
+  table.cards-sm > tbody > tr > td:empty { display: none; }
+  table.cards-sm > tbody > tr:has(> td[data-full]) { background: #f9fafb; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+}

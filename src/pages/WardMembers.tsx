@@ -262,7 +262,7 @@ function MemberSection({ title, members, onToggleActive, onDelete, onToggleExclu
         {title} <span className="font-normal normal-case text-gray-400">({members.length})</span>
       </h2>
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <table className="w-full text-sm">
+        <table className="cards-sm w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
               <SortHeader label="Name" sortKey="name" current={sortKey} asc={sortAsc} onSort={onSort} />

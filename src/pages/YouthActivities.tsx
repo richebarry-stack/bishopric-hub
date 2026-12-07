@@ -367,7 +367,7 @@ function AllGroupsTable({ rows, isPast, readOnly, onEdit, onEditCell, onDelete, 
 
   return (
     <div className="overflow-x-auto rounded-lg border border-gray-200">
-      <table className="min-w-full bg-white text-sm">
+      <table className="cards-sm min-w-full bg-white text-sm">
         <thead className={isPast ? 'bg-gray-100' : 'bg-blue-50'}>
           <tr>
             <th className="px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-gray-500 whitespace-nowrap">Date</th>
@@ -453,7 +453,7 @@ function GroupTable({ rows, groupKey, isPast, readOnly, onEdit, onDeleteGroup, c
 
   return (
     <div className="overflow-x-auto rounded-lg border border-gray-200">
-      <table className="min-w-full bg-white text-sm">
+      <table className="cards-sm min-w-full bg-white text-sm">
         <thead className={isPast ? 'bg-gray-100' : 'bg-blue-50'}>
           <tr>
             <th className="px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-gray-500 whitespace-nowrap">Date</th>

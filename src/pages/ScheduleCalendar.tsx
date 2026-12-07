@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
+import { useIsPhone, dayStart, daysFrom } from '../lib/useIsPhone';
 import { useNavigate } from 'react-router-dom';
 import { useTable } from '../lib/useTable';
 import type { ScheduleEntry, ScheduleCalendar as ScheduleCalendarName, TithingDeclarationSlot, WardMember } from '../lib/api';
@@ -262,13 +263,17 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
   const rowHeight = ROW_HEIGHT;
 
   const todayKey = toKey(new Date());
-  const weekDays = useMemo(() => getWeekDays(weekStart), [weekStart]);
+  // Phones show 1 or 3 days at a time instead of a 7-day grid that won't fit.
+  const isPhone = useIsPhone();
+  const [phoneDays, setPhoneDays] = useState<1 | 3>(3);
+  const [phoneStart, setPhoneStart] = useState(() => dayStart(weekStart.getTime() > Date.now() ? weekStart : new Date()));
+  const weekDays = useMemo(() => (isPhone ? daysFrom(phoneStart, phoneDays) : getWeekDays(weekStart)), [isPhone, phoneStart, phoneDays, weekStart]);
 
   // All-day and multi-day entries go in the row above the time grid, on each day they cover.
   const spanningByDate = useMemo(() => {
     const map = new Map<string, ScheduleEntry[]>();
     const first = toKey(weekDays[0]);
-    const last = toKey(weekDays[6]);
+    const last = toKey(weekDays[weekDays.length - 1]);
     for (const e of rows) {
       if (!isSpanningEntry(e)) continue;
       const from = e.date.slice(0, 10) > first ? e.date.slice(0, 10) : first;
@@ -568,13 +573,15 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
     setEditing(null);
   };
 
-  const goToday = () => setWeekStart(defaultWeekStart());
-  const goPrev = () => setWeekStart(w => startOfWeek(addWeeks(w, -1)));
-  const goNext = () => setWeekStart(w => startOfWeek(addWeeks(w, 1)));
+  const shiftPhone = (n: number) => setPhoneStart(d => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+  const goToday = () => { setWeekStart(defaultWeekStart()); setPhoneStart(dayStart(new Date())); };
+  const goPrev = () => (isPhone ? shiftPhone(-phoneDays) : setWeekStart(w => startOfWeek(addWeeks(w, -1))));
+  const goNext = () => (isPhone ? shiftPhone(phoneDays) : setWeekStart(w => startOfWeek(addWeeks(w, 1))));
 
   const jumpToMonth = (year: number, month: number) => {
     const d = new Date(year, month, 1);
     setWeekStart(startOfWeek(d));
+    setPhoneStart(d);
     setMonthPicker(false);
   };
 
@@ -583,7 +590,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
 
   const weekLabel = (() => {
     const first = weekDays[0];
-    const last = weekDays[6];
+    const last = weekDays[weekDays.length - 1];
     if (first.getMonth() === last.getMonth())
       return `${MONTH_NAMES[first.getMonth()]} ${first.getDate()}–${last.getDate()}, ${first.getFullYear()}`;
     if (first.getFullYear() === last.getFullYear())
@@ -607,12 +614,22 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
         <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
         <div className="flex items-center gap-2 flex-wrap">
           <CalendarSubscribe />
+          {isPhone && (
+            <div className="inline-flex rounded-md border border-gray-300 overflow-hidden" role="group" aria-label="Days shown">
+              {([1, 3] as const).map(n => (
+                <button key={n} type="button" onClick={() => setPhoneDays(n)} aria-pressed={phoneDays === n}
+                  className={`px-2.5 py-1.5 text-sm ${phoneDays === n ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-50'}`}>
+                  {n === 1 ? 'Day' : '3 days'}
+                </button>
+              ))}
+            </div>
+          )}
           <button onClick={goToday} className="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm hover:bg-gray-50">Today</button>
           <button onClick={goPrev} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">‹</button>
           <button onClick={goNext} className="border border-gray-300 text-gray-700 px-2 py-1.5 rounded-md text-sm hover:bg-gray-50">›</button>
           <div className="relative">
             <button onClick={() => { setPickerYearView(weekStart.getFullYear()); setMonthPicker(!monthPicker); }}
-              className="font-semibold text-gray-800 text-sm px-2 py-1.5 hover:bg-gray-100 rounded-md min-w-[220px] text-center">
+              className="font-semibold text-gray-800 text-sm px-2 py-1.5 hover:bg-gray-100 rounded-md sm:min-w-[220px] text-center">
               {weekLabel}
             </button>
             {monthPicker && (
@@ -668,7 +685,7 @@ export default function ScheduleCalendar({ availableCalendars, title, subtitle }
           style={{
             cursor: dragState?.type === 'move' ? 'grabbing' : dragState?.type === 'resize' ? 's-resize' : 'default',
           }}>
-          <table className="w-full border-collapse text-xs" style={{ minWidth: 800 }}>
+          <table className="w-full border-collapse text-xs" style={{ minWidth: isPhone ? undefined : 800 }}>
             <thead className="sticky top-0 z-[15]">
               <tr className="bg-gray-50">
                 <th className="w-16 px-2 py-2 text-right text-gray-500 font-medium border-r border-gray-200 shadow-[inset_0_-1px_0_#e5e7eb] sticky left-0 bg-gray-50 z-20"></th>

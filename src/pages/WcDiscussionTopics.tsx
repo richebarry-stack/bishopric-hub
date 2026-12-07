@@ -361,7 +361,7 @@ export default function WcDiscussionTopics() {
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-            <table className="w-full text-sm" style={{ tableLayout: 'fixed' }}>
+            <table className="cards-sm w-full text-sm" style={{ tableLayout: 'fixed' }}>
               <colgroup>
                 {isAdmin && <col style={{ width: 28 }} />}
                 <col style={{ width: 144 }} />

@@ -36,7 +36,7 @@ function PipelineMissionaries({ rows, canEdit, onRemove }: {
       <p className="px-3 py-1.5 text-xs text-gray-500 bg-gray-50 border-b border-gray-100">
         From the <Link to="/missionary-pipeline" className="text-blue-600 hover:underline">Missionary Pipeline</Link>: preparing to serve, until they enter the MTC.
       </p>
-      <table className="w-full text-sm">
+      <table className="cards-sm w-full text-sm">
         <tbody>
           {rows.map(m => (
             <tr key={m.id} className="border-b border-gray-50 last:border-b-0">
@@ -68,7 +68,7 @@ function NeedTable({ rows, onEdit, onDelete, onTogglePray }: {
 }) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="cards-sm w-full text-sm">
         <thead>
           <tr className="border-b border-gray-100 bg-gray-50">
             <th className="px-3 py-2 text-gray-400 font-medium text-center w-8" title="Pray for">🙏</th>
