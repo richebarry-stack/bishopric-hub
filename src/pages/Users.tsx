@@ -303,7 +303,7 @@ export default function Users() {
             <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-bold">{regRequests.length}</span>
             <h2 className="font-semibold text-sm text-amber-800">Pending Access Requests</h2>
           </div>
-          <table className="w-full text-sm">
+          <table className="cards-sm w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50">
                 <th className="text-left px-3 py-2 font-medium text-gray-600">Name</th>
@@ -389,7 +389,7 @@ export default function Users() {
                   <h2 className="font-semibold text-sm">{HUB_LABELS[hub] || hub}</h2>
                   <p className="text-xs opacity-75">{GROUP_DESCRIPTIONS[hub]}</p>
                 </div>
-                <table className="w-full text-sm">
+                <table className="cards-sm w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-100 bg-gray-50">
                       <th className="text-left px-3 py-2 font-medium text-gray-600">Name</th>

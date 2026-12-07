@@ -273,7 +273,7 @@ export default function YcMeetings() {
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-            <table className="w-full text-sm" style={{ minWidth: 720, tableLayout: 'fixed' }}>
+            <table className="cards-sm w-full text-sm" style={{ minWidth: 720, tableLayout: 'fixed' }}>
               <colgroup>
                 <col style={{ width: 160 }} /><col /><col /><col />
               </colgroup>

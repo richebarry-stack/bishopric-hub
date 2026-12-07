@@ -903,7 +903,7 @@ function Table({ rows, onEdit, onDelete, onAdvance, assignees, initialSort = 'me
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="cards-sm w-full text-sm">
         <thead>
           <tr className="border-b border-gray-100 bg-gray-50">
             <Th col="member" label="Member" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} />

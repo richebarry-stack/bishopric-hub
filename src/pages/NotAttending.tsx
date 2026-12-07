@@ -129,7 +129,7 @@ ${section('Nobody attending', nobody)}${section('Some attending', some)}
               <div key={title} className="mb-6">
                 <h2 className="text-sm text-gray-700 font-semibold mb-2">{title} ({list.length})</h2>
                 <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="cards-sm w-full text-sm">
                     <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
                       <tr>
                         <th className="text-left px-3 py-2 font-medium">Household</th>

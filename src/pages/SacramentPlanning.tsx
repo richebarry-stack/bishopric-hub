@@ -411,7 +411,7 @@ function TableSection<T extends { id: number }>({
     <div>
       <div className={`text-xs font-bold uppercase tracking-widest px-1 py-2 ${accent ?? 'text-gray-400'}`}>{label}</div>
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto mb-4">
-        <table className="w-full text-sm">
+        <table className="cards-sm w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
               {columns.map(c => <th key={c.key} className="text-left px-3 py-2 font-medium text-gray-600">{c.label}</th>)}

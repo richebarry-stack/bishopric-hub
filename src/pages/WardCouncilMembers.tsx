@@ -145,7 +145,7 @@ export default function WardCouncilMembers() {
         <p className="text-sm text-gray-400 text-center py-8">No ward council members yet.</p>
       ) : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="cards-sm w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-emerald-50">
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Name</th>

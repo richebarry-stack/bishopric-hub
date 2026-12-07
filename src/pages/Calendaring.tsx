@@ -65,7 +65,7 @@ function EventTable({ rows, onEdit, onDelete, defaultSortKey, defaultAsc, readOn
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="cards-sm w-full text-sm">
         <thead>
           <tr className="border-b border-gray-100 bg-gray-50">
             <Th col="name" label="Event" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} />

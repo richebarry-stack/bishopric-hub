@@ -51,7 +51,7 @@ export default function Welfare() {
 
   const table = (list: WelfareCase[]) => (
     <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="cards-sm w-full text-sm">
         <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
           <tr>
             <th className="text-left px-3 py-2 font-medium">Member / household</th>

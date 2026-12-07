@@ -138,7 +138,7 @@ export default function MissionaryPipeline() {
                 <div className="bg-white rounded-lg border border-gray-200 border-dashed p-3 text-center text-gray-400 text-sm">No missionaries</div>
               ) : (
                 <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="cards-sm w-full text-sm">
                     <thead>
                       <tr className="border-b border-gray-100 bg-gray-50">
                         <SortHeader label="Who"           sortKey="who"           current={sortKey} dir={sortDir} onSort={handleSort} />
