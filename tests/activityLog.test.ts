@@ -40,3 +40,27 @@ test('the week starts last Sunday (a week back on a Sunday)', () => {
   assert.equal(sinceLastSunday(new Date(2026, 11, 7, 9)).getDate(), 6);   // Monday → Sun Dec 6
   assert.equal(sinceLastSunday(new Date(2026, 11, 13, 9)).getDate(), 6);  // Sunday → previous Sunday
 });
+
+test('LCR changes get their own section, except ones the hub already shows', () => {
+  const lcr = (over: Partial<ActivityRow>) => row({ changed_by: 'LCR sync', detail: '', old_value: '', ...over });
+  const groups = summarizeWeek([
+    row({ label: 'Sample, Alex — Ward Clerk', old_value: '4. Called & accepted', new_value: '6. Sustained' }),
+    lcr({ table_name: 'lcr-calling', record_id: 7, label: 'Sample, Alexander — Ward Clerk', field: 'calling', new_value: 'sustained' }),
+    lcr({ table_name: 'lcr-calling', record_id: 8, label: 'Doe, Pat — Primary Teacher Custom Calling', field: 'calling', new_value: 'sustained, set apart' }),
+    lcr({ table_name: 'lcr-calling', record_id: 9, label: 'Roe, Kim — Nursery Leader', field: 'calling', new_value: 'released' }),
+    lcr({ table_name: 'lcr-ordinance', record_id: 10, label: 'Sam Young', field: 'ordinance', new_value: 'Deacon' }),
+    lcr({ table_name: 'lcr-ordinance', record_id: 11, label: 'Lee Elm', field: 'ordinance', new_value: 'Elder' }),
+    lcr({ table_name: 'lcr-missionary', record_id: 12, label: 'Oak, Jo', field: 'status', new_value: 'Assignment Made' }),
+    lcr({ table_name: 'lcr-move', label: 'Sam and Jo Parker (from Riverside Ward, Nov 2)', field: 'move', new_value: 'move_in' }),
+  ]);
+  assert.deepEqual(groups.map(g => g.title), ['Callings', 'Updated in LCR']);
+  assert.equal(groups[0].lines[0].inLcr, true);
+  assert.deepEqual(groups[1].lines.map(l => l.text), [
+    'Pat Doe was sustained and set apart as Primary Teacher',
+    'Kim Roe was released as Nursery Leader',
+    'Sam Young was ordained a deacon',
+    'Lee Elm was ordained an elder',
+    'Jo Oak received a mission call',
+    'Sam and Jo Parker moved in (from Riverside Ward, Nov 2)',
+  ]);
+});
