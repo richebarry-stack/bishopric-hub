@@ -565,7 +565,9 @@ export default function Dashboard() {
                           <li key={l.key} className={`${FONT_SIZE_CLASS[cfg.callings.fontSize]} text-gray-800 break-words leading-snug`}>
                             {l.text}
                             <span className="text-xs text-gray-500 whitespace-nowrap">
-                              {' '}· {weekdayLabel(l.when)}{cfg.callings.showStatusBadge && l.by ? `, by ${l.by}` : ''}
+                              {' '}· {weekdayLabel(l.when)}
+                              {cfg.callings.showStatusBadge && l.by && !(l.inLcr && l.by === 'LCR sync') ? `, by ${l.by}` : ''}
+                              {l.inLcr ? ', in the hub and LCR' : ''}
                             </span>
                           </li>
                         ))}

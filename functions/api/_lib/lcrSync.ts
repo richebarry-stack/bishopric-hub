@@ -388,6 +388,12 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     // Diffed against the previous member_callings mirror before it's replaced.
     // Skipped when there's no previous mirror, so a first sync doesn't list everyone.
     const lcrChanged: { name: string; calling: string; action: string }[] = [];
+    const lcrActivity: ActivityRow[] = [];
+    const logLcrCalling = (memberId: number, name: string, calling: string, action: string) => {
+      lcrChanged.push({ name, calling, action });
+      lcrActivity.push({ table_name: 'lcr-calling', record_id: memberId, label: `${name} — ${calling.trim()}`, detail: '',
+        field: 'calling', old_value: '', new_value: action, changed_at: now, changed_by: 'LCR sync' });
+    };
     const prevMirror = (await db.prepare('SELECT ward_member_id, calling, set_apart FROM member_callings').all<{ ward_member_id: number; calling: string; set_apart: number }>()).results;
     if (prevMirror.length > 0) {
       const people = (await db.prepare('SELECT id, first_name, last_name FROM ward_members').all<{ id: number; first_name: string; last_name: string }>()).results;
@@ -402,13 +408,15 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
         nowKeys.add(key);
         const before = prev.get(key);
         const name = nameOf.get(member.id) || row.person;
-        if (!before) lcrChanged.push({ name, calling: row.calling, action: row.set_apart ? 'sustained, set apart' : 'sustained' });
-        else if (row.set_apart && !before.set_apart) lcrChanged.push({ name, calling: row.calling, action: 'set apart' });
+        if (!before) logLcrCalling(member.id, name, row.calling, row.set_apart ? 'sustained, set apart' : 'sustained');
+        else if (row.set_apart && !before.set_apart) logLcrCalling(member.id, name, row.calling, 'set apart');
       }
       for (const [key, r] of prev) {
-        if (!nowKeys.has(key)) lcrChanged.push({ name: nameOf.get(r.ward_member_id) || 'Unknown member', calling: r.calling, action: 'released' });
+        if (!nowKeys.has(key)) logLcrCalling(r.ward_member_id, nameOf.get(r.ward_member_id) || 'Unknown member', r.calling, 'released');
       }
     }
+    // For the Dashboard's "This Past Week" LCR section.
+    await logActivity(db, lcrActivity);
 
     // Full read-only mirror of every filled calling LCR reports (not just
     // tracked ones) for the Ward Members "all callings" display — wholesale
@@ -511,6 +519,11 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     const changed: { name: string; section: string; action: string }[] = [];
     const unmatched: string[] = [];
     let created = 0, updated = 0;
+    const activity: ActivityRow[] = [];
+    const logMissionary = (id: number, name: string, from: string, to: string) => activity.push({
+      table_name: 'lcr-missionary', record_id: id, label: name, detail: '', field: 'status',
+      old_value: from, new_value: to, changed_at: now, changed_by: 'LCR sync',
+    });
 
     for (const row of rows) {
       const targetStatus = SECTION_TO_STATUS[row.section];
@@ -540,6 +553,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
             .bind(...Object.values(updates), now, existing.id));
           updated++;
           changed.push({ name: legalName, section: row.section, action: 'updated' });
+          if (updates.status) logMissionary(existing.id, legalName, existing.status, targetStatus);
         }
       } else if (!isTerminal) {
         stmts.push(db.prepare(
@@ -547,10 +561,12 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
         ).bind(legalName, targetStatus, member.id, row.mission, reportDate, row.mission_end, null, '', '', '', now, now));
         created++;
         changed.push({ name: legalName, section: row.section, action: 'created' });
+        logMissionary(0, legalName, '', targetStatus);
       }
     }
 
     if (stmts.length > 0) await db.batch(stmts);
+    await logActivity(db, activity);
     return json({ ok: true, created, updated, changed, unmatched });
   }
 
@@ -684,6 +700,10 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       }
     }
     for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));
+    await logActivity(db, fresh.map(e => ({
+      table_name: 'lcr-move', record_id: 0, label: e.text, detail: '', field: 'move',
+      old_value: '', new_value: e.kind, changed_at: now, changed_by: 'LCR sync',
+    })));
     return json({ ok: true, added, meeting_date: meetingDate });
   }
 
@@ -819,6 +839,12 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     const changed: string[] = [];
     const ambiguous: string[] = [];
     let updated = 0;
+    // Ordinances newly showing in LCR, for the Dashboard's "This Past Week" LCR section.
+    const activity: ActivityRow[] = [];
+    const logOrdinance = (m: OrdMember, ordinance: string) => activity.push({
+      table_name: 'lcr-ordinance', record_id: m.id, label: `${m.first_name} ${m.last_name}`.trim(), detail: '', field: 'ordinance',
+      old_value: '', new_value: ordinance, changed_at: now, changed_by: 'LCR sync',
+    });
     const describe = (label: string, flag: number | null, date: string | null) =>
       flag === null ? `${label} unknown` : flag ? `${label}${date ? ` ${date}` : ''}` : `not ${label.toLowerCase()}`;
 
@@ -871,6 +897,10 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       if (!m.ordinances_synced_at) {
         parts.push('first ordinance record from LCR');
       } else {
+        if (!m.baptized && next.baptized) logOrdinance(m, 'Baptism');
+        if (next.priesthood_office && next.priesthood_office !== m.priesthood_office) logOrdinance(m, next.priesthood_office);
+        if (!m.endowed && next.endowed) logOrdinance(m, 'Endowment');
+        if (!m.sealed_to_spouse && next.sealed_to_spouse) logOrdinance(m, 'Sealing');
         const has = (...ks: string[]) => ks.some(k => (diff as string[]).includes(k));
         if (has('baptized', 'baptism_date')) parts.push(`${describe('Baptized', m.baptized, m.baptism_date)} → ${describe('Baptized', next.baptized, next.baptism_date)}`);
         if (has('priesthood_office', 'ordination_date')) parts.push(`${m.priesthood_office || 'no office'} → ${next.priesthood_office || 'no office'}`);
@@ -884,6 +914,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       changed.push(`${m.first_name} ${m.last_name} (${parts.join('; ')})`);
     }
     for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));
+    await logActivity(db, activity);
     return json({ ok: true, matched: byMember.size, updated, changed, unmatched, ambiguous });
   }
 

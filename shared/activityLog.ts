@@ -1,8 +1,11 @@
 // Activity log: what users (and the hub's syncs) changed, for the Bishopric Dashboard's
 // "This Past Week" card. Only progress worth reporting is recorded — status changes on
 // the records below, plus interview dates and action items being checked off. New
-// records aren't logged; the card is about things moving forward.
+// records aren't logged; the card is about things moving forward. The LCR sync also
+// logs what changed in LCR itself (lcr-calling, lcr-ordinance, lcr-missionary, lcr-move
+// rows; see lcrSync.ts), shown in its own section.
 import { stripBold } from './text';
+import { normCallingKey, stripCustomCalling } from './callingNames';
 
 export interface ActivityRow {
   table_name: string;   // API table name, e.g. 'calling-pipeline'
@@ -142,19 +145,74 @@ const MISSIONARY_SENTENCES: Record<string, string> = {
   Canceled: 'is no longer planning to serve right now',
 };
 
-export interface WeeklyLine { key: string; text: string; when: string; by: string; rank: number }
+export interface WeeklyLine {
+  key: string; text: string; when: string; by: string; rank: number;
+  /** Also showed up in LCR this week, so it was updated in both places. */
+  inLcr?: boolean;
+}
 export interface WeeklyGroup { title: string; lines: WeeklyLine[] }
 
-/** Groups the week's activity into the dashboard card's sections as plain sentences, one per change. */
+/** Title of the section listing changes the LCR sync found. */
+export const LCR_SECTION = 'Updated in LCR';
+
+/** Lowercase surname, for matching a hub record to an LCR change ("Sample, Alex" or "Alex Sample"). */
+function surnameKey(raw: string): string {
+  const s = stripBold(raw).trim();
+  const last = s.includes(',') ? s.split(',')[0] : s.split(/\s+/).pop() || '';
+  return last.toLowerCase().replace(/[^a-z]/g, '');
+}
+/** Two calling names are the same if one contains the other ("Primary Teacher" / "Primary Teacher CTR 5"). */
+function sameCalling(a: string, b: string): boolean {
+  const x = normCallingKey(a), y = normCallingKey(b);
+  return !!x && !!y && (x === y || x.includes(y) || y.includes(x));
+}
+
+/** Hub calling statuses each LCR calling change lines up with. */
+const LCR_CALLING_MATCH: Record<string, string[]> = {
+  sustained: ['6. Sustained'],
+  'set apart': ['7. Set apart'],
+  'sustained, set apart': ['6. Sustained', '7. Set apart'],
+  released: ['11. Need to thank at pulpit', '12. Released'],
+};
+const LCR_CALLING_TEXT: Record<string, string> = {
+  sustained: 'was sustained as', 'set apart': 'was set apart as', 'sustained, set apart': 'was sustained and set apart as', released: 'was released as',
+};
+const LCR_CALLING_RANK: Record<string, number> = { 'sustained, set apart': 0, 'set apart': 1, sustained: 2, released: 3 };
+
+function ordinanceSentence(who: string, ordinance: string): string {
+  switch (ordinance) {
+    case 'Baptism': return `${who} was baptized`;
+    case 'Endowment': return `${who} received the temple endowment`;
+    case 'Sealing': return `${who} was sealed to their spouse`;
+    default: return `${who} was ordained ${/^[aeiou]/i.test(ordinance) ? 'an' : 'a'} ${ordinance.toLowerCase()}`;
+  }
+}
+
+/** "Sam and Jo Parker (from Riverside Ward, Nov 2)" → "Sam and Jo Parker moved in (from Riverside Ward, Nov 2)". */
+function moveSentence(text: string, kind: string): string {
+  const verb = kind === 'move_in' ? 'moved in' : 'moved out';
+  const i = text.indexOf(' (');
+  return i === -1 ? `${text} ${verb}` : `${text.slice(0, i)} ${verb}${text.slice(i)}`;
+}
+
+interface HubMatch { line: WeeklyLine; kind: string; surname: string; calling: string; value: string }
+
+/**
+ * Groups the week's activity into the dashboard card's sections as plain sentences, one per change.
+ * Changes the LCR sync found (lcr-* rows) get their own section, except ones the hub already
+ * lists — those hub lines are marked as updated in LCR too instead.
+ */
 export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
   const sorted = [...rows].sort((a, b) => b.changed_at.localeCompare(a.changed_at));
   const seen = new Set<string>();
   const once = (key: string) => (seen.has(key) ? false : (seen.add(key), true));
   const sections: Record<string, WeeklyLine[]> = {
-    Callings: [], Releases: [], Interviews: [], Ordinances: [], Babies: [], Missionaries: [], 'Action items done': [],
+    Callings: [], Releases: [], Interviews: [], Ordinances: [], Babies: [], Missionaries: [], 'Action items done': [], [LCR_SECTION]: [],
   };
+  const hub: HubMatch[] = [];
 
   for (const r of sorted) {
+    if (r.table_name.startsWith('lcr-')) continue;
     const base = { when: r.changed_at, by: r.changed_by, rank: 0 };
     // Releases the LCR sync finds with no pipeline entry have no record id; key them by name.
     const rid = r.record_id || r.label;
@@ -164,9 +222,9 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
       if (!once(`c|${rid}|${r.new_value}`)) continue;
       const isRelease = r.detail === 'Release' || RELEASE_STATUSES.has(r.new_value) || RELEASE_STATUSES.has(r.old_value);
       const rank = CALLING_GROUP_ORDER.indexOf(r.new_value);
-      sections[isRelease ? 'Releases' : 'Callings'].push({
-        ...base, rank: rank === -1 ? 99 : rank, key: `c${rid}-${r.new_value}`, text: callingSentence(r.label, r.old_value, r.new_value),
-      });
+      const line = { ...base, rank: rank === -1 ? 99 : rank, key: `c${rid}-${r.new_value}`, text: callingSentence(r.label, r.old_value, r.new_value) };
+      sections[isRelease ? 'Releases' : 'Callings'].push(line);
+      hub.push({ line, kind: 'calling', surname: surnameKey(r.label.split(' — ')[0]), calling: splitCallingLabel(r.label).calling, value: r.new_value });
     } else if (r.table_name === 'interview-pipeline') {
       const done = r.field === 'status' ? INTERVIEW_DONE.has(r.new_value) && !INTERVIEW_DONE.has(r.old_value)
         : r.field === 'last_interview_datetime' && !!r.new_value && r.new_value.slice(0, 10) > r.old_value.slice(0, 10);
@@ -179,7 +237,9 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
         const text = r.new_value === 'Recorded'
           ? `${personName(r.label)}’s ${what} was recorded`
           : `${personName(r.label)} received the ${what}`;
-        sections.Ordinances.push({ ...base, key: `o${r.record_id}-${r.new_value}`, text });
+        const line = { ...base, key: `o${r.record_id}-${r.new_value}`, text };
+        sections.Ordinances.push(line);
+        hub.push({ line, kind: 'ordinance', surname: surnameKey(r.label), calling: '', value: r.detail.toLowerCase() });
       }
     } else if (r.table_name === 'babies' && r.field === 'status') {
       if (once(`b|${r.record_id}|${r.new_value}`)) {
@@ -189,7 +249,9 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
     } else if (r.table_name === 'missionary-pipeline' && r.field === 'status') {
       if (once(`m|${r.record_id}|${r.new_value}`)) {
         const status = r.new_value.replace(/^\d+-/, '');
-        sections.Missionaries.push({ ...base, key: `m${r.record_id}-${r.new_value}`, text: `${personName(r.label)} ${MISSIONARY_SENTENCES[status] || `is now ${status.toLowerCase()}`}` });
+        const line = { ...base, key: `m${r.record_id}-${r.new_value}`, text: `${personName(r.label)} ${MISSIONARY_SENTENCES[status] || `is now ${status.toLowerCase()}`}` };
+        sections.Missionaries.push(line);
+        hub.push({ line, kind: 'missionary', surname: surnameKey(r.label), calling: '', value: status });
       }
     } else if (r.table_name === 'tasks' && r.field === 'done') {
       if (Number(r.new_value) === 1 && once(`t|${r.record_id}`)) {
@@ -198,7 +260,42 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
     }
   }
 
-  for (const k of ['Callings', 'Releases']) sections[k].sort((a, b) => a.rank - b.rank || b.when.localeCompare(a.when));
+  // LCR changes: a hub line for the same person and change is marked instead of repeated.
+  const markHub = (match: (h: HubMatch) => boolean) => {
+    const hits = hub.filter(match);
+    for (const h of hits) h.line.inLcr = true;
+    return hits.length > 0;
+  };
+  for (const r of sorted) {
+    if (!r.table_name.startsWith('lcr-')) continue;
+    const base = { when: r.changed_at, by: '', rank: 0 };
+    if (!once(`${r.table_name}|${r.record_id}|${r.label}|${r.new_value}`)) continue;
+    if (r.table_name === 'lcr-calling') {
+      const { who, calling } = splitCallingLabel(r.label);
+      const statuses = LCR_CALLING_MATCH[r.new_value] || [];
+      const surname = surnameKey(r.label.split(' — ')[0]);
+      if (markHub(h => h.kind === 'calling' && h.surname === surname && sameCalling(h.calling, calling) && statuses.includes(h.value))) continue;
+      sections[LCR_SECTION].push({
+        ...base, rank: LCR_CALLING_RANK[r.new_value] ?? 3, key: `lc${r.record_id}-${calling}-${r.new_value}`,
+        text: `${who} ${LCR_CALLING_TEXT[r.new_value] || 'had a calling change:'} ${stripCustomCalling(calling)}`,
+      });
+    } else if (r.table_name === 'lcr-ordinance') {
+      const surname = surnameKey(r.label);
+      if (markHub(h => h.kind === 'ordinance' && h.surname === surname && h.value === r.new_value.toLowerCase())) continue;
+      sections[LCR_SECTION].push({ ...base, rank: 10, key: `lo${r.record_id}-${r.new_value}`, text: ordinanceSentence(personName(r.label), r.new_value) });
+    } else if (r.table_name === 'lcr-missionary') {
+      const surname = surnameKey(r.label);
+      if (markHub(h => h.kind === 'missionary' && h.surname === surname && h.value === r.new_value)) continue;
+      sections[LCR_SECTION].push({
+        ...base, rank: 20, key: `lm${r.record_id}-${r.label}-${r.new_value}`,
+        text: `${personName(r.label)} ${MISSIONARY_SENTENCES[r.new_value] || `is now ${r.new_value.toLowerCase()}`}`,
+      });
+    } else if (r.table_name === 'lcr-move') {
+      sections[LCR_SECTION].push({ ...base, rank: r.new_value === 'move_in' ? 30 : 31, key: `lv-${r.new_value}-${r.label}`, text: moveSentence(r.label, r.new_value) });
+    }
+  }
+
+  for (const k of ['Callings', 'Releases', LCR_SECTION]) sections[k].sort((a, b) => a.rank - b.rank || b.when.localeCompare(a.when));
   return Object.entries(sections).filter(([, lines]) => lines.length > 0).map(([title, lines]) => ({ title, lines }));
 }
 
