@@ -552,7 +552,6 @@ export default function Dashboard() {
                 <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
                   This Past Week ({weekCount}) <span className="normal-case tracking-normal font-normal">since {weekStart.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
                 </span>
-                <Link to="/calling-pipeline" className="text-xs text-blue-400 hover:text-blue-600">↗</Link>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
                 {weekGroups.length === 0
