@@ -808,6 +808,12 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
               address_street1, address_street2, address_city, address_state, address_postal, phone
        FROM ward_members WHERE active = 1`
     ).all<OrdMember>()).results;
+    // LCR marks a member as a returned missionary as soon as they enter the MTC, so
+    // anyone the missionary pipeline shows as still serving isn't counted as returned.
+    const serving = new Set((await db.prepare(
+      `SELECT ward_member_id FROM missionary_pipeline
+       WHERE ward_member_id IS NOT NULL AND status IN ('Entered the MTC', 'Entered the Mission Field', 'On Leave')`
+    ).all<{ ward_member_id: number }>()).results.map(r => r.ward_member_id));
 
     const lastNameOf = (n: string) => (n.split(',')[0] || '').trim().toLowerCase();
     const findMember = (r: OrdRow): OrdMember | null => {
@@ -872,7 +878,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
         ...(r.head_of_house !== undefined ? {
           head_of_house: (r.head_of_house || '').trim() || null,
           household_position: (r.household_position || '').trim() || null,
-          returned_missionary: r.returned_missionary ? 1 : 0,
+          returned_missionary: r.returned_missionary && !serving.has(m.id) ? 1 : 0,
         } : {}),
       };
       // Address and phone (for the Not Attending Classes list) are kept up to date too,

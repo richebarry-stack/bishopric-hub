@@ -238,6 +238,27 @@ test('ordinance sync: every member counted as updated is named in the change lis
   assert.ok(res.data.changed.includes('Cal New (first ordinance record from LCR)'));
 });
 
+test("ordinance sync: LCR's returned-missionary flag is ignored while the member is still serving", async () => {
+  const api = createApi();
+  const u = api.addUser({ hub: 'both', role: 'admin' });
+  api.DB.raw.prepare(`INSERT INTO ward_members (id, first_name, last_name, active, birth_date, returned_missionary, ordinances_synced_at)
+    VALUES (501, 'Jon', 'Out', 1, '2007-03-03', 0, '2026-01-01'), (502, 'Ray', 'Home', 1, '2000-04-04', 0, '2026-01-01')`).run();
+  api.DB.raw.prepare(`INSERT INTO missionary_pipeline (who, status, ward_member_id, created_at, updated_at)
+    VALUES ('Out, Jon', 'Entered the MTC', 501, '2026-01-01', '2026-01-01'), ('Home, Ray', 'Released from Mission Field', 502, '2026-01-01', '2026-01-01')`).run();
+  const row = (name: string, birth: string) => ({
+    name, full_name: null, birth_date: birth, baptized: true, baptism_date: null, priesthood_office: null, ordination_date: null,
+    endowed: false, endowment_date: null, sealed_to_spouse: false, sealing_date: null,
+    head_of_house: name, household_position: 'Head of Household', spouse_name: null, returned_missionary: true,
+  });
+  const res = await api.call('POST', '/api/ward-members/sync-ordinances', { user: u, body: { rows: [row('Out, Jon', '2007-03-03'), row('Home, Ray', '2000-04-04')] } });
+  assert.equal(res.status, 200);
+  const rm = (id: number) => api.DB.raw.prepare('SELECT returned_missionary FROM ward_members WHERE id = ?').get(id)!.returned_missionary;
+  assert.equal(rm(501), 0);
+  assert.equal(rm(502), 1);
+  assert.ok(!res.data.changed.some((c: string) => c.startsWith('Jon Out') && c.includes('returned missionary')));
+  assert.ok(res.data.changed.some((c: string) => c.startsWith('Ray Home') && c.includes('now a returned missionary')));
+});
+
 test('class attendance: sync keeps the latest date and the list is Bishopric hub only', async () => {
   const api = createApi();
   const u = api.addUser({ hub: 'both' });
