@@ -1,6 +1,7 @@
 import { handbookOrganization } from '../../../shared/callingGroups';
 import { normCallingKey } from '../../../shared/callingNames';
 import { type RosterMember, type RosterMemberNames, matchRosterMember, matchRosterMemberExact, splitLastFirstCased, stripBold, toLastFirst } from '../nameMatch';
+import { SERVING_MISSIONARIES_SQL } from '../../../shared/missionaryStatus';
 import { buildMoveEntries, alreadyListed, type MovedInRow, type MovedOutRow } from '../../../shared/lcrMoves';
 import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 import { syncBishopricRotationNames } from '../jobs';
@@ -810,10 +811,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     ).all<OrdMember>()).results;
     // LCR marks a member as a returned missionary as soon as they enter the MTC, so
     // anyone the missionary pipeline shows as still serving isn't counted as returned.
-    const serving = new Set((await db.prepare(
-      `SELECT ward_member_id FROM missionary_pipeline
-       WHERE ward_member_id IS NOT NULL AND status IN ('Entered the MTC', 'Entered the Mission Field', 'On Leave')`
-    ).all<{ ward_member_id: number }>()).results.map(r => r.ward_member_id));
+    const serving = new Set((await db.prepare(SERVING_MISSIONARIES_SQL).all<{ ward_member_id: number }>()).results.map(r => r.ward_member_id));
 
     const lastNameOf = (n: string) => (n.split(',')[0] || '').trim().toLowerCase();
     const findMember = (r: OrdRow): OrdMember | null => {

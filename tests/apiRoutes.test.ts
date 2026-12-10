@@ -392,6 +392,26 @@ test('youth interviews: in June anyone 18 or older is removed and not added back
   assert.deepEqual(names(), ['Test, Summer']);
 });
 
+test('youth interviews: serving missionaries and Melchizedek Priesthood holders come off any time', async () => {
+  const { syncYouthInterviews } = await import('../functions/api/jobs');
+  const api = createApi();
+  const db = api.DB as unknown as Parameters<typeof syncYouthInterviews>[0];
+  const add = (first: string) => Number(api.DB.raw.prepare(
+    "INSERT INTO ward_members (first_name, last_name, active, birth_date, priesthood_office) VALUES (?, 'Test', 1, '2009-01-10', 'Priest')").run(first).lastInsertRowid);
+  const mtc = add('Mtc');
+  const elder = add('Elder');
+  add('Stays');
+  await syncYouthInterviews(db, new Date(2026, 11, 1, 12));
+  const names = () => (api.DB.raw.prepare("SELECT member FROM interview_pipeline WHERE type_of_interview LIKE 'Youth%' ORDER BY member").all() as { member: string }[]).map(r => r.member);
+  assert.deepEqual(names(), ['Test, Elder', 'Test, Mtc', 'Test, Stays']);
+  api.DB.raw.prepare("INSERT INTO missionary_pipeline (who, status, ward_member_id, created_at, updated_at) VALUES ('Test, Mtc', 'Entered the MTC', ?, '', '')").run(mtc);
+  api.DB.raw.prepare("UPDATE ward_members SET priesthood_office = 'Elder' WHERE id = ?").run(elder);
+  await syncYouthInterviews(db, new Date(2026, 11, 10, 12));
+  assert.deepEqual(names(), ['Test, Stays']);
+  await syncYouthInterviews(db, new Date(2026, 11, 11, 12));
+  assert.deepEqual(names(), ['Test, Stays']);
+});
+
 test('music sheet sync: token required, fills blanks only', async () => {
   const api = createApi();
   const admin = api.addUser({ role: 'admin' });

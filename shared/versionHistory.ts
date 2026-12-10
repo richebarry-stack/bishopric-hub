@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 10, 2026',
               items: [
+                'Youth Interviews: a youth comes off the list as soon as they receive the Melchizedek Priesthood, or the Missionary Pipeline shows them serving (Entered the MTC, Entered the Mission Field or On Leave), instead of waiting for the June cleanup. They aren’t added back.',
                 'Fixed: Youth Interviews no longer counts other appointments as interviews just because they name the youth. Titles about a setting apart, temple trip, open house, farewell, homecoming, baptism, confirmation, blessing, ordination, mission call, wedding, sealing, funeral, birthday, graduation, dinner or party are skipped, unless the title also says interview, recommend or PPI.',
                 'Dashboard: removed the ↗ link at the top right of This Past Week. It went to the Calling Pipeline, left over from when the card was Callings Needing Action.',
                 'Automation (LCR sync history): returned-missionary changes are listed under Missionary status (as “Returned missionary changed”) instead of under Ordinances, and no longer count toward “Ordinances: N updated”. Past syncs show it this way too.',
