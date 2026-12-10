@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 9, 2026',
+              items: [
+                'Fixed: the LCR sync no longer marks a missionary as a returned missionary as soon as they enter the MTC. LCR sets its flag at the start of a mission, so the hub ignores it while the Missionary Pipeline shows them serving (Entered the MTC, Entered the Mission Field or On Leave). They become a returned missionary once they’re released.',
+              ],
+            },
+            {
               date: 'Dec 8, 2026',
               items: [
                 'Dashboard: This Past Week has a new Updated in LCR section summarizing what the LCR sync found changed in LCR: anyone sustained, set apart or released ward-wide (including callings the hub doesn’t track), move-ins and move-outs, missionary status changes, and baptisms, priesthood ordinations, endowments and sealings recorded. Anything the hub already lists isn’t repeated; that line says “in the hub and LCR” instead. Starts with the next LCR sync.',
