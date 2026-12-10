@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 10, 2026',
               items: [
+                'Dashboard: removed the ↗ link at the top right of This Past Week. It went to the Calling Pipeline, left over from when the card was Callings Needing Action.',
                 'Automation (LCR sync history): returned-missionary changes are listed under Missionary status (as “Returned missionary changed”) instead of under Ordinances, and no longer count toward “Ordinances: N updated”. Past syncs show it this way too.',
               ],
             },
