@@ -4,6 +4,8 @@
 
 import { ROTATION_FIELDS, roleHolder, type RotationPeople } from '../../shared/bishopricRotation';
 import { planYouthScheduleSync, type YouthNameFields } from '../../shared/youthScheduleSync';
+import { SERVING_MISSIONARIES_SQL } from '../../shared/missionaryStatus';
+import { officeRank } from '../../shared/covenantPath';
 import { getAppTimeZone, localNow } from './_lib/core';
 import type { ActivityRow } from '../../shared/activityLog';
 
@@ -165,13 +167,14 @@ function computeYouthAge(birthDate: string, now: Date): number | null {
  * bishopric reassigns to the counselor for the 12-15 group's alternate interview.
  * Adopts a matching unlinked legacy row by name if one exists, otherwise creates a
  * new one. Never touches status/dates/assigned_to on already-existing rows.
- * In June, removes the row of anyone 18 or older; an 18-year-old never gets a new row. */
+ * In June, removes the row of anyone 18 or older; an 18-year-old never gets a new row.
+ * Missionaries who are serving and Melchizedek Priesthood holders are removed any time. */
 export async function syncYouthInterviews(db: D1Database, now = new Date()): Promise<JobResult> {
   const nowIso = now.toISOString();
 
   const membersResult = await db.prepare(
-    "SELECT id, last_name, first_name, birth_date FROM ward_members WHERE active = 1 AND birth_date IS NOT NULL AND birth_date != ''"
-  ).all<{ id: number; last_name: string; first_name: string; birth_date: string }>();
+    "SELECT id, last_name, first_name, birth_date, priesthood_office FROM ward_members WHERE active = 1 AND birth_date IS NOT NULL AND birth_date != ''"
+  ).all<{ id: number; last_name: string; first_name: string; birth_date: string; priesthood_office: string | null }>();
 
   const existingResult = await db.prepare(
     "SELECT id, ward_member_id, member, type_of_interview FROM interview_pipeline WHERE type_of_interview IN ('Youth 12-15', 'Youth 16-17')"
@@ -205,6 +208,11 @@ export async function syncYouthInterviews(db: D1Database, now = new Date()): Pro
     }
   }
 
+  // Anyone the Missionary Pipeline shows as serving (MTC, mission field, on leave), or
+  // who has received the Melchizedek Priesthood, leaves the youth list right away
+  // instead of waiting for June, and isn't added back.
+  const serving = new Set((await db.prepare(SERVING_MISSIONARIES_SQL).all<{ ward_member_id: number }>()).results.map(r => r.ward_member_id));
+
   for (const wm of membersResult.results) {
     const age = computeYouthAge(wm.birth_date, now);
     if (age === null || age < 12) continue;
@@ -213,6 +221,16 @@ export async function syncYouthInterviews(db: D1Database, now = new Date()): Pro
 
     const linkedRow = linkedByWardMemberId.get(wm.id);
     if (linkedRow && removedIds.has(linkedRow.id)) continue;
+    const leaving = serving.has(wm.id) ? 'serving a mission'
+      : officeRank(wm.priesthood_office) === 4 ? 'Melchizedek Priesthood' : null;
+    if (leaving) {
+      if (linkedRow) {
+        stmts.push(db.prepare('DELETE FROM interview_pipeline WHERE id = ?').bind(linkedRow.id));
+        changes.push(`${linkedRow.member}: removed (${leaving})`);
+        removedIds.add(linkedRow.id);
+      }
+      continue;
+    }
     if (linkedRow) {
       if (linkedRow.type_of_interview !== type || linkedRow.member !== legalName) {
         stmts.push(db.prepare('UPDATE interview_pipeline SET type_of_interview = ?, member = ?, updated_at = ? WHERE id = ?').bind(type, legalName, nowIso, linkedRow.id));
