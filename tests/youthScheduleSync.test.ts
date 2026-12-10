@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planYouthScheduleSync, titleNamesMember } from '../shared/youthScheduleSync';
+import { isInterviewTitle, planYouthScheduleSync, titleNamesMember } from '../shared/youthScheduleSync';
 
 const eva = { first_name: 'Alex', last_name: 'Sample' };
 const members = new Map([[202, eva]]);
@@ -36,4 +36,17 @@ test('Last never moves back, Unavailable entries are ignored', () => {
 test('the picked With person counts even when the title has no name', () => {
   const u = planYouthScheduleSync([row()], members, [{ date: '2026-12-06', title: 'Recommend', ward_member_id: 202 }, { date: '2026-12-05', title: 'Other', ward_member_id: 999 }], '2026-12-07');
   assert.deepEqual(u, [{ id: 98, last_interview_datetime: '2026-12-06' }]);
+});
+
+test('appointments for other events are not interviews', () => {
+  assert.equal(isInterviewTitle('Alex Sample setting apart'), false);
+  assert.equal(isInterviewTitle('Alex Sample Temple Trip'), false);
+  assert.equal(isInterviewTitle('Alex Sample farewell'), false);
+  assert.equal(isInterviewTitle('Alex Sample'), true);
+  assert.equal(isInterviewTitle('Interview: Alex Sample (6 month)'), true);
+  assert.equal(isInterviewTitle('Alex Sample baptism recommend'), true);
+  assert.equal(isInterviewTitle('Alex Sample patriarchal blessing interview'), true);
+  const u = planYouthScheduleSync([row({ last_interview_datetime: '2026-11-01' })], members,
+    [{ date: '2026-12-06', title: 'Alex Sample setting apart' }, { date: '2026-12-05', title: 'Open house', ward_member_id: 202 }], '2026-12-07');
+  assert.deepEqual(u, []);
 });
