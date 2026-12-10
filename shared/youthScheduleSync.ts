@@ -3,7 +3,8 @@
 // youth's interview. A future one fills Next interview (the youth shows Scheduled);
 // once its date passes it becomes Last interview (Up to date) and Next is cleared.
 // Last only ever moves forward. Group titles ("3 Sample children recommends") name no
-// one person, so they're skipped, as are Unavailable entries.
+// one person, so they're skipped, as are Unavailable entries and titles naming another
+// kind of appointment (setting apart, temple trip, open house…; see isInterviewTitle).
 
 export interface YouthNameFields {
   first_name: string;
@@ -52,6 +53,24 @@ export function titleNamesMember(title: string, m: YouthNameFields): boolean {
   return nameVariants(m).some(v => t.includes(v));
 }
 
+// Titles naming another kind of appointment (a setting apart, temple trip, open house…)
+// aren't interviews, even when they name the youth or pick them as the With person.
+// A title that also says interview, recommend or PPI still counts.
+const INTERVIEW_WORDS = [' interview', ' interviews', ' recommend', ' recommends', ' ppi', ' ppis'];
+const EVENT_WORDS = [
+  ' setting apart ', ' set apart ', ' temple trip ', ' open house ', ' farewell ', ' homecoming ',
+  ' baptism ', ' baptismal ', ' confirmation ', ' blessing ', ' ordination ', ' ordained ',
+  ' mission call ', ' call opening ', ' wedding ', ' sealing ', ' funeral ', ' birthday ',
+  ' graduation ', ' dinner ', ' party ',
+];
+
+/** False when the title names some other kind of appointment rather than an interview. */
+export function isInterviewTitle(title: string): boolean {
+  const t = words(title);
+  if (INTERVIEW_WORDS.some(w => t.includes(`${w} `))) return true;
+  return !EVENT_WORDS.some(w => t.includes(w));
+}
+
 export interface YouthInterviewUpdate {
   id: number;
   last_interview_datetime?: string;
@@ -65,7 +84,7 @@ export function planYouthScheduleSync(
   entries: CalendarEntryLite[],
   today: string,
 ): YouthInterviewUpdate[] {
-  const usable = entries.filter(e => e.kind !== 'unavailable' && e.date);
+  const usable = entries.filter(e => e.kind !== 'unavailable' && e.date && isInterviewTitle(e.title || ''));
   const updates: YouthInterviewUpdate[] = [];
   for (const row of rows) {
     const m = row.ward_member_id ? members.get(row.ward_member_id) : undefined;
