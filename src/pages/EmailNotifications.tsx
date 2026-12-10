@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, type LcrSyncRun, type MailerRun } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useConfirm } from '../components/ConfirmDialog';
+import { splitOrdinanceChanges } from '../../shared/ordinanceChanges';
 
 const WEEKDAYS = [
   { value: 'Sun', label: 'Sunday' }, { value: 'Mon', label: 'Monday' }, { value: 'Tue', label: 'Tuesday' },
@@ -106,6 +107,9 @@ function countsText(parts: [number | null | undefined, string][], unmatched = 0)
 function SyncRunDetails({ run, unmatchedUsers }: { run: LcrSyncRun; unmatchedUsers: string[] }) {
   const n = (json: string | null | undefined) => parseNames(json ?? null);
   type Section = { title: string; summary: string; lists: [string, string[]][] };
+  // Returned-missionary changes come in with the ordinance report but belong with missionaries.
+  const ord = splitOrdinanceChanges(n(run.ordinances_changed));
+  const ordinancesUpdated = run.ordinances_updated == null ? null : Math.max(0, run.ordinances_updated - ord.missionaryOnly);
   const allSections: Section[] = [
     { title: 'Roster', summary: countsText([[run.roster_created, 'created'], [run.roster_filled, 'filled in'], [n(run.roster_missing).length, 'missing from LCR']]),
       lists: [['Created', n(run.roster_created_names)], ['Filled in', n(run.roster_filled_names)], ['Missing from LCR roster', n(run.roster_missing)]] },
@@ -116,9 +120,9 @@ function SyncRunDetails({ run, unmatchedUsers }: { run: LcrSyncRun; unmatchedUse
     { title: 'Callings', summary: countsText([[run.callings_created, 'created'], [run.callings_updated, 'updated'], [run.callings_released, 'released']], n(run.callings_unmatched).length),
       lists: [['Calling Pipeline entries changed', parseChanged(run.callings_changed, 'calling')], ['All calling changes in LCR', parseChanged(run.callings_lcr_changed, 'calling')], ['Unmatched callings', n(run.callings_unmatched)]] },
     { title: 'Missionary status', summary: countsText([[run.missionary_created, 'created'], [run.missionary_updated, 'updated']], n(run.missionary_unmatched).length),
-      lists: [['Missionary status changed', parseChanged(run.missionary_changed, 'section')], ['Unmatched missionaries', n(run.missionary_unmatched)]] },
-    { title: 'Ordinances', summary: countsText([[run.ordinances_updated, 'updated']], n(run.ordinances_unmatched).length),
-      lists: [['Ordinances changed', n(run.ordinances_changed)], ['Unmatched ordinance rows', n(run.ordinances_unmatched)]] },
+      lists: [['Missionary status changed', parseChanged(run.missionary_changed, 'section')], ['Returned missionary changed', ord.returnedMissionary], ['Unmatched missionaries', n(run.missionary_unmatched)]] },
+    { title: 'Ordinances', summary: countsText([[ordinancesUpdated, 'updated']], n(run.ordinances_unmatched).length),
+      lists: [['Ordinances changed', ord.ordinances], ['Unmatched ordinance rows', n(run.ordinances_unmatched)]] },
     { title: 'Class attendance', summary: countsText([], n(run.attendance_unmatched).length),
       lists: [['Unmatched attendance names', n(run.attendance_unmatched)]] },
     { title: 'Moves', summary: n(run.moves_added).length > 0 ? `${n(run.moves_added).length} added to the bishopric meeting` : '',

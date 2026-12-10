@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 10, 2026',
+              items: [
+                'Automation (LCR sync history): returned-missionary changes are listed under Missionary status (as “Returned missionary changed”) instead of under Ordinances, and no longer count toward “Ordinances: N updated”. Past syncs show it this way too.',
+              ],
+            },
+            {
               date: 'Dec 9, 2026',
               items: [
                 'Fixed: the LCR sync no longer marks a missionary as a returned missionary as soon as they enter the MTC. LCR sets its flag at the start of a mission, so the hub ignores it while the Missionary Pipeline shows them serving (Entered the MTC, Entered the Mission Field or On Leave). They become a returned missionary once they’re released.',
