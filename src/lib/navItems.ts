@@ -126,7 +126,7 @@ export const BH_NAV_CATEGORIES: { label: string; items: BhNavItem[] }[] = [
       { path: '/current-bishopric-meeting', label: 'Current Bishopric Meeting', icon: 'ti-clipboard-text', keywords: 'agenda' },
       { path: '/bishopric-meetings',   label: 'Bishopric Meeting Planning', icon: 'ti-users'       },
       { path: '/assignments',          label: 'Bishopric Assignments',  icon: 'ti-list-check'      },
-      { path: '/bishop-schedule',      label: 'Schedule',               icon: 'ti-calendar-time', keywords: 'bishop counselor calendar appointments interview booking tithing declaration out of town' },
+      { path: '/bishop-schedule',      label: 'Bishopric Schedule',     icon: 'ti-calendar-time', keywords: 'bishop counselor calendar appointments interview booking tithing declaration out of town' },
       { path: '/tasks',                label: 'Action Items',           icon: 'ti-checklist', keywords: 'tasks to-do' },
     ],
   },
