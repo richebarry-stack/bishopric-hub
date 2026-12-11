@@ -10,6 +10,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
               items: [
                 'Sidebar: the Schedule link is now called Bishopric Schedule.',
                 'Sidebar: new order. Sacrament Meeting: Current Sacrament Meeting, Speakers & Prayers, Sacrament Planning, Sacrament Music, Speaking Invitations. Bishopric: Current Bishopric Meeting, Bishopric Schedule, Action Items, Bishopric Meeting Planning, Bishopric Assignments. Interviews: Adult Temple Interviews first.',
+                'Not Attending Classes: “None since …” and the note at the top now go back to the earliest attendance the hub has, which is Apr 2026 for now. When LCR’s own history window moves forward, the hub doesn’t forget the earlier months.',
                 'Not Attending Classes: anyone 9 or older who isn’t baptized is marked “(not a member)” next to their name. Younger unbaptized children aren’t marked.',
                 'Not Attending Classes: missionaries out serving (Entered the MTC, Entered the Mission Field or On Leave in the Missionary Pipeline) are left off the list.',
                 'Youth Interviews: a youth comes off the list as soon as they receive the Melchizedek Priesthood, or the Missionary Pipeline shows them serving (Entered the MTC, Entered the Mission Field or On Leave), instead of waiting for the June cleanup. They aren’t added back.',

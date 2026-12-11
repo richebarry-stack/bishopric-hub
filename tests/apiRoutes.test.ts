@@ -282,6 +282,10 @@ test('class attendance: sync keeps the latest date and the list is Bishopric hub
   assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: wc })).status, 403);
   assert.equal((await api.call('POST', '/api/ward-members/sync-class-attendance', { user: u, body: { rows: [] } })).status, 400);
 
+  // A later sync whose LCR window starts later keeps the earliest start the hub has seen.
+  await api.call('POST', '/api/ward-members/sync-class-attendance', { user: u, body: { window_from: '2026-07-01', rows: [{ name: 'Doe, Ann', gender: 'F', last_present: null }] } });
+  assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: u })).data.window_from, '2026-04-01');
+
   // A missionary out serving isn't counted as not attending.
   const ben = api.DB.raw.prepare("SELECT id FROM ward_members WHERE first_name = 'Ben'").get()!.id;
   api.DB.raw.prepare("INSERT INTO missionary_pipeline (who, status, ward_member_id, created_at, updated_at) VALUES ('Roe, Ben', 'Entered the Mission Field', ?, '', '')").run(ben);

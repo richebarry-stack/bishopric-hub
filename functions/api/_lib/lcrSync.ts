@@ -740,10 +740,18 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     }
     // Members no longer on any class roll (moved, or removed from classes) drop off the list.
     stmts.push(db.prepare(`UPDATE ward_members SET class_roll_synced_at = NULL WHERE class_roll_synced_at IS NOT NULL AND class_roll_synced_at <> ?`).bind(now));
+    // Last-present dates are never moved back, so the hub's record reaches back to the
+    // earliest window any sync covered, even after LCR's own window moves forward.
+    let earliestFrom = windowFrom;
+    try {
+      const prev = await db.prepare("SELECT value FROM ui_settings WHERE key = 'class_attendance_sync'").first<{ value: string }>();
+      const prevFrom = prev ? (JSON.parse(prev.value) as { window_from?: string | null }).window_from : null;
+      if (prevFrom && (!earliestFrom || prevFrom < earliestFrom)) earliestFrom = prevFrom;
+    } catch { /* keep this sync's window */ }
     stmts.push(db.prepare(
       `INSERT INTO ui_settings (key, value, updated_at) VALUES ('class_attendance_sync', ?, ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
-    ).bind(JSON.stringify({ window_from: windowFrom, synced_at: now }), now));
+    ).bind(JSON.stringify({ window_from: earliestFrom, synced_at: now }), now));
     for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));
     return json({ ok: true, matched: seen.size, unmatched });
   }

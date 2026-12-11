@@ -112,7 +112,7 @@ ${section('Nobody attending', nobody)}${section('Some attending', some)}
           <p className="text-xs text-amber-700 mb-1">Current-quarter attendance is probably not fully entered in LCR yet, so a household may be here that has come recently.</p>
           <p className="text-xs text-gray-500 mb-4">
             From LCR’s Class and Quorum Attendance{data.synced_at ? `, last synced ${fmtDate(data.synced_at)}` : ''}.
-            {data.window_from ? ` LCR keeps attendance back to ${fmtMonth(data.window_from)}.` : ''} Only people on the class and quorum rolls count.
+            {data.window_from ? ` Attendance is known back to ${fmtMonth(data.window_from)}; the hub keeps each person’s latest date even after LCR’s own history moves past it.` : ''} Only people on the class and quorum rolls count.
           </p>
         </>
       )}
