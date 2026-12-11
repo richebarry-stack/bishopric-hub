@@ -20,6 +20,8 @@ export interface AttendanceMember {
   class_last_present?: string | null;
   class_roll_synced_at?: string | null;
   out_of_ward?: number | null;
+  birth_date?: string | null;
+  baptized?: number | null;
 }
 
 export interface NotAttendingHousehold {
@@ -27,7 +29,8 @@ export interface NotAttendingHousehold {
   /** LCR's head of house, "Last, First". */
   name: string;
   /** Everyone in the household on the class rolls, head first: preferred first name, plus the
-   *  last name when it differs from the household's. */
+   *  last name when it differs from the household's, and "(not a member)" for anyone 9 or
+   *  older who isn't baptized. */
   members: string[];
   /** Those not present since the quarter began, and those who were. */
   absent: string[];
@@ -59,7 +62,16 @@ export function quarterLabel(start: string): string {
   return `${names[m - 1]}–${names[m + 1]} ${y}`;
 }
 
-export function buildNotAttending(members: AttendanceMember[], since: string): NotAttendingHousehold[] {
+/** Not baptized and 9 or older on `today` (younger unbaptized children are children of record). */
+export function isNonMember(m: AttendanceMember, today: string): boolean {
+  if (m.baptized !== 0 || !m.birth_date || !/^\d{4}-\d{2}-\d{2}/.test(m.birth_date)) return false;
+  const [y, mo, d] = m.birth_date.slice(0, 10).split('-').map(Number);
+  const [ty, tmo, td] = today.split('-').map(Number);
+  const age = ty - y - (tmo < mo || (tmo === mo && td < d) ? 1 : 0);
+  return age >= 9;
+}
+
+export function buildNotAttending(members: AttendanceMember[], since: string, today?: string): NotAttendingHousehold[] {
   const onRolls = members.filter(m => m.class_roll_synced_at && !m.out_of_ward);
   const groups = new Map<string, AttendanceMember[]>();
   for (const m of onRolls) {
@@ -75,7 +87,8 @@ export function buildNotAttending(members: AttendanceMember[], since: string): N
     const label = (m: AttendanceMember) => {
       const first = (m.preferred_first_name || m.first_name).trim();
       const last = (m.preferred_last_name || m.last_name).trim();
-      return last.toLowerCase() === surname ? first : `${first} ${last}`;
+      const name = last.toLowerCase() === surname ? first : `${first} ${last}`;
+      return today && isNonMember(m, today) ? `${name} (not a member)` : name;
     };
     const sorted = [...list].sort((a, b) => rank(a) - rank(b) || a.first_name.localeCompare(b.first_name));
     const absentList = sorted.filter(m => !attended(m));

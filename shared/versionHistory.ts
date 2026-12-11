@@ -10,6 +10,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
               items: [
                 'Sidebar: the Schedule link is now called Bishopric Schedule.',
                 'Sidebar: new order. Sacrament Meeting: Current Sacrament Meeting, Speakers & Prayers, Sacrament Planning, Sacrament Music, Speaking Invitations. Bishopric: Current Bishopric Meeting, Bishopric Schedule, Action Items, Bishopric Meeting Planning, Bishopric Assignments. Interviews: Adult Temple Interviews first.',
+                'Not Attending Classes: anyone 9 or older who isn’t baptized is marked “(not a member)” next to their name. Younger unbaptized children aren’t marked.',
                 'Not Attending Classes: missionaries out serving (Entered the MTC, Entered the Mission Field or On Leave in the Missionary Pipeline) are left off the list.',
                 'Youth Interviews: a youth comes off the list as soon as they receive the Melchizedek Priesthood, or the Missionary Pipeline shows them serving (Entered the MTC, Entered the Mission Field or On Leave), instead of waiting for the June cleanup. They aren’t added back.',
                 'Fixed: Youth Interviews no longer counts other appointments as interviews just because they name the youth. Titles about a setting apart, temple trip, open house, farewell, homecoming, baptism, confirmation, blessing, ordination, mission call, wedding, sealing, funeral, birthday, graduation, dinner or party are skipped, unless the title also says interview, recommend or PPI.',

@@ -15,7 +15,7 @@ export async function handleReports(ctx: Ctx, session: Session): Promise<Respons
     const { results } = await db.prepare(
       `SELECT id, first_name, last_name, preferred_first_name, preferred_last_name, head_of_house, household_position,
               address_street1, address_street2, address_city, address_state, address_postal, phone,
-              class_last_present, class_roll_synced_at, out_of_ward
+              class_last_present, class_roll_synced_at, out_of_ward, birth_date, baptized
        FROM ward_members WHERE active = 1`
     ).all<AttendanceMember>();
     // Missionaries out serving (MTC, mission field, on leave) aren't expected in class.
@@ -23,7 +23,7 @@ export async function handleReports(ctx: Ctx, session: Session): Promise<Respons
     const status = await db.prepare("SELECT value FROM ui_settings WHERE key = 'class_attendance_sync'").first<{ value: string }>();
     let sync: { window_from: string | null; synced_at: string | null } = { window_from: null, synced_at: null };
     try { if (status) sync = JSON.parse(status.value); } catch { /* keep defaults */ }
-    return json({ today, since, window_from: sync.window_from, synced_at: sync.synced_at, households: buildNotAttending(results.filter(m => !serving.has(m.id)), since) });
+    return json({ today, since, window_from: sync.window_from, synced_at: sync.synced_at, households: buildNotAttending(results.filter(m => !serving.has(m.id)), since, today) });
   }
   return null;
 }

@@ -66,3 +66,13 @@ test('phone falls back to the spouse, never to a child', () => {
   ], '2026-07-01');
   assert.equal(list2[0].phone, '555-0123');
 });
+
+test('anyone 9 or older who is not baptized is noted as not a member', () => {
+  const head = 'Ray, Tom';
+  const list = buildNotAttending([
+    m('Tom', 'Ray', { head_of_house: head, household_position: 'Primary Household Contact', baptized: 0, birth_date: '1980-02-02' }),
+    m('Liz', 'Ray', { head_of_house: head, household_position: 'Daughter', baptized: 0, birth_date: '2020-02-02' }),
+    m('Ann', 'Ray', { head_of_house: head, household_position: 'Daughter', baptized: 1, birth_date: '2010-02-02' }),
+  ], '2026-07-01', '2026-12-10');
+  assert.deepEqual(list[0].members, ['Tom (not a member)', 'Ann', 'Liz']);
+});
