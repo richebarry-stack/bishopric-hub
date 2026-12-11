@@ -460,6 +460,8 @@ export interface BishopricAgendaItem {
   updated_at: string;
   updated_by: string | null;
   created_by: string | null;
+  /** When the item was first added; copies from last week keep the original time. */
+  created_at: string | null;
 }
 
 export interface BishopricMoveItem {

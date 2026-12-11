@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 11, 2026',
               items: [
+                'Current Bishopric Meeting: each agenda item shows the date and time it was first added, next to who added it. Items copied from last week keep their original date, so a long-running item shows when it first came up. Items added before today use the best record the hub has.',
                 'Sacrament Music: when the music spreadsheet says “, organist” or “, chorister” after a name, the hub keeps just the name, so the sacrament agenda no longer shows those words. This works for the automatic sheet sync and for pasting.',
               ],
             },

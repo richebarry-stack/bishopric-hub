@@ -17,6 +17,13 @@ function formatDate(d: string): string {
   });
 }
 
+// Stored times are ISO ("2026-12-06T15:28:32.804Z") or SQLite UTC ("2026-12-06 14:00:38").
+function formatAddedAt(t: string): string {
+  const d = new Date(t.includes('T') ? t : t.replace(' ', 'T') + 'Z');
+  if (isNaN(d.getTime())) return '';
+  return `on ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+}
+
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 function renderLine(line: string): React.ReactNode {
@@ -226,7 +233,7 @@ export default function CurrentBishopricMeeting() {
     const toAdd = missingItems(priorAgendaItems, dateItems);
     let pos = dateItems.length ? Math.max(...dateItems.map(i => i.position)) : 0;
     for (const i of toAdd) {
-      await createItem({ meeting_date: date, item: i.item, notes: i.notes, position: ++pos, created_by: i.created_by }, { silent: true });
+      await createItem({ meeting_date: date, item: i.item, notes: i.notes, position: ++pos, created_by: i.created_by, created_at: i.created_at }, { silent: true });
     }
     return toAdd.length;
   };
@@ -454,8 +461,10 @@ export default function CurrentBishopricMeeting() {
                         className="mt-1 rounded border-gray-300" />
                       <div className="flex-1 min-w-0 flex flex-col">
                         <AgendaItemText item={item} onSave={v => saveItemText(item, v)} />
-                        {item.created_by && (
-                          <span className="text-xs text-gray-500">Added by {item.created_by}</span>
+                        {(item.created_by || item.created_at) && (
+                          <span className="text-xs text-gray-500">
+                            Added{item.created_by && ` by ${item.created_by}`}{item.created_at && ` ${formatAddedAt(item.created_at)}`}
+                          </span>
                         )}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
