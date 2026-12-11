@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 11, 2026',
+              items: [
+                'Sacrament Music: when the music spreadsheet says “, organist” or “, chorister” after a name, the hub keeps just the name, so the sacrament agenda no longer shows those words. This works for the automatic sheet sync and for pasting.',
+              ],
+            },
+            {
               date: 'Dec 10, 2026',
               items: [
                 'Sidebar: the Schedule link is now called Bishopric Schedule.',

@@ -23,6 +23,19 @@ test('two Organist/Chorister columns: organist first, chorister second', () => {
   assert.equal(patches['2026-12-06'].opening_hymn, '#201 Joy to the World');
 });
 
+test('two Organist/Chorister columns: ", organist" and ", chorister" are dropped from the names', () => {
+  const { patches } = parseDateBlock([
+    ['', 'Organist/Chorister', 'Organist/Chorister', 'Opening ', 'Sacrament ', 'Rest/Special', 'Closing'],
+    ['December', '', '', '', '', '', ''],
+    ['13', 'Riley Sample, organist', 'Lee Example, chorister', '#209', '', '', ''],
+    ['20', 'Organist: Ann Organ', 'Bo Lead (Chorister)', '#1', '', '', ''],
+  ], 2026);
+  assert.equal(patches['2026-12-13'].organist, 'Riley Sample');
+  assert.equal(patches['2026-12-13'].chorister, 'Lee Example');
+  assert.equal(patches['2026-12-20'].organist, 'Ann Organ');
+  assert.equal(patches['2026-12-20'].chorister, 'Bo Lead');
+});
+
 test('sheet sync fills only blank fields on today-and-later Sundays', () => {
   const existing = [
     { id: 1, meeting_date: '2026-11-01', organist: null, opening_hymn: null },
