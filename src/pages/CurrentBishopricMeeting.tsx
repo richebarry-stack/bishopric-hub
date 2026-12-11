@@ -472,18 +472,19 @@ export default function CurrentBishopricMeeting() {
                           className="text-gray-500 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▲</button>
                         <button onClick={() => moveItem(item, 1)} disabled={idx === dateItems.length - 1}
                           className="text-gray-500 hover:text-gray-600 disabled:opacity-30 text-xs px-1">▼</button>
-                        <button onClick={() => toggleNotes(item.id)}
-                          className="text-gray-500 hover:text-gray-600 text-xs px-1">{expandedNotes.has(item.id) ? 'Hide notes' : 'Notes'}</button>
+                        {!item.notes?.trim() && (
+                          <button onClick={() => toggleNotes(item.id)}
+                            className="text-gray-500 hover:text-gray-600 text-xs px-1">{expandedNotes.has(item.id) ? 'Hide notes' : 'Notes'}</button>
+                        )}
                         <button onClick={() => deleteItem(item)}
                           className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
                       </div>
                     </div>
-                    {expandedNotes.has(item.id) && (
-                      <div className="mt-2 pl-6">
-                        <textarea defaultValue={item.notes || ''} placeholder="Notes / decisions..."
-                          onBlur={e => saveItemNotes(item, e.target.value)}
-                          rows={2}
-                          className="w-full rounded-md border border-gray-300 px-2 py-1 text-sm" />
+                    {/* Notes always show when an item has them; the Notes button only adds one. */}
+                    {(!!item.notes?.trim() || expandedNotes.has(item.id)) && (
+                      <div className="mt-2 ml-6 rounded-md border border-gray-200 bg-gray-50">
+                        <AutoTextarea value={item.notes || ''} onSave={v => saveItemNotes(item, v)}
+                          placeholder="Notes / decisions..." minRows={2} />
                       </div>
                     )}
                   </div>
