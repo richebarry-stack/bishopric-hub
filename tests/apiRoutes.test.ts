@@ -281,6 +281,12 @@ test('class attendance: sync keeps the latest date and the list is Bishopric hub
   assert.ok(list.data.households.some((h: { name: string }) => h.name === 'Roe, Ben'));
   assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: wc })).status, 403);
   assert.equal((await api.call('POST', '/api/ward-members/sync-class-attendance', { user: u, body: { rows: [] } })).status, 400);
+
+  // A missionary out serving isn't counted as not attending.
+  const ben = api.DB.raw.prepare("SELECT id FROM ward_members WHERE first_name = 'Ben'").get()!.id;
+  api.DB.raw.prepare("INSERT INTO missionary_pipeline (who, status, ward_member_id, created_at, updated_at) VALUES ('Roe, Ben', 'Entered the Mission Field', ?, '', '')").run(ben);
+  const after = await api.call('GET', '/api/class-attendance/not-attending', { user: u });
+  assert.ok(!after.data.households.some((h: { name: string }) => h.name === 'Roe, Ben'));
 });
 
 test('attendance household notes: Bishopric hub only, one record per household', async () => {

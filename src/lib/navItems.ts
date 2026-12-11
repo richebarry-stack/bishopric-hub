@@ -113,21 +113,21 @@ export const BH_NAV_CATEGORIES: { label: string; items: BhNavItem[] }[] = [
   {
     label: 'Sacrament Meeting',
     items: [
-      { path: '/sacrament-planning',   label: 'Sacrament Planning',        icon: 'ti-notebook'        },
       { path: '/current-sacrament',    label: 'Current Sacrament Meeting', icon: 'ti-music', keywords: 'program agenda conducting' },
       { path: '/speakers-and-prayers', label: 'Speakers & Prayers',        icon: 'ti-microphone', keywords: 'talks' },
-      { path: '/speaking-invitations', label: 'Speaking Invitations',      icon: 'ti-mail-forward'    },
+      { path: '/sacrament-planning',   label: 'Sacrament Planning',        icon: 'ti-notebook'        },
       { path: '/sacrament-music',      label: 'Sacrament Music',           icon: 'ti-playlist', keywords: 'hymns' },
+      { path: '/speaking-invitations', label: 'Speaking Invitations',      icon: 'ti-mail-forward'    },
     ],
   },
   {
     label: 'Bishopric',
     items: [
       { path: '/current-bishopric-meeting', label: 'Current Bishopric Meeting', icon: 'ti-clipboard-text', keywords: 'agenda' },
-      { path: '/bishopric-meetings',   label: 'Bishopric Meeting Planning', icon: 'ti-users'       },
-      { path: '/assignments',          label: 'Bishopric Assignments',  icon: 'ti-list-check'      },
       { path: '/bishop-schedule',      label: 'Bishopric Schedule',     icon: 'ti-calendar-time', keywords: 'bishop counselor calendar appointments interview booking tithing declaration out of town' },
       { path: '/tasks',                label: 'Action Items',           icon: 'ti-checklist', keywords: 'tasks to-do' },
+      { path: '/bishopric-meetings',   label: 'Bishopric Meeting Planning', icon: 'ti-users'       },
+      { path: '/assignments',          label: 'Bishopric Assignments',  icon: 'ti-list-check'      },
     ],
   },
   {
@@ -141,8 +141,8 @@ export const BH_NAV_CATEGORIES: { label: string; items: BhNavItem[] }[] = [
   {
     label: 'Interviews',
     items: [
-      { path: '/youth-interviews',     label: 'Youth Interviews',        icon: 'ti-clipboard-list' },
       { path: '/temple-interviews',    label: 'Adult Temple Interviews', icon: 'ti-building-church', keywords: 'recommend' },
+      { path: '/youth-interviews',     label: 'Youth Interviews',        icon: 'ti-clipboard-list' },
       { path: '/other-interviews',     label: 'Other Interviews',        icon: 'ti-clipboard-text'  },
     ],
   },
