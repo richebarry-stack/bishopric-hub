@@ -65,4 +65,6 @@ test('parseCellBlock fills right from the starting cell and splits a combined ce
     opening_hymn: '#217 Come, Let Us Anew', sacrament_hymn: '#170', rest_special: '', closing_hymn: '#1003',
   }]);
   assert.deepEqual(parseCellBlock(parseTsv('#1\t#2'), 3), [{ sacrament_hymn: '#1', rest_special: '#2' }]);
+  // One name with its role, pasted into the Chorister cell: only the chorister is set.
+  assert.deepEqual(parseCellBlock(parseTsv('Laura Grandil, chorister'), 1), [{ chorister: 'Laura Grandil' }]);
 });

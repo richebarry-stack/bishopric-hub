@@ -51,6 +51,16 @@ function tidyName(raw: string): string {
   return name;
 }
 
+/** Drops a role word typed with a name in its own Organist or Chorister cell:
+ *  "Eli Robbins, organist" or "Chorister: Laura Grandil" -> just the name. */
+export function stripRole(text: string): string {
+  return text
+    .replace(/[\s,;:/()-]*\b(organist|pianist|chorister|conductor|director)\b[\s,;:/()-]*/gi, ' ')
+    .replace(/^[\s,;:/-]+|[\s,;:/-]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Splits a combined Organist/Chorister cell like "Diane Krueger, organist Anna
  *  Grandil, chorister" (or "Organist: Diane Krueger / Chorister: Anna Grandil").
  *  Without those words, the first name is the organist and the second the chorister. */
@@ -165,7 +175,8 @@ export function parseDateBlock(grid: string[][], year: number, startMonth?: numb
       const value = (row[i] || '').trim();
       if (!field || !value) return;
       if (field === 'people' && peopleCols.length === 2) {
-        patch[i === peopleCols[0] ? 'organist' : 'chorister'] = value.replace(/\s+/g, ' ');
+        const name = stripRole(value);
+        if (name) patch[i === peopleCols[0] ? 'organist' : 'chorister'] = name;
       } else if (field === 'people') {
         const p = splitPeople(value);
         if (p.organist) patch.organist = p.organist;
@@ -190,7 +201,8 @@ export function parseCellBlock(grid: string[][], startCol: number): MusicPatch[]
       if (i === 0 && col <= 1) {
         const p = splitPeople(value);
         if (/\b(organist|pianist|chorister|conductor|director)\b/i.test(value)) {
-          patch.organist = p.organist; patch.chorister = p.chorister;
+          if (p.organist) patch.organist = p.organist;
+          if (p.chorister) patch.chorister = p.chorister;
         } else patch[MUSIC_FIELDS[col]] = value;
         col = 2;
         return;
