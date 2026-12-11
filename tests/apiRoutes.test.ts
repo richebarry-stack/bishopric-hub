@@ -471,3 +471,17 @@ test('gluten free: the Bishopric, Ward Council and Youth Council hubs can list a
   assert.deepEqual(after.data.filter((m: { gluten_free: boolean }) => m.gluten_free).map((m: { name: string; current: boolean }) => [m.name, m.current]),
     [['Doe, Annie', true], ['Roe, Ben', false]]);
 });
+
+test('bishopric agenda items: created_at is set on add, kept on a carried-over copy, and not changed by edits', async () => {
+  const api = createApi();
+  const u = api.addUser({ name: 'Clerk C', church_role: 'Bishop', hub: 'both' });
+  const fresh = await api.call('POST', '/api/bishopric-agenda-items', { user: u, body: { meeting_date: FUTURE, item: 'New item' } });
+  assert.equal(fresh.status, 201);
+  assert.ok(Math.abs(Date.parse(fresh.data.created_at) - Date.now()) < 60_000);
+  const copy = await api.call('POST', '/api/bishopric-agenda-items', { user: u, body: { meeting_date: FUTURE, item: 'Old item', created_at: '2026-11-08 14:24:17' } });
+  assert.equal(copy.data.created_at, '2026-11-08 14:24:17');
+  const edited = await api.call('PUT', `/api/bishopric-agenda-items/${copy.data.id}`, { user: u, body: { done: 1, created_at: '2030-01-01T00:00:00Z' } });
+  assert.equal(edited.data.created_at, '2026-11-08 14:24:17');
+  const junk = await api.call('POST', '/api/bishopric-agenda-items', { user: u, body: { meeting_date: FUTURE, item: 'Junk', created_at: 'nope' } });
+  assert.ok(!isNaN(Date.parse(junk.data.created_at)));
+});

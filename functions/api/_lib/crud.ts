@@ -112,6 +112,12 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
     // of an earlier row (e.g. agenda items carried over from the prior
     // meeting) may pass its original adder along.
     if (typeof body.created_by !== 'string' || !body.created_by.trim()) body.created_by = session.name;
+    // Agenda items keep when they were first added; a carried-over copy passes the
+    // original time along.
+    if (tableName === 'bishopric-agenda-items'
+      && (typeof body.created_at !== 'string' || isNaN(Date.parse(body.created_at.replace(' ', 'T'))))) {
+      body.created_at = new Date().toISOString();
+    }
     if (tableName === 'calling-pipeline') await linkCallingMember(db, body);
     await saveRecommendToMember(body, null);
     const clash = await scheduleClash(db, tableName, body);
@@ -150,6 +156,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
     delete body.updated_at;
     delete body.updated_by;
     delete body.created_by;
+    if (tableName === 'bishopric-agenda-items') delete body.created_at;
 
     if (baseUpdatedAt) {
       const conflictCheck = await checkConflict(db, tableConfig.name, recordId, baseUpdatedAt);
