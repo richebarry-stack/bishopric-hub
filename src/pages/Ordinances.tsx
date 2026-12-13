@@ -27,6 +27,22 @@ function pulpitName(name: string): string {
   return first ? `${first} ${last}` : name.trim();
 }
 
+/** The word for an ordinance having been done: "Ordained" for a priesthood office. */
+function doneWord(type: string): string {
+  return type === 'Baptism' ? 'Baptized' : type === 'Confirmation' ? 'Confirmed' : 'Ordained';
+}
+
+const isDone = (status: string | undefined) => status === 'Completed' || status === 'Recorded';
+
+/** Checking Ordained marks it Completed, which puts "Record in LCR" in the clerks' My Actions. */
+function withDone(o: Partial<Ordinance>, done: boolean): Partial<Ordinance> {
+  if (done) {
+    if (isDone(o.status)) return o;
+    return { ...o, status: 'Completed', completed_date: o.completed_date || new Date().toLocaleDateString('en-CA') };
+  }
+  return { ...o, status: o.sustain_date ? 'Sustained' : o.met_with_bishop ? 'Interviewed' : 'Upcoming', completed_date: '' };
+}
+
 /** LCR dates can be partial ("2026-03" or "2026"); show what's there. */
 function lcrDate(v: string): string {
   if (/^\d{4}-\d{2}-\d{2}/.test(v)) {
@@ -210,6 +226,16 @@ export default function Ordinances() {
                     onChange={e => update(o.id, { met_with_bishop: e.target.checked ? 1 : 0 }, { silent: true })} />
                   Met with bishop
                 </label>
+                <label className="flex items-center gap-2 text-gray-700 w-fit" onClick={e => e.stopPropagation()}>
+                  <input type="checkbox" checked={isDone(o.status)} disabled={o.status === 'Recorded'}
+                    onChange={e => {
+                      const next = withDone(o, e.target.checked);
+                      update(o.id, { status: next.status, completed_date: next.completed_date }, { silent: true });
+                    }} />
+                  {doneWord(o.ordinance_type)}
+                  {o.status === 'Completed' && <span className="text-xs text-amber-700">· clerks to record in LCR</span>}
+                  {o.status === 'Recorded' && <span className="text-xs text-gray-500">· recorded</span>}
+                </label>
                 {(() => {
                   const lcr = lcrStatus(o);
                   if (!lcr) return null;
@@ -243,6 +269,11 @@ export default function Ordinances() {
             <label className="flex items-center gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={!!editing.met_with_bishop} onChange={e => setEditing({ ...editing, met_with_bishop: e.target.checked ? 1 : 0 })} />
               Met with bishop
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" checked={isDone(editing.status)} onChange={e => setEditing(withDone(editing, e.target.checked))} />
+              {doneWord(editing.ordinance_type || '')}
+              <span className="text-xs text-gray-500">(the clerks get a “Record in LCR” item)</span>
             </label>
             <Input label="Completed Date" value={toDateOnly(editing.completed_date || '')} onChange={v => setEditing({ ...editing, completed_date: v })} type="date" />
             <Textarea label="Notes" value={editing.notes || ''} onChange={v => setEditing({ ...editing, notes: v })} />
