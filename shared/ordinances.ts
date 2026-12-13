@@ -44,3 +44,32 @@ export function removeSustainingLine(wardBusiness: string | null | undefined, na
     .filter(line => !(line.toLowerCase().includes(n) && line.toLowerCase().includes(o) && /we propose that/i.test(line)))
     .join('\n');
 }
+
+// Priesthood offices in order, for telling whether LCR shows an office was received
+// (a priest is already past deacon and teacher).
+const OFFICE_RANK = ['Deacon', 'Teacher', 'Priest', 'Elder', 'High Priest'];
+
+export interface LcrOrdinanceFields {
+  baptized?: number | null;
+  baptism_date?: string | null;
+  priesthood_office?: string | null;
+  ordination_date?: string | null;
+  ordinances_synced_at?: string | null;
+}
+
+/**
+ * What the LCR sync says about a tracked ordinance: null when LCR has nothing to say
+ * (no LCR record yet, or an ordinance LCR's report doesn't cover, like confirmation).
+ * `date` is LCR's date for the office it shows, which may be a later office's.
+ */
+export function lcrOrdinanceStatus(ordinanceType: string, m: LcrOrdinanceFields | null | undefined): { done: boolean; date: string } | null {
+  if (!m || !m.ordinances_synced_at) return null;
+  if (ordinanceType === 'Baptism') {
+    return { done: !!m.baptized, date: m.baptized ? m.baptism_date || '' : '' };
+  }
+  const want = OFFICE_RANK.indexOf(ordinanceType);
+  if (want === -1) return null;
+  const has = OFFICE_RANK.indexOf(m.priesthood_office || '');
+  const done = has >= want;
+  return { done, date: done ? m.ordination_date || '' : '' };
+}

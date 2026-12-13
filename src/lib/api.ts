@@ -785,6 +785,8 @@ export interface WardMember {
   baptism_date: string | null;
   priesthood_office: string | null;
   ordination_date: string | null;
+  /** When the LCR sync last brought in this member's ordinance details; null = never. */
+  ordinances_synced_at?: string | null;
   endowed: number | null;
   endowment_date: string | null;
   sealed_to_spouse: number | null;
@@ -857,6 +859,8 @@ export interface Ordinance {
   completed_date: string;
   /** Sunday the Aaronic Priesthood candidate is presented for sustaining. */
   sustain_date?: string;
+  /** 1 once the candidate has met with the bishop (checked by hand). */
+  met_with_bishop?: number;
   notes: string;
   updated_at: string;
   updated_by?: string;
