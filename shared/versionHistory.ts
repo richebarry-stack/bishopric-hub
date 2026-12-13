@@ -15,6 +15,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
                 'Calling Pipeline: the Pray About list now includes youth callings too, so they can all be prayed about in one place. Youth Calling Pipeline still lists its own.',
                 'Ordinances: each entry has a Met with bishop checkbox, on the card and in the editor. Deacon, teacher and priest entries also show whether LCR has them ordained (with the date), and baptism entries whether LCR shows them baptized, straight from the LCR sync.',
                 'Ordinances: an Ordained checkbox (Baptized for a baptism) marks the ordinance done, which gives the clerk and assistant clerk a “Record ordination in LCR” item in My Actions. When the LCR sync then shows it in LCR, the entry is marked Recorded and the item goes away.',
+                'Fixed: on iPad, tapping a name or calling in the suggestion list as you type now picks it on the first tap. The rows are also a little taller on touch screens.',
               ],
             },
             {

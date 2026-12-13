@@ -1,4 +1,4 @@
-import { useMemo, useState, useId, type Ref } from 'react';
+import { useMemo, useRef, useState, useId, type Ref } from 'react';
 import { useTable } from '../lib/useTable';
 import type { WardMember } from '../lib/api';
 import { displayName, legalName, displayFirstLast } from '../lib/displayName';
@@ -114,6 +114,10 @@ export default function MemberNameInput({
   }, [members, minAge]);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
+  // Closing on blur waits a moment: on iPad a tap on a suggestion can blur the field
+  // before the tap's click arrives, and the list must still be there to take it.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
   const listId = useId();
 
   // Names can carry **bold** markup (Calling Pipeline); match on the plain text.
@@ -153,8 +157,8 @@ export default function MemberNameInput({
         aria-controls={listId}
         className={className ?? 'mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500'}
         onChange={e => { onChange(e.target.value); setOpen(true); setHighlight(0); }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onFocus={() => { cancelClose(); setOpen(true); }}
+        onBlur={() => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 250); }}
         onKeyDown={e => {
           if (!showList) return;
           if (e.key === 'ArrowDown') { e.preventDefault(); setHighlight(h => (h + 1) % suggestions.length); }
@@ -173,10 +177,13 @@ export default function MemberNameInput({
             const legal = legalName(m);
             return (
               <li key={m.id} role="option" aria-selected={i === highlight}
-                // onMouseDown (not onClick) so the pick lands before the input's blur closes the list.
-                onMouseDown={e => { e.preventDefault(); pick(m); }}
-                onMouseEnter={() => setHighlight(i)}
-                className={`px-3 py-1.5 cursor-pointer ${i === highlight ? 'bg-blue-50 text-blue-800' : 'text-gray-800'}`}>
+                // Picked on click, which iPad taps deliver reliably. Mouse down is cancelled so a
+                // mouse click doesn't blur the field; the hover highlight is mouse-only, since iPad
+                // Safari can swallow a tap when its emulated hover changes the row.
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => { cancelClose(); pick(m); }}
+                onPointerMove={e => { if (e.pointerType === 'mouse') setHighlight(i); }}
+                className={`px-3 py-1.5 [@media(pointer:coarse)]:py-2.5 cursor-pointer ${i === highlight ? 'bg-blue-50 text-blue-800' : 'text-gray-800'}`}>
                 {shown}
                 {shown !== legal && <span className="text-xs text-gray-500 ml-2">({legal})</span>}
               </li>
