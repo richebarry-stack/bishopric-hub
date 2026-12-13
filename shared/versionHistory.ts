@@ -16,6 +16,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
                 'Ordinances: each entry has a Met with bishop checkbox, on the card and in the editor. Deacon, teacher and priest entries also show whether LCR has them ordained (with the date), and baptism entries whether LCR shows them baptized, straight from the LCR sync.',
                 'Ordinances: an Ordained checkbox (Baptized for a baptism) marks the ordinance done, which gives the clerk and assistant clerk a “Record ordination in LCR” item in My Actions. When the LCR sync then shows it in LCR, the entry is marked Recorded and the item goes away.',
                 'Fixed: on iPad, tapping a name or calling in the suggestion list as you type now picks it on the first tap. The rows are also a little taller on touch screens.',
+                'Current Sacrament Meeting: a youth release is only announced for awareness once it’s Released in the quorum or class, never while it’s still waiting to be released. Youth callings already waited until Sustained.',
               ],
             },
             {
