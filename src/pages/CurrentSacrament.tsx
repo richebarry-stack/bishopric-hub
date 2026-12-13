@@ -1096,8 +1096,10 @@ function toAgendaCalling(c: CallingPipeline): AgendaCalling {
 
 // Youth quorum/class callings: announced once for awareness after they're sustained (or
 // released) in the quorum or class, instead of being sustained or thanked in sacrament meeting.
+// Not before: "5. Call & accepted, handle in class/quorum" and "11.5 Release in class/quorum"
+// mean the class or quorum hasn't done it yet.
 const YOUTH_CALLED = new Set(['6. Sustained', '7. Set apart', '8. Calling complete']);
-const YOUTH_RELEASED = new Set(['11. Need to thank at pulpit', '12. Released', '13. Release complete']);
+const YOUTH_RELEASED = new Set(['12. Released', '13. Release complete']);
 const isYouthCall = (c: CallingPipeline) => isYouthCallingName(c.calling, c.organization);
 
 function parseSnapshot(json: string): AgendaCalling[] {

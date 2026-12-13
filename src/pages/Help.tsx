@@ -287,7 +287,7 @@ const FULL_SECTIONS: Section[] = [
         ]} />
         <p>The <strong>Conducting</strong> field is auto-populated each month from the rotating assignments but can always be overridden.</p>
         <p>Callings at <em>Called &amp; accepted</em> status appear in To Be Sustained automatically. Callings at <em>Need to thank at pulpit</em> appear in To Be Thanked. Past dates show a saved snapshot instead of live data.</p>
-        <p>Youth quorum and class callings (presidencies, secretaries and priests quorum assistants) aren't sustained or thanked in sacrament meeting. Once one is marked <em>Sustained</em> (or a youth release is <em>Released</em>) in the quorum or class, it's listed once under <strong>Youth Callings (for awareness)</strong>. Saving that Sunday's agenda records it as announced, so it doesn't come back the next week; × leaves it for a later Sunday.</p>
+        <p>Youth quorum and class callings (presidencies, secretaries and priests quorum assistants) aren't sustained or thanked in sacrament meeting. It isn't announced until the quorum or class has done it: once one is marked <em>Sustained</em> (or a youth release is <em>Released</em>), it's listed once under <strong>Youth Callings (for awareness)</strong>. Saving that Sunday's agenda records it as announced, so it doesn't come back the next week; × leaves it for a later Sunday.</p>
       </div>
     ),
   },
