@@ -17,13 +17,17 @@ test('updates log only tracked fields that changed', () => {
   assert.deepEqual(activityRowsForUpdate('welfare-cases', 1, before, { status: 'x' }, 'Bishop', 'now'), []);
 });
 
-test('the week groups progress and skips early stages and bookkeeping', () => {
+test('the week shows calls accepted, settings apart and releases extended, and skips the rest', () => {
   const groups = summarizeWeek([
     row({ old_value: '6. Sustained', new_value: '7. Set apart' }),
     row({ record_id: 2, old_value: '3. Approved and assigned', new_value: '4. Called & accepted' }),
     row({ record_id: 3, old_value: '1. Discussion', new_value: '2. Pray about' }),
     row({ record_id: 4, old_value: '7. Set apart', new_value: '8. Calling complete' }),
+    row({ record_id: 6, old_value: '4. Called & accepted', new_value: '6. Sustained' }),
     row({ record_id: 0, label: 'Sample, Jo — Teacher', old_value: '', new_value: '12. Released', detail: 'Release' }),
+    row({ record_id: 20, label: 'Sample, Lee — Nursery Leader', old_value: '10. Need to release', new_value: '11. Need to thank at pulpit', detail: 'Release' }),
+    row({ record_id: 20, label: 'Sample, Lee — Nursery Leader', old_value: '11. Need to thank at pulpit', new_value: '12. Released', detail: 'Release', changed_at: '2026-12-08T10:00:00Z' }),
+    row({ record_id: 21, label: 'Sample, Eva — Builders of Faith President', old_value: '11.5 Release in class/quorum', new_value: '12. Released', detail: 'Release' }),
     row({ table_name: 'interview-pipeline', record_id: 9, label: 'Sample, Sam', detail: 'Youth 12-15', field: 'last_interview_datetime', old_value: '', new_value: '2026-12-06' }),
     row({ table_name: 'tasks', record_id: 5, label: 'Call the stake', field: 'done', old_value: '0', new_value: '1' }),
   ]);
@@ -32,7 +36,10 @@ test('the week groups progress and skips early stages and bookkeeping', () => {
     'Alex Sample was set apart as Ward Clerk',
     'Alex Sample accepted the call as Ward Clerk',
   ]);
-  assert.deepEqual(groups[1].lines.map(l => l.text), ['Jo Sample was released as Teacher']);
+  assert.deepEqual(groups[1].lines.map(l => l.text), [
+    'Eva Sample was extended a release as Builders of Faith President',
+    'Lee Sample was extended a release as Nursery Leader and will be thanked at the pulpit',
+  ]);
 });
 
 test('the week starts last Sunday (a week back on a Sunday)', () => {
@@ -52,11 +59,10 @@ test('LCR changes get their own section, except ones the hub already shows', () 
     lcr({ table_name: 'lcr-missionary', record_id: 12, label: 'Oak, Jo', field: 'status', new_value: 'Assignment Made' }),
     lcr({ table_name: 'lcr-move', label: 'Sam and Jo Parker (from Riverside Ward, Nov 2)', field: 'move', new_value: 'move_in' }),
   ]);
-  assert.deepEqual(groups.map(g => g.title), ['Callings', 'Updated in LCR']);
-  assert.equal(groups[0].lines[0].inLcr, true);
-  assert.deepEqual(groups[1].lines.map(l => l.text), [
-    'Pat Doe was sustained and set apart as Primary Teacher',
-    'Kim Roe was released as Nursery Leader',
+  // Sustainings and releases are left out, in the hub's list and LCR's.
+  assert.deepEqual(groups.map(g => g.title), ['Updated in LCR']);
+  assert.deepEqual(groups[0].lines.map(l => l.text), [
+    'Pat Doe was set apart as Primary Teacher',
     'Sam Young was ordained a deacon',
     'Lee Elm was ordained an elder',
     'Jo Oak received a mission call',

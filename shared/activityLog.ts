@@ -63,20 +63,21 @@ export function activityRowsForUpdate(
 
 // ── Summarizing for the dashboard ────────────────────────────────────────────
 
-/** Calling statuses that mean real progress (called, sustained, set apart, released…). */
-const CALLING_PROGRESS = new Set([
-  '4. Called & accepted', '5. Call & accepted, handle in class/quorum', '6. Sustained', '7. Set apart',
-  '3.5 With stake', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released', '14. Declined',
-]);
-/** Leaving these counts as progress whatever the next status is. */
-const CALLING_ACTION = new Set(['3. Approved and assigned', '3.5 With stake', '10. Need to release']);
-/** Bookkeeping, not news: the entry just became Complete. */
-const CALLING_COMPLETE = new Set(['8. Calling complete', '13. Release complete']);
+/**
+ * The calling changes the card shows: a call accepted, a setting apart, and a release
+ * extended. A release is extended when it moves to "Need to thank at pulpit", or straight
+ * to Released without that step (a youth release, done in the quorum or class). Being
+ * thanked at the pulpit afterwards, sustainings and other steps aren't listed.
+ */
+function shownCallingChange(from: string, to: string): boolean {
+  if (['4. Called & accepted', '5. Call & accepted, handle in class/quorum', '7. Set apart', '11. Need to thank at pulpit'].includes(to)) return true;
+  return to === '12. Released' && ['10. Need to release', '11.5 Release in class/quorum'].includes(from);
+}
 
 /** Order within Callings / Releases: furthest along first. */
 const CALLING_GROUP_ORDER = [
-  '7. Set apart', '6. Sustained', '5. Call & accepted, handle in class/quorum', '4. Called & accepted', '3.5 With stake', '14. Declined',
-  '12. Released', '11. Need to thank at pulpit', '11.5 Release in class/quorum',
+  '7. Set apart', '5. Call & accepted, handle in class/quorum', '4. Called & accepted',
+  '12. Released', '11. Need to thank at pulpit',
 ];
 const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released']);
 
@@ -110,9 +111,9 @@ function callingSentence(label: string, from: string, to: string): string {
     case '7. Set apart': return `${person} was set apart${as}`;
     case '3.5 With stake': return `${person}${as ? ` (${calling})` : ''} is now with the stake`;
     case '14. Declined': return `${person} declined the call${as}`;
-    case '11. Need to thank at pulpit': return `${person} was released${as} and will be thanked at the pulpit`;
+    case '11. Need to thank at pulpit': return `${person} was extended a release${as} and will be thanked at the pulpit`;
     case '11.5 Release in class/quorum': return `${person} will be released${as} in their quorum or class`;
-    case '12. Released': return `${person} was released${as}`;
+    case '12. Released': return from === '11. Need to thank at pulpit' ? `${person} was released${as}` : `${person} was extended a release${as}`;
     default: return `${person}${as ? ` (${calling})` : ''} moved from ${statusName(from).toLowerCase()} back to ${statusName(to).toLowerCase()}`;
   }
 }
@@ -162,7 +163,7 @@ const LCR_CALLING_MATCH: Record<string, string[]> = {
   released: ['11. Need to thank at pulpit', '12. Released'],
 };
 const LCR_CALLING_TEXT: Record<string, string> = {
-  sustained: 'was sustained as', 'set apart': 'was set apart as', 'sustained, set apart': 'was sustained and set apart as', released: 'was released as',
+  sustained: 'was sustained as', 'set apart': 'was set apart as', 'sustained, set apart': 'was set apart as', released: 'was released as',
 };
 const LCR_CALLING_RANK: Record<string, number> = { 'sustained, set apart': 0, 'set apart': 1, sustained: 2, released: 3 };
 
@@ -204,8 +205,7 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
     // Releases the LCR sync finds with no pipeline entry have no record id; key them by name.
     const rid = r.record_id || r.label;
     if (r.table_name === 'calling-pipeline' && r.field === 'status') {
-      if (CALLING_COMPLETE.has(r.new_value)) continue;
-      if (!CALLING_PROGRESS.has(r.new_value) && !CALLING_ACTION.has(r.old_value)) continue;
+      if (!shownCallingChange(r.old_value, r.new_value)) continue;
       if (!once(`c|${rid}|${r.new_value}`)) continue;
       const isRelease = r.detail === 'Release' || RELEASE_STATUSES.has(r.new_value) || RELEASE_STATUSES.has(r.old_value);
       const rank = CALLING_GROUP_ORDER.indexOf(r.new_value);
@@ -252,6 +252,8 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
     const base = { when: r.changed_at, by: '', rank: 0 };
     if (!once(`${r.table_name}|${r.record_id}|${r.label}|${r.new_value}`)) continue;
     if (r.table_name === 'lcr-calling') {
+      // Only settings apart: the card leaves out sustainings and releases.
+      if (!r.new_value.includes('set apart')) continue;
       const { who, calling } = splitCallingLabel(r.label);
       const statuses = LCR_CALLING_MATCH[r.new_value] || [];
       const surname = surnameKey(r.label.split(' — ')[0]);
