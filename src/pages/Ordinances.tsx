@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useTable } from '../lib/useTable';
 import type { Ordinance, OrdinanceSuggestionDismissal, WardMember, SacramentTheme } from '../lib/api';
-import { isAaronicOffice, appendSustainingLine, removeSustainingLine } from '../../shared/ordinances';
+import { isAaronicOffice, appendSustainingLine, removeSustainingLine, lcrOrdinanceStatus } from '../../shared/ordinances';
+import { buildNameIndex, matchMember } from '../../shared/nameMatch';
 import { toast } from '../lib/toast';
 import Modal from '../components/Modal';
 import MemberNameInput from '../components/MemberNameInput';
@@ -11,7 +12,7 @@ import { ORDINANCE_TYPES, ORDINANCE_STATUSES, ORDINANCE_STATUS_COLORS } from '..
 import { useConfirm } from '../components/ConfirmDialog';
 import { legalName } from '../lib/displayName';
 
-const EMPTY: Partial<Ordinance> = { member_name: '', ordinance_type: '', status: 'Upcoming', target_date: '', completed_date: '', sustain_date: '', notes: '' };
+const EMPTY: Partial<Ordinance> = { member_name: '', ordinance_type: '', status: 'Upcoming', target_date: '', completed_date: '', sustain_date: '', met_with_bishop: 0, notes: '' };
 
 function isSunday(d: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}/.test(d || '')) return false;
@@ -24,6 +25,19 @@ function pulpitName(name: string): string {
   if (!name.includes(',')) return name.trim();
   const [last, first] = name.split(',').map(p => p.trim());
   return first ? `${first} ${last}` : name.trim();
+}
+
+/** LCR dates can be partial ("2026-03" or "2026"); show what's there. */
+function lcrDate(v: string): string {
+  if (/^\d{4}-\d{2}-\d{2}/.test(v)) {
+    const [y, m, d] = v.slice(0, 10).split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  if (/^\d{4}-\d{2}$/.test(v)) {
+    const [y, m] = v.split('-').map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  }
+  return v;
 }
 
 function toDateOnly(v: string): string {
@@ -81,6 +95,9 @@ export default function Ordinances() {
   }, [wardMembers, rows, dismissals, pendingDismissed]);
 
   const rosterHasBirthDates = useMemo(() => wardMembers.some(m => m.birth_date), [wardMembers]);
+  const nameIndex = useMemo(() => buildNameIndex(wardMembers.filter(m => m.active)), [wardMembers]);
+  // Ordained (or baptized) comes straight from the LCR sync's ordinance details.
+  const lcrStatus = (o: Ordinance) => lcrOrdinanceStatus(o.ordinance_type, matchMember(nameIndex, o.member_name));
 
   // Puts (or moves) the Aaronic Priesthood sustaining line in that Sunday's Ward Business.
   const syncSustaining = async (name: string, office: string, date: string, previousDate: string) => {
@@ -187,6 +204,21 @@ export default function Ordinances() {
                 {o.sustain_date && <p>Sustaining: {toDateOnly(o.sustain_date)}</p>}
                 {o.completed_date && <p>Completed: {toDateOnly(o.completed_date)}</p>}
               </div>
+              <div className="mt-2 pt-2 border-t border-gray-100 text-sm space-y-1">
+                <label className="flex items-center gap-2 text-gray-700 w-fit" onClick={e => e.stopPropagation()}>
+                  <input type="checkbox" checked={!!o.met_with_bishop}
+                    onChange={e => update(o.id, { met_with_bishop: e.target.checked ? 1 : 0 }, { silent: true })} />
+                  Met with bishop
+                </label>
+                {(() => {
+                  const lcr = lcrStatus(o);
+                  if (!lcr) return null;
+                  const verb = o.ordinance_type === 'Baptism' ? 'Baptized' : 'Ordained';
+                  return lcr.done
+                    ? <p className="text-green-700">✓ {verb} in LCR{lcr.date ? ` (${lcrDate(lcr.date)})` : ''}</p>
+                    : <p className="text-gray-500">Not yet {verb.toLowerCase()} in LCR</p>;
+                })()}
+              </div>
             </div>
           ))}
         </div>
@@ -208,6 +240,10 @@ export default function Ordinances() {
                 {editing.sustain_date && !isSunday(editing.sustain_date) && <p className="text-xs text-amber-700 mt-1">That date isn't a Sunday.</p>}
               </div>
             )}
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" checked={!!editing.met_with_bishop} onChange={e => setEditing({ ...editing, met_with_bishop: e.target.checked ? 1 : 0 })} />
+              Met with bishop
+            </label>
             <Input label="Completed Date" value={toDateOnly(editing.completed_date || '')} onChange={v => setEditing({ ...editing, completed_date: v })} type="date" />
             <Textarea label="Notes" value={editing.notes || ''} onChange={v => setEditing({ ...editing, notes: v })} />
             <div className="flex justify-end gap-2 pt-2">

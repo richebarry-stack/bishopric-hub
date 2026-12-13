@@ -116,3 +116,15 @@ test('action items carry what My Actions needs to manage them in place', () => {
   const fc = computeActionItems('Someone', perms('First Counselor'), baseSources(), idx, 'nov');
   assert.equal(fc[0].notes, undefined);
 });
+
+test('lcrOrdinanceStatus reads ordained and baptized from the LCR sync', async () => {
+  const { lcrOrdinanceStatus } = await import('../shared/ordinances');
+  const synced = { ordinances_synced_at: '2026-12-01T00:00:00Z' };
+  assert.equal(lcrOrdinanceStatus('Deacon', { priesthood_office: 'Deacon' }), null); // never synced
+  assert.deepEqual(lcrOrdinanceStatus('Teacher', { ...synced, priesthood_office: 'Deacon', ordination_date: '2025-01-05' }), { done: false, date: '' });
+  assert.deepEqual(lcrOrdinanceStatus('Teacher', { ...synced, priesthood_office: 'Teacher', ordination_date: '2026-01-04' }), { done: true, date: '2026-01-04' });
+  assert.deepEqual(lcrOrdinanceStatus('Teacher', { ...synced, priesthood_office: 'Priest', ordination_date: '2028-01' }), { done: true, date: '2028-01' });
+  assert.deepEqual(lcrOrdinanceStatus('Deacon', { ...synced, priesthood_office: 'Unordained' }), { done: false, date: '' });
+  assert.deepEqual(lcrOrdinanceStatus('Baptism', { ...synced, baptized: 1, baptism_date: '2026-06-06' }), { done: true, date: '2026-06-06' });
+  assert.equal(lcrOrdinanceStatus('Confirmation', { ...synced, baptized: 1 }), null);
+});
