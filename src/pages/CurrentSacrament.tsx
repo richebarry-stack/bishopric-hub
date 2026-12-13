@@ -291,8 +291,10 @@ function swapAdjacent<T>(list: T[], i: number, dir: -1 | 1): T[] {
   return next;
 }
 
-function AnnouncementsSection({ rows, setRows, onCopyPrior, priorCount }: {
+function AnnouncementsSection({ rows, setRows, onCopyPrior, priorCount, onReorder }: {
   rows: AnnounceRow[];
+  /** Saves after a move: buttons don't take focus in Safari, so the blur autosave can miss it. */
+  onReorder: () => void;
   setRows: React.Dispatch<React.SetStateAction<AnnounceRow[]>>;
   onCopyPrior?: () => void;
   priorCount?: number;
@@ -304,9 +306,9 @@ function AnnouncementsSection({ rows, setRows, onCopyPrior, priorCount }: {
         {rows.map((r, i) => (
           <div key={i} className="rounded-md border border-gray-200 p-2 relative">
             <div className="absolute top-1 right-2 flex items-center gap-0.5">
-              <button type="button" onClick={() => setRows(rs => swapAdjacent(rs, i, -1))} disabled={i === 0}
+              <button type="button" onClick={() => { setRows(rs => swapAdjacent(rs, i, -1)); onReorder(); }} disabled={i === 0}
                 className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move up" aria-label="Move up">↑</button>
-              <button type="button" onClick={() => setRows(rs => swapAdjacent(rs, i, 1))} disabled={i === rows.length - 1}
+              <button type="button" onClick={() => { setRows(rs => swapAdjacent(rs, i, 1)); onReorder(); }} disabled={i === rows.length - 1}
                 className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move down" aria-label="Move down">↓</button>
               <button type="button" onClick={() => setRows(rs => rs.filter((_, idx) => idx !== i))} aria-label="Remove"
                 className="text-gray-400 hover:text-red-500 text-sm leading-none pl-1">×</button>
@@ -1015,7 +1017,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
                   </Row>
                 );
               }
-              return <AnnouncementsSection key={kind} rows={announceRows} setRows={setAnnounceRows}
+              return <AnnouncementsSection key={kind} rows={announceRows} setRows={setAnnounceRows} onReorder={triggerAutoSave}
                 onCopyPrior={handleCopyPrior} priorCount={priorNewCount} />;
             case 'thanksgivings':  return viewerMode ? null : <CallingsList key={kind} label={LABEL[kind]} callings={thanksgivings}
               onRemove={onRemoveCalling ? c => onRemoveCalling(c, 'thank') : undefined}
