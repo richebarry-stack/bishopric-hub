@@ -10,6 +10,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
               items: [
                 'Users: the Last Access column now shows the time as well as the date, and stays up to date within about 5 minutes of someone’s latest visit (it used to record only the first visit each day).',
                 'Dashboard: This Past Week no longer lists completed interviews.',
+                'Sacrament Meeting: announcements now have ↑ and ↓ buttons to change their order, on Current Sacrament Meeting and in Sacrament Planning. The agenda and printout follow that order.',
               ],
             },
             {
