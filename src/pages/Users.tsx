@@ -474,7 +474,7 @@ export default function Users() {
                         {isAdmin && (
                           <td className="px-3 py-2 text-xs text-gray-500 whitespace-nowrap">
                             {u.last_access
-                              ? new Date(u.last_access).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                              ? new Date(u.last_access).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
                               : <span className="italic">Never</span>}
                           </td>
                         )}
