@@ -118,14 +118,6 @@ export async function getAppTimeZone(db: D1Database): Promise<string> {
   return value;
 }
 
-export function localDateString(iso: string, timeZone: string): string {
-  try {
-    return new Date(iso).toLocaleDateString('en-CA', { timeZone });
-  } catch {
-    return new Date(iso).toLocaleDateString('en-CA', { timeZone: DEFAULT_TIME_ZONE });
-  }
-}
-
 export async function getSession(request: Request, db: D1Database): Promise<Session | null> {
   const cookie = request.headers.get('Cookie') || '';
   const match = cookie.match(/session=([^;]+)/);
@@ -137,13 +129,11 @@ export async function getSession(request: Request, db: D1Database): Promise<Sess
      WHERE s.id = ? AND s.expires_at > datetime('now')`
   ).bind(sessionId).first<Session>();
   if (session) {
-    // Update once per local calendar day (not just once per rolling 24h) so a
-    // login shows up as "today" immediately, even if the previous update was
-    // less than 24h ago. Day boundary uses the app's configured time zone.
-    const timeZone = await getAppTimeZone(db);
+    // Record the time of the user's latest visit, throttled to one write
+    // every 5 minutes so ordinary page loads don't each write to the users table.
     const nowIso = new Date().toISOString();
-    const alreadyUpdatedToday = session.last_access && localDateString(session.last_access, timeZone) === localDateString(nowIso, timeZone);
-    if (!alreadyUpdatedToday) {
+    const last = session.last_access ? Date.parse(session.last_access) : NaN;
+    if (!(Date.now() - last < 5 * 60 * 1000)) {
       await db.prepare('UPDATE users SET last_access = ? WHERE id = ?').bind(nowIso, session.user_id).run();
     }
   }
