@@ -40,6 +40,10 @@ export default function CallingNameInput({ label, value, onChange, onPick, only 
   const [orgFilter, setOrgFilter] = useState<CallingGroup[]>([]);
   const [unfilledOnly, setUnfilledOnly] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Closing on blur waits a moment: on iPad a tap on a suggestion can blur the field
+  // before the tap's click arrives, and the list must still be there to take it.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
   const listId = useId();
 
   // One entry per distinct calling + organization; marked unfilled when LCR lists it as vacant.
@@ -126,9 +130,9 @@ export default function CallingNameInput({ label, value, onChange, onPick, only 
           placeholder={filtering ? 'Click to see matching callings, or type…' : 'Type to search, or pick filters below…'}
           className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
           onChange={e => handleChange(e.target.value)}
-          onFocus={() => { setFocused(true); setOpen(true); }}
+          onFocus={() => { cancelClose(); setFocused(true); setOpen(true); }}
           onClick={() => setOpen(true)}
-          onBlur={() => { setFocused(false); setOpen(false); }}
+          onBlur={() => { cancelClose(); closeTimer.current = setTimeout(() => { setFocused(false); setOpen(false); }, 250); }}
           onKeyDown={e => {
             if (!showList) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); setHighlight(h => (h + 1) % suggestions.length); }
@@ -171,10 +175,13 @@ export default function CallingNameInput({ label, value, onChange, onPick, only 
           className="absolute z-50 left-0 right-0 top-full mt-1 max-h-64 overflow-auto rounded-md border border-gray-200 bg-white shadow-lg text-sm">
           {suggestions.map((k, i) => (
             <li key={`${k.calling}|${k.organization}`} role="option" aria-selected={i === highlight}
-              // onMouseDown (not onClick) so the pick lands before the input's blur closes the list.
-              onMouseDown={e => { e.preventDefault(); pick(k); }}
-              onMouseEnter={() => setHighlight(i)}
-              className={`px-3 py-1.5 cursor-pointer flex items-baseline gap-2 ${i === highlight ? 'bg-blue-50 text-blue-800' : 'text-gray-800'}`}>
+              // Picked on click, which iPad taps deliver reliably. Mouse down is cancelled so a
+              // mouse click doesn't blur the field; the hover highlight is mouse-only, since iPad
+              // Safari can swallow a tap when its emulated hover changes the row.
+              onMouseDown={e => e.preventDefault()}
+              onClick={() => { cancelClose(); pick(k); }}
+              onPointerMove={e => { if (e.pointerType === 'mouse') setHighlight(i); }}
+              className={`px-3 py-1.5 [@media(pointer:coarse)]:py-2.5 cursor-pointer flex items-baseline gap-2 ${i === highlight ? 'bg-blue-50 text-blue-800' : 'text-gray-800'}`}>
               <span>{k.calling}</span>
               <span className="text-xs text-gray-500">{k.groups.join(' · ')}</span>
               {k.unfilled && <span className="ml-auto text-[11px] font-medium uppercase tracking-wide text-amber-700 bg-amber-50 rounded px-1">Unfilled</span>}
