@@ -7,6 +7,7 @@ import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 import { syncBishopricRotationNames } from '../jobs';
 import { completeFinishedCallings, logActivity } from './domain';
 import type { ActivityRow } from '../../../shared/activityLog';
+import { lcrOrdinanceStatus } from '../../../shared/ordinances';
 
 // A release that's done, whether or not it has moved on to Release complete yet.
 const RELEASE_DONE = new Set(['12. Released', '13. Release complete']);
@@ -851,6 +852,8 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     const changed: string[] = [];
     const ambiguous: string[] = [];
     let updated = 0;
+    // What LCR now shows for each matched member, to close out tracked ordinances below.
+    const lcrNow = new Map<number, Parameters<typeof lcrOrdinanceStatus>[1]>();
     // Ordinances newly showing in LCR, for the Dashboard's "This Past Week" LCR section.
     const activity: ActivityRow[] = [];
     const logOrdinance = (m: OrdMember, ordinance: string) => activity.push({
@@ -887,6 +890,7 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
           returned_missionary: r.returned_missionary && !serving.has(m.id) ? 1 : 0,
         } : {}),
       };
+      lcrNow.set(m.id, { ...next, ordinances_synced_at: now });
       // Address and phone (for the Not Attending Classes list) are kept up to date too,
       // but aren't ordinance changes, so they're not counted or listed as updates.
       if (r.phone !== undefined) {
@@ -924,6 +928,16 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
         if (has('returned_missionary')) parts.push((next as { returned_missionary?: number }).returned_missionary ? 'now a returned missionary' : 'no longer a returned missionary');
       }
       changed.push(`${m.first_name} ${m.last_name} (${parts.join('; ')})`);
+    }
+    // A tracked ordinance marked done (Completed) that LCR now shows is recorded, which
+    // clears the clerks' "Record in LCR" item.
+    const completed = (await db.prepare("SELECT id, member_name, ordinance_type FROM ordinances WHERE status = 'Completed'")
+      .all<{ id: number; member_name: string; ordinance_type: string }>()).results;
+    for (const o of completed) {
+      const m = matchRosterMember(o.member_name, roster);
+      if (m && lcrOrdinanceStatus(o.ordinance_type, lcrNow.get(m.id))?.done) {
+        stmts.push(db.prepare("UPDATE ordinances SET status = 'Recorded', updated_at = ?, updated_by = 'LCR sync' WHERE id = ?").bind(now, o.id));
+      }
     }
     for (let i = 0; i < stmts.length; i += 50) await db.batch(stmts.slice(i, i + 50));
     await logActivity(db, activity);

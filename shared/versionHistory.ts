@@ -14,6 +14,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
                 'Youth Calling Pipeline: youth callings are sustained and released in the quorum or class, so the page no longer offers the pulpit statuses (4. Called & accepted, 11. Need to thank at pulpit). Releases have a new status, 11.5 Release in class/quorum, the next step after Need to release.',
                 'Calling Pipeline: the Pray About list now includes youth callings too, so they can all be prayed about in one place. Youth Calling Pipeline still lists its own.',
                 'Ordinances: each entry has a Met with bishop checkbox, on the card and in the editor. Deacon, teacher and priest entries also show whether LCR has them ordained (with the date), and baptism entries whether LCR shows them baptized, straight from the LCR sync.',
+                'Ordinances: an Ordained checkbox (Baptized for a baptism) marks the ordinance done, which gives the clerk and assistant clerk a “Record ordination in LCR” item in My Actions. When the LCR sync then shows it in LCR, the entry is marked Recorded and the item goes away.',
               ],
             },
             {

@@ -272,7 +272,8 @@ export function computeActionItems(
       for (const o of sources.ordinances || []) {
         if (o.status === 'Completed') {
           out.push({
-            id: `clerk-ordinance-${o.id}`, label: `Record in LCR: ${o.member_name} — ${o.ordinance_type}`,
+            id: `clerk-ordinance-${o.id}`,
+            label: `Record ${['Deacon', 'Teacher', 'Priest'].includes(o.ordinance_type) ? 'ordination' : o.ordinance_type.toLowerCase()} in LCR: ${o.member_name} — ${o.ordinance_type}`,
             link: '/ordinances', source: 'Clerk',
             manage: { kind: 'mark', table: 'ordinances', id: o.id, button: 'Recorded in LCR', patch: { status: 'Recorded' } },
             notes: notesOf('ordinances', o),
