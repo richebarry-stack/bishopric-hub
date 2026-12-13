@@ -1,6 +1,6 @@
 // Activity log: what users (and the hub's syncs) changed, for the Bishopric Dashboard's
 // "This Past Week" card. Only progress worth reporting is recorded — status changes on
-// the records below, plus interview dates and action items being checked off. New
+// the records below, plus action items being checked off. New
 // records aren't logged; the card is about things moving forward. The LCR sync also
 // logs what changed in LCR itself (lcr-calling, lcr-ordinance, lcr-missionary, lcr-move
 // rows; see lcrSync.ts), shown in its own section.
@@ -11,7 +11,7 @@ export interface ActivityRow {
   table_name: string;   // API table name, e.g. 'calling-pipeline'
   record_id: number;
   label: string;        // who or what, e.g. "Sample, Alex — Ward Clerk"
-  detail: string;       // e.g. calling type, interview type
+  detail: string;       // e.g. calling type, ordinance type
   field: string;
   old_value: string;
   new_value: string;
@@ -33,11 +33,6 @@ export const TRACKED_TABLES: Record<string, TrackedTable> = {
     fields: ['status'],
     label: r => [stripBold(str(r.member)).trim(), str(r.calling).trim()].filter(Boolean).join(' — '),
     detail: r => str(r.type) || 'Calling',
-  },
-  'interview-pipeline': {
-    fields: ['status', 'last_interview_datetime'],
-    label: r => stripBold(str(r.member)).trim(),
-    detail: r => str(r.type_of_interview),
   },
   ordinances: { fields: ['status'], label: r => str(r.member_name).trim(), detail: r => str(r.ordinance_type) },
   babies: { fields: ['status'], label: r => str(r.name).trim(), detail: () => '' },
@@ -85,7 +80,6 @@ const CALLING_GROUP_ORDER = [
 ];
 const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '12. Released']);
 
-const INTERVIEW_DONE = new Set(['Interviewed', 'Delivered/Complete', 'Complete']);
 const ORDINANCE_DONE = new Set(['Completed', 'Recorded']);
 
 /** "6. Sustained" → "Sustained". */
@@ -120,14 +114,6 @@ function callingSentence(label: string, from: string, to: string): string {
     case '12. Released': return `${person} was released${as}`;
     default: return `${person}${as ? ` (${calling})` : ''} moved from ${statusName(from).toLowerCase()} back to ${statusName(to).toLowerCase()}`;
   }
-}
-
-function interviewName(type: string): string {
-  if (/youth/i.test(type)) return 'youth interview';
-  if (/temple|limited/i.test(type)) return 'temple recommend interview';
-  if (/setting apart/i.test(type)) return 'setting apart';
-  if (!type) return 'interview';
-  return /interview/i.test(type) ? type.toLowerCase() : `${type.toLowerCase()} interview`;
 }
 
 const BABY_SENTENCES: Record<string, string> = { Born: 'was born', Blessed: 'was blessed', Recorded: 'has a church record now' };
@@ -207,7 +193,7 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
   const seen = new Set<string>();
   const once = (key: string) => (seen.has(key) ? false : (seen.add(key), true));
   const sections: Record<string, WeeklyLine[]> = {
-    Callings: [], Releases: [], Interviews: [], Ordinances: [], Babies: [], Missionaries: [], 'Action items done': [], [LCR_SECTION]: [],
+    Callings: [], Releases: [], Ordinances: [], Babies: [], Missionaries: [], 'Action items done': [], [LCR_SECTION]: [],
   };
   const hub: HubMatch[] = [];
 
@@ -225,12 +211,6 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
       const line = { ...base, rank: rank === -1 ? 99 : rank, key: `c${rid}-${r.new_value}`, text: callingSentence(r.label, r.old_value, r.new_value) };
       sections[isRelease ? 'Releases' : 'Callings'].push(line);
       hub.push({ line, kind: 'calling', surname: surnameKey(r.label.split(' — ')[0]), calling: splitCallingLabel(r.label).calling, value: r.new_value });
-    } else if (r.table_name === 'interview-pipeline') {
-      const done = r.field === 'status' ? INTERVIEW_DONE.has(r.new_value) && !INTERVIEW_DONE.has(r.old_value)
-        : r.field === 'last_interview_datetime' && !!r.new_value && r.new_value.slice(0, 10) > r.old_value.slice(0, 10);
-      if (done && once(`i|${r.record_id}`)) {
-        sections.Interviews.push({ ...base, key: `i${r.record_id}`, text: `${personName(r.label)} had a ${interviewName(r.detail)}` });
-      }
     } else if (r.table_name === 'ordinances' && r.field === 'status') {
       if (ORDINANCE_DONE.has(r.new_value) && once(`o|${r.record_id}|${r.new_value}`)) {
         const what = r.detail ? r.detail.toLowerCase() : 'ordinance';
