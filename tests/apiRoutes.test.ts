@@ -259,7 +259,7 @@ test("ordinance sync: LCR's returned-missionary flag is ignored while the member
   assert.ok(res.data.changed.some((c: string) => c.startsWith('Ray Home') && c.includes('now a returned missionary')));
 });
 
-test('class attendance: sync keeps the latest date and the list is Bishopric hub only', async () => {
+test('class attendance: sync keeps the latest date and the list is Bishopric and Ward Council only', async () => {
   const api = createApi();
   const u = api.addUser({ hub: 'both' });
   const wc = api.addUser({ hub: 'wc' });
@@ -279,7 +279,11 @@ test('class attendance: sync keeps the latest date and the list is Bishopric hub
   assert.equal(list.status, 200);
   assert.equal(list.data.window_from, '2026-04-01');
   assert.ok(list.data.households.some((h: { name: string }) => h.name === 'Roe, Ben'));
-  assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: wc })).status, 403);
+  assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: wc })).status, 200);
+  for (const hub of ['yc', 'cal']) {
+    const other = api.addUser({ hub, church_role: hub === 'cal' ? 'Ward Bulletin Specialist' : '' });
+    assert.equal((await api.call('GET', '/api/class-attendance/not-attending', { user: other })).status, 403);
+  }
   assert.equal((await api.call('POST', '/api/ward-members/sync-class-attendance', { user: u, body: { rows: [] } })).status, 400);
 
   // A later sync whose LCR window starts later keeps the earliest start the hub has seen.
@@ -293,14 +297,17 @@ test('class attendance: sync keeps the latest date and the list is Bishopric hub
   assert.ok(!after.data.households.some((h: { name: string }) => h.name === 'Roe, Ben'));
 });
 
-test('attendance household notes: Bishopric hub only, one record per household', async () => {
+test('attendance household notes: Bishopric and Ward Council, one record per household', async () => {
   const api = createApi();
   const u = api.addUser({ name: 'Clerk C', hub: 'both' });
   const created = await api.call('POST', '/api/attendance-household-notes', { user: u, body: { household_key: 'Doe, Ann', note: 'Visited Nov 30', ignored: 0 } });
   assert.equal(created.status, 201);
   assert.equal(created.data.created_by, 'Clerk C');
   assert.equal((await api.call('POST', '/api/attendance-household-notes', { user: u, body: { household_key: 'Doe, Ann' } })).status, 409);
-  for (const hub of ['wc', 'yc', 'cal']) {
+  const wc = api.addUser({ name: 'WC W', hub: 'wc' });
+  assert.equal((await api.call('GET', '/api/attendance-household-notes', { user: wc })).data.length, 1);
+  assert.equal((await api.call('PUT', `/api/attendance-household-notes/${created.data.id}`, { user: wc, body: { ignored: 1, ignore_reason: 'Moved' } })).status, 200);
+  for (const hub of ['yc', 'cal']) {
     const other = api.addUser({ hub, church_role: hub === 'cal' ? 'Ward Bulletin Specialist' : '' });
     assert.equal((await api.call('GET', '/api/attendance-household-notes', { user: other })).status, 403);
   }

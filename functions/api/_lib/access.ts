@@ -30,7 +30,7 @@ export const TABLES: Record<string, { name: string; orderBy?: string }> = {
   'important-links': { name: 'important_links', orderBy: 'id ASC' },
   'ward-members': { name: 'ward_members', orderBy: 'last_name ASC, first_name ASC' },
   'covenant-path-exclusions': { name: 'covenant_path_exclusions', orderBy: 'id ASC' },
-  // Not Attending Classes notes and ignored households (Bishopric hub only).
+  // Not Attending Classes notes and ignored households (shared with the Ward Council hub).
   'attendance-household-notes': { name: 'attendance_household_notes', orderBy: 'id ASC' },
   'covenant-path-agenda': { name: 'covenant_path_agenda', orderBy: 'id ASC' },
   'part-member-households': { name: 'part_member_households', orderBy: 'household ASC' },
@@ -62,7 +62,7 @@ export const TABLES: Record<string, { name: string; orderBy?: string }> = {
 export const WC_FULL_CRUD = new Set([
   'wc-wins', 'wc-family-needs', 'wc-discussion-topics',
   'tasks', 'calendaring', 'youth-activities', 'babies', 'hub-suggestions',
-  'member-care', 'funerals',
+  'member-care', 'funerals', 'attendance-household-notes',
 ]);
 
 export const WC_READABLE = new Set([
