@@ -9,7 +9,7 @@ import MemberNameInput from '../components/MemberNameInput';
 import CallingNameInput from '../components/CallingNameInput';
 import StatusBadge from '../components/StatusBadge';
 import { Select, Checkbox, Textarea } from '../components/FormFields';
-import { CALLING_STATUSES, CALLING_STATUS_COLORS, CALLING_TYPE_STATUSES, RELEASE_TYPE_STATUSES, ORGANIZATIONS } from '../lib/constants';
+import { CALLING_STATUSES as ALL_CALLING_STATUSES, CALLING_STATUS_COLORS, CALLING_TYPE_STATUSES, RELEASE_TYPE_STATUSES, ORGANIZATIONS, PULPIT_STATUSES, YOUTH_ONLY_STATUSES } from '../lib/constants';
 import { renderRichText, stripBold } from '../lib/richText';
 import LastEdited from '../components/LastEdited';
 import { useConfirm } from '../components/ConfirmDialog';
@@ -171,6 +171,7 @@ const NEXT_STATUS: Record<'Calling' | 'Release', Record<string, string>> = {
   Release: {
     '9. In release discussion': '2. Pray about', '1.5 On hold': '2. Pray about', '2. Pray about': '10. Need to release',
     '10. Need to release': '11. Need to thank at pulpit', '11. Need to thank at pulpit': '12. Released',
+    '11.5 Release in class/quorum': '12. Released',
   },
 };
 /** Moving into these needs someone from the bishopric assigned. */
@@ -179,7 +180,7 @@ const NEEDS_ASSIGNEE = new Set(['3. Approved and assigned', '10. Need to release
 // not in sacrament meeting (they're announced there once for awareness).
 const YOUTH_NEXT: Record<string, string> = {
   '3. Approved and assigned': '5. Call & accepted, handle in class/quorum', '3.5 With stake': '5. Call & accepted, handle in class/quorum',
-  '10. Need to release': '12. Released',
+  '10. Need to release': '11.5 Release in class/quorum',
 };
 const nextStatus = (r: CallingType) =>
   (isYouthCallingName(r.calling, r.organization) && YOUTH_NEXT[r.status ?? '']) || NEXT_STATUS[r.type === 'Release' ? 'Release' : 'Calling'][r.status ?? ''];
@@ -205,6 +206,10 @@ export default function CallingPipeline() {
 }
 
 export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
+  // Youth callings skip the pulpit steps; adult callings skip the class release step.
+  const hiddenStatuses = youth ? PULPIT_STATUSES : YOUTH_ONLY_STATUSES;
+  const pageStatuses = (list: string[]) => list.filter(s => !hiddenStatuses.has(s));
+  const CALLING_STATUSES = pageStatuses(ALL_CALLING_STATUSES);
   const { rows: allRows, isLoading, create, update, remove } = useTable<CallingType>('calling-pipeline');
   const { rows: wardMembers } = useTable<WardMember>('ward-members');
   const activeMembers = useMemo(() => wardMembers.filter(m => m.active), [wardMembers]);
@@ -413,8 +418,8 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
       grouped.get(status)!.push(r);
     }
     return [...grouped.entries()].sort((a, b) => {
-      const ia = CALLING_STATUSES.indexOf(a[0]);
-      const ib = CALLING_STATUSES.indexOf(b[0]);
+      const ia = ALL_CALLING_STATUSES.indexOf(a[0]);
+      const ib = ALL_CALLING_STATUSES.indexOf(b[0]);
       return ia - ib;
     });
   };
@@ -496,7 +501,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
   // Restrict the Status dropdown to the stages that apply to the selected Type
   // (a calling runs 1-6/Declined, a release runs 7, Pray about, 8-10) — but keep an out-of-range
   // legacy status selectable rather than silently hiding it.
-  const typeStatuses = (editing?.type || 'Calling') === 'Release' ? RELEASE_TYPE_STATUSES : CALLING_TYPE_STATUSES;
+  const typeStatuses = pageStatuses((editing?.type || 'Calling') === 'Release' ? RELEASE_TYPE_STATUSES : CALLING_TYPE_STATUSES);
   const statusOptions = editing?.status && !typeStatuses.includes(editing.status) ? [editing.status, ...typeStatuses] : typeStatuses;
 
   return (
@@ -707,7 +712,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
                   <button key={t} type="button" role="radio" aria-checked={on}
                     onClick={() => {
                       if (on) return;
-                      const nextStatuses = t === 'Release' ? RELEASE_TYPE_STATUSES : CALLING_TYPE_STATUSES;
+                      const nextStatuses = pageStatuses(t === 'Release' ? RELEASE_TYPE_STATUSES : CALLING_TYPE_STATUSES);
                       const status = nextStatuses.includes(editing.status || '') ? editing.status : nextStatuses[0];
                       setEditing({ ...editing, type: t, status });
                     }}
@@ -890,8 +895,8 @@ function Table({ rows, onEdit, onDelete, onAdvance, assignees, initialSort = 'me
   const sorted = useMemo(() => [...rows].sort((a, b) => {
     let av: string, bv: string;
     if (sortKey === 'status') {
-      av = String(CALLING_STATUSES.indexOf(a.status ?? '')).padStart(3, '0');
-      bv = String(CALLING_STATUSES.indexOf(b.status ?? '')).padStart(3, '0');
+      av = String(ALL_CALLING_STATUSES.indexOf(a.status ?? '')).padStart(3, '0');
+      bv = String(ALL_CALLING_STATUSES.indexOf(b.status ?? '')).padStart(3, '0');
     } else {
       av = (a[sortKey] ?? '') as string;
       bv = (b[sortKey] ?? '') as string;

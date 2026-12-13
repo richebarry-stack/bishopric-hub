@@ -128,6 +128,7 @@ export const CALLING_STATUSES = [
   '9. In release discussion',
   '10. Need to release',
   '11. Need to thank at pulpit',
+  '11.5 Release in class/quorum',
   '12. Released',
   '13. Release complete',
   '14. Declined',
@@ -146,8 +147,13 @@ export const CALLING_TYPE_STATUSES = [
 // release can show on the Pray About list alongside callings. '1.5 On hold'
 // (hub suggestion #37) parks an entry between discussion and praying about it.
 export const RELEASE_TYPE_STATUSES = [
-  '9. In release discussion', '1.5 On hold', '2. Pray about', '10. Need to release', '11. Need to thank at pulpit', '12. Released', '13. Release complete',
+  '9. In release discussion', '1.5 On hold', '2. Pray about', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released', '13. Release complete',
 ];
+// Youth quorum and class callings are sustained and released in the quorum or class, so the
+// Youth Calling Pipeline doesn't offer the sacrament meeting (pulpit) steps, and the Calling
+// Pipeline doesn't offer the class release step.
+export const YOUTH_ONLY_STATUSES = new Set(['11.5 Release in class/quorum']);
+export const PULPIT_STATUSES = new Set(['4. Called & accepted', '11. Need to thank at pulpit']);
 
 export const CALLING_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   '1. Discussion': { bg: 'bg-gray-100', text: 'text-gray-700' },
@@ -163,6 +169,7 @@ export const CALLING_STATUS_COLORS: Record<string, { bg: string; text: string }>
   '9. In release discussion': { bg: 'bg-yellow-100', text: 'text-yellow-800' },
   '10. Need to release': { bg: 'bg-orange-100', text: 'text-orange-800' },
   '11. Need to thank at pulpit': { bg: 'bg-red-100', text: 'text-red-800' },
+  '11.5 Release in class/quorum': { bg: 'bg-orange-50', text: 'text-orange-700' },
   '12. Released': { bg: 'bg-gray-100', text: 'text-gray-600' },
   '13. Release complete': { bg: 'bg-emerald-100', text: 'text-emerald-800' },
   '14. Declined': { bg: 'bg-red-50', text: 'text-red-700' },

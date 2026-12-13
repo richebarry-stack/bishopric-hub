@@ -241,7 +241,7 @@ export function computeActionItems(
           }
           continue;
         }
-        if (!c.sustain_recorded && ['6. Sustained', '7. Set apart', '9. In release discussion', '10. Need to release', '11. Need to thank at pulpit'].includes(c.status)) {
+        if (!c.sustain_recorded && ['6. Sustained', '7. Set apart', '9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum'].includes(c.status)) {
           out.push({
             id: `clerk-sustain-${c.id}`, label: `Record sustaining in LCR: ${stripBold(c.member)}`,
             detail: c.calling, link: '/calling-pipeline', source: 'Clerk',
