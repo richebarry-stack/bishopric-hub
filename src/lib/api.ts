@@ -671,6 +671,7 @@ export interface SacramentAnnouncement {
   meeting_date: string;
   title: string;
   notes: string;
+  position?: number | null;
 }
 
 export interface YouthActivity {

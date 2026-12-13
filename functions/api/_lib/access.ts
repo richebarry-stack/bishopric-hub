@@ -22,7 +22,7 @@ export const TABLES: Record<string, { name: string; orderBy?: string }> = {
   'missionary-pipeline': { name: 'missionary_pipeline', orderBy: 'id DESC' },
   'babies': { name: 'babies', orderBy: 'due_birth_date ASC' },
   'schedule-entries': { name: 'schedule_entries', orderBy: 'date ASC, start_time ASC' },
-  'sacrament-announcements': { name: 'sacrament_announcements', orderBy: 'meeting_date DESC' },
+  'sacrament-announcements': { name: 'sacrament_announcements', orderBy: 'meeting_date DESC, position, id' },
   'prayer-others': { name: 'prayer_others', orderBy: 'id ASC' },
   'sacrament-agenda-notes': { name: 'sacrament_agenda_notes', orderBy: 'position ASC' },
   'sacrament-ward-business': { name: 'sacrament_ward_business', orderBy: 'meeting_date DESC' },

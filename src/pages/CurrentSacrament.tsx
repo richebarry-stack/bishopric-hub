@@ -282,6 +282,15 @@ function OptionalItem({ label, value, onChange, onRemove }: {
   );
 }
 
+/** Returns a copy of `list` with item `i` moved one place up (-1) or down (1). */
+function swapAdjacent<T>(list: T[], i: number, dir: -1 | 1): T[] {
+  const j = i + dir;
+  if (j < 0 || j >= list.length) return list;
+  const next = [...list];
+  [next[i], next[j]] = [next[j], next[i]];
+  return next;
+}
+
 function AnnouncementsSection({ rows, setRows, onCopyPrior, priorCount }: {
   rows: AnnounceRow[];
   setRows: React.Dispatch<React.SetStateAction<AnnounceRow[]>>;
@@ -294,9 +303,15 @@ function AnnouncementsSection({ rows, setRows, onCopyPrior, priorCount }: {
         {rows.length === 0 && <p className="text-xs text-gray-400 italic">None</p>}
         {rows.map((r, i) => (
           <div key={i} className="rounded-md border border-gray-200 p-2 relative">
-            <button type="button" onClick={() => setRows(rs => rs.filter((_, idx) => idx !== i))} aria-label="Remove"
-              className="absolute top-1 right-2 text-gray-400 hover:text-red-500 text-sm leading-none">×</button>
-            <input className={INPUT_CLS + ' mb-1'} placeholder="Title" value={r.title}
+            <div className="absolute top-1 right-2 flex items-center gap-0.5">
+              <button type="button" onClick={() => setRows(rs => swapAdjacent(rs, i, -1))} disabled={i === 0}
+                className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move up" aria-label="Move up">↑</button>
+              <button type="button" onClick={() => setRows(rs => swapAdjacent(rs, i, 1))} disabled={i === rows.length - 1}
+                className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move down" aria-label="Move down">↓</button>
+              <button type="button" onClick={() => setRows(rs => rs.filter((_, idx) => idx !== i))} aria-label="Remove"
+                className="text-gray-400 hover:text-red-500 text-sm leading-none pl-1">×</button>
+            </div>
+            <input className={INPUT_CLS + ' mb-1 pr-20'} placeholder="Title" value={r.title}
               onChange={e => setRows(rs => rs.map((x, idx) => idx === i ? { ...x, title: e.target.value } : x))} />
             <AutoTextarea className={INPUT_CLS} placeholder="Details (optional)" value={r.notes}
               onChange={e => setRows(rs => rs.map((x, idx) => idx === i ? { ...x, notes: e.target.value } : x))} />
@@ -636,8 +651,8 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
       const keepAnn = announceRows.filter(r => r.title.trim());
       const keepAnnIds = new Set(keepAnn.filter(r => r.id).map(r => r.id));
       for (const a of existingAnnouncements) if (!keepAnnIds.has(a.id)) await announcements.remove(a.id);
-      for (const r of keepAnn) {
-        const d = { meeting_date: date, title: r.title, notes: r.notes };
+      for (const [position, r] of keepAnn.entries()) {
+        const d = { meeting_date: date, title: r.title, notes: r.notes, position };
         if (r.id) await announcements.update(r.id, d, { silent: true }); else await announcements.create(d, { silent: true });
       }
 

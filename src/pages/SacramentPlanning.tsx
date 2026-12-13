@@ -542,6 +542,12 @@ function AgendaModal(props: AgendaModalProps) {
     setAnnounceRows(rows => rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
     mark();
   };
+  const moveAnnounceRow = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= announceRows.length) return;
+    setAnnounceRows(rows => { const next = [...rows]; [next[i], next[j]] = [next[j], next[i]]; return next; });
+    mark();
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -586,8 +592,8 @@ function AgendaModal(props: AgendaModalProps) {
       const keepAnnounce = announceRows.filter(r => r.title.trim());
       const keepAnnounceIds = new Set(keepAnnounce.filter(r => r.id).map(r => r.id));
       for (const a of existingAnnouncements) if (!keepAnnounceIds.has(a.id)) await props.removeAnnouncement(a.id);
-      for (const r of keepAnnounce) {
-        const data = { meeting_date: date, title: r.title, notes: r.notes };
+      for (const [position, r] of keepAnnounce.entries()) {
+        const data = { meeting_date: date, title: r.title, notes: r.notes, position };
         if (r.id) await props.updateAnnouncement(r.id, data, { silent: true }); else await props.createAnnouncement(data, { silent: true });
       }
 
@@ -700,8 +706,14 @@ function AgendaModal(props: AgendaModalProps) {
           {announceRows.length === 0 && <p className="text-xs text-gray-500">None.</p>}
           {announceRows.map((r, i) => (
             <div key={i} className="rounded-md border border-gray-200 p-3 space-y-2 relative">
-              <button type="button" onClick={() => { setAnnounceRows(rows => rows.filter((_, idx) => idx !== i)); mark(); }} aria-label="Remove"
-                className="absolute top-2 right-2 text-gray-400 hover:text-red-500 text-sm leading-none">×</button>
+              <div className="absolute top-2 right-2 flex items-center gap-0.5">
+                <button type="button" onClick={() => moveAnnounceRow(i, -1)} disabled={i === 0}
+                  className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move up" aria-label="Move up">↑</button>
+                <button type="button" onClick={() => moveAnnounceRow(i, 1)} disabled={i === announceRows.length - 1}
+                  className="text-gray-400 hover:text-gray-600 disabled:opacity-20 px-1 leading-none text-sm" title="Move down" aria-label="Move down">↓</button>
+                <button type="button" onClick={() => { setAnnounceRows(rows => rows.filter((_, idx) => idx !== i)); mark(); }} aria-label="Remove"
+                  className="text-gray-400 hover:text-red-500 text-sm leading-none pl-1">×</button>
+              </div>
               <Input label="Title" value={r.title} onChange={v => updateAnnounceRow(i, { title: v })} />
               <Textarea label="Details" value={r.notes} onChange={v => updateAnnounceRow(i, { notes: v })} rows={2} />
             </div>
