@@ -12,6 +12,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
                 'Dashboard: This Past Week no longer lists completed interviews.',
                 'Sacrament Meeting: announcements now have ↑ and ↓ buttons to change their order, on Current Sacrament Meeting and in Sacrament Planning. The agenda and printout follow that order.',
                 'Youth Calling Pipeline: youth callings are sustained and released in the quorum or class, so the page no longer offers the pulpit statuses (4. Called & accepted, 11. Need to thank at pulpit). Releases have a new status, 11.5 Release in class/quorum, the next step after Need to release.',
+                'Calling Pipeline: the Pray About list now includes youth callings too, so they can all be prayed about in one place. Youth Calling Pipeline still lists its own.',
               ],
             },
             {

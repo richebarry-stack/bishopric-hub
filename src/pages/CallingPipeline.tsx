@@ -395,7 +395,8 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
         }
         toast.success(`Also added a release from ${rc.calling.trim()}${rc.findReplacement ? ' and an entry to find someone new' : ''}`);
       }
-      if (entryIsYouth(editing) !== youth) {
+      // A youth entry still at Pray About stays listed on this page too.
+      if (entryIsYouth(editing) !== youth && (youth || editing.status !== '2. Pray about')) {
         toast.info(youth ? 'Saved. It’s not a youth calling, so it’s on the Calling Pipeline page.' : 'Saved. It’s a youth calling, so it’s on the Youth Calling Pipeline page.');
       }
       closeEditor();
@@ -406,7 +407,9 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
 
   const ACTION_STATUSES = new Set(['3. Approved and assigned', '10. Need to release']);
   const actionRows = rows.filter(r => ACTION_STATUSES.has(r.status));
-  const prayAboutRows = rows.filter(r => r.status === '2. Pray about');
+  // The Calling Pipeline's Pray About list also includes youth callings, so the bishopric
+  // prays about every calling in one place; the youth page lists only its own.
+  const prayAboutRows = (youth ? rows : allRows).filter(r => r.status === '2. Pray about');
   const callings = filtered.filter(r => r.type !== 'Release');
   const releases = filtered.filter(r => r.type === 'Release');
 
