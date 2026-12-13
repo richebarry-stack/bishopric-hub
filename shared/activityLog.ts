@@ -66,7 +66,7 @@ export function activityRowsForUpdate(
 /** Calling statuses that mean real progress (called, sustained, set apart, released…). */
 const CALLING_PROGRESS = new Set([
   '4. Called & accepted', '5. Call & accepted, handle in class/quorum', '6. Sustained', '7. Set apart',
-  '3.5 With stake', '11. Need to thank at pulpit', '12. Released', '14. Declined',
+  '3.5 With stake', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released', '14. Declined',
 ]);
 /** Leaving these counts as progress whatever the next status is. */
 const CALLING_ACTION = new Set(['3. Approved and assigned', '3.5 With stake', '10. Need to release']);
@@ -76,9 +76,9 @@ const CALLING_COMPLETE = new Set(['8. Calling complete', '13. Release complete']
 /** Order within Callings / Releases: furthest along first. */
 const CALLING_GROUP_ORDER = [
   '7. Set apart', '6. Sustained', '5. Call & accepted, handle in class/quorum', '4. Called & accepted', '3.5 With stake', '14. Declined',
-  '12. Released', '11. Need to thank at pulpit',
+  '12. Released', '11. Need to thank at pulpit', '11.5 Release in class/quorum',
 ];
-const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '12. Released']);
+const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released']);
 
 const ORDINANCE_DONE = new Set(['Completed', 'Recorded']);
 
@@ -111,6 +111,7 @@ function callingSentence(label: string, from: string, to: string): string {
     case '3.5 With stake': return `${person}${as ? ` (${calling})` : ''} is now with the stake`;
     case '14. Declined': return `${person} declined the call${as}`;
     case '11. Need to thank at pulpit': return `${person} was released${as} and will be thanked at the pulpit`;
+    case '11.5 Release in class/quorum': return `${person} will be released${as} in their quorum or class`;
     case '12. Released': return `${person} was released${as}`;
     default: return `${person}${as ? ` (${calling})` : ''} moved from ${statusName(from).toLowerCase()} back to ${statusName(to).toLowerCase()}`;
   }
