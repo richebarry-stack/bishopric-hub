@@ -86,7 +86,7 @@ function WcGuard({ children }: { children: React.ReactNode }) {
     '/', '/my-actions', '/my-notes', '/wc-meetings', '/wc-wins', '/wc-family-needs', '/wc-discussion-topics',
     '/current-sacrament', '/calendaring',
     '/babies', '/youth-activities', '/tasks', '/wc-members', '/hub-suggestions', '/help',
-    '/yc-meetings', '/privacy', '/member-care', '/funerals', '/gluten-free',
+    '/yc-meetings', '/privacy', '/member-care', '/funerals', '/gluten-free', '/not-attending',
   ];
   if (!wcPaths.includes(location.pathname)) {
     return <Navigate to="/" replace />;
@@ -203,6 +203,7 @@ function AppRoutes() {
           <Route path="/member-care" element={<MemberCare />} />
           <Route path="/funerals" element={<Funerals />} />
           <Route path="/gluten-free" element={<GlutenFree />} />
+          <Route path="/not-attending" element={<NotAttending />} />
           <Route path="/wc-discussion-topics" element={<WcDiscussionTopics />} />
           <Route path="/current-sacrament" element={<CurrentSacrament />} />
           <Route path="/calendaring" element={<Calendaring />} />

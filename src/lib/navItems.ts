@@ -60,6 +60,7 @@ export const WC_NAV_CATEGORIES: { label: string; items: { path: string; label: s
       { path: '/funerals',        label: 'Funerals',      icon: '✿' },
       { path: '/babies',          label: 'Babies',        icon: '◌' },
       { path: '/gluten-free',     label: 'Gluten Free',   icon: '⊘' },
+      { path: '/not-attending',   label: 'Not Attending Classes', icon: '◌' },
     ],
   },
   {

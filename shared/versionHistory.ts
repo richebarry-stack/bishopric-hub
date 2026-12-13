@@ -18,6 +18,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
                 'Fixed: on iPad, tapping a name or calling in the suggestion list as you type now picks it on the first tap. The rows are also a little taller on touch screens.',
                 'Current Sacrament Meeting: a youth release is only announced for awareness once it’s Released in the quorum or class, never while it’s still waiting to be released. Youth callings already waited until Sustained.',
                 'Dashboard: This Past Week now shows only three kinds of calling news: calls accepted, settings apart, and releases extended (including a youth release done in the quorum or class). Sustainings, being thanked at the pulpit, and other calling steps are no longer listed, here or in the Updated in LCR section.',
+                'Ward Council hub: Not Attending Classes is now under Ward Care. Ward Council sees the same list, notes and ignored households as the bishopric, and can add notes, ignore and restore households, and print.',
               ],
             },
             {

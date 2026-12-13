@@ -2,8 +2,8 @@ import { buildNotAttending, previousQuarterStart, type AttendanceMember } from '
 import { SERVING_MISSIONARIES_SQL } from '../../../shared/missionaryStatus';
 import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 
-// Read-only reports built from synced LCR data. Bishopric hub only: the per-hub access
-// rules (hubAccess.ts) run first and refuse these paths for the other hubs.
+// Read-only reports built from synced LCR data. The per-hub access rules (hubAccess.ts)
+// run first: Ward Council may read Not Attending Classes; the other hubs are refused.
 export async function handleReports(ctx: Ctx, session: Session): Promise<Response | null> {
   const { db, routeParts, method } = ctx;
 

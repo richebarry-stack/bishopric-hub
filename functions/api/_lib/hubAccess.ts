@@ -122,6 +122,9 @@ export async function handleHubAccess(ctx: Ctx, session: Session): Promise<Respo
         return json(row);
       }
       // fall through to generic TABLES handler for read
+    } else if (tbl === 'class-attendance' && routeParts[1] === 'not-attending') {
+      // Not Attending Classes: read-only report, served by handleReports
+      if (method !== 'GET') return json({ error: 'Forbidden' }, 403);
     } else {
       return json({ error: 'Forbidden' }, 403);
     }
