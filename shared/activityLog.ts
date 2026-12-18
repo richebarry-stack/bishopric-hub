@@ -74,11 +74,6 @@ function shownCallingChange(from: string, to: string): boolean {
   return to === '12. Released' && ['10. Need to release', '11.5 Release in class/quorum'].includes(from);
 }
 
-/** Order within Callings / Releases: furthest along first. */
-const CALLING_GROUP_ORDER = [
-  '7. Set apart', '5. Call & accepted, handle in class/quorum', '4. Called & accepted',
-  '12. Released', '11. Need to thank at pulpit',
-];
 const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released']);
 
 const ORDINANCE_DONE = new Set(['Completed', 'Recorded']);
@@ -134,7 +129,9 @@ const MISSIONARY_SENTENCES: Record<string, string> = {
 };
 
 export interface WeeklyLine {
-  key: string; text: string; when: string; by: string; rank: number;
+  key: string; text: string; when: string;
+  /** Who made the change (the most recent one, when the same change was made more than once). */
+  by: string;
   /** Also showed up in LCR this week, so it was updated in both places. */
   inLcr?: boolean;
 }
@@ -165,7 +162,6 @@ const LCR_CALLING_MATCH: Record<string, string[]> = {
 const LCR_CALLING_TEXT: Record<string, string> = {
   sustained: 'was sustained as', 'set apart': 'was set apart as', 'sustained, set apart': 'was set apart as', released: 'was released as',
 };
-const LCR_CALLING_RANK: Record<string, number> = { 'sustained, set apart': 0, 'set apart': 1, sustained: 2, released: 3 };
 
 function ordinanceSentence(who: string, ordinance: string): string {
   switch (ordinance) {
@@ -201,15 +197,14 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
 
   for (const r of sorted) {
     if (r.table_name.startsWith('lcr-')) continue;
-    const base = { when: r.changed_at, by: r.changed_by, rank: 0 };
+    const base = { when: r.changed_at, by: r.changed_by };
     // Releases the LCR sync finds with no pipeline entry have no record id; key them by name.
     const rid = r.record_id || r.label;
     if (r.table_name === 'calling-pipeline' && r.field === 'status') {
       if (!shownCallingChange(r.old_value, r.new_value)) continue;
       if (!once(`c|${rid}|${r.new_value}`)) continue;
       const isRelease = r.detail === 'Release' || RELEASE_STATUSES.has(r.new_value) || RELEASE_STATUSES.has(r.old_value);
-      const rank = CALLING_GROUP_ORDER.indexOf(r.new_value);
-      const line = { ...base, rank: rank === -1 ? 99 : rank, key: `c${rid}-${r.new_value}`, text: callingSentence(r.label, r.old_value, r.new_value) };
+      const line = { ...base, key: `c${rid}-${r.new_value}`, text: callingSentence(r.label, r.old_value, r.new_value) };
       sections[isRelease ? 'Releases' : 'Callings'].push(line);
       hub.push({ line, kind: 'calling', surname: surnameKey(r.label.split(' — ')[0]), calling: splitCallingLabel(r.label).calling, value: r.new_value });
     } else if (r.table_name === 'ordinances' && r.field === 'status') {
@@ -249,7 +244,7 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
   };
   for (const r of sorted) {
     if (!r.table_name.startsWith('lcr-')) continue;
-    const base = { when: r.changed_at, by: '', rank: 0 };
+    const base = { when: r.changed_at, by: '' };
     if (!once(`${r.table_name}|${r.record_id}|${r.label}|${r.new_value}`)) continue;
     if (r.table_name === 'lcr-calling') {
       // Only settings apart: the card leaves out sustainings and releases.
@@ -259,26 +254,27 @@ export function summarizeWeek(rows: ActivityRow[]): WeeklyGroup[] {
       const surname = surnameKey(r.label.split(' — ')[0]);
       if (markHub(h => h.kind === 'calling' && h.surname === surname && sameCalling(h.calling, calling) && statuses.includes(h.value))) continue;
       sections[LCR_SECTION].push({
-        ...base, rank: LCR_CALLING_RANK[r.new_value] ?? 3, key: `lc${r.record_id}-${calling}-${r.new_value}`,
+        ...base, key: `lc${r.record_id}-${calling}-${r.new_value}`,
         text: `${who} ${LCR_CALLING_TEXT[r.new_value] || 'had a calling change:'} ${stripCustomCalling(calling)}`,
       });
     } else if (r.table_name === 'lcr-ordinance') {
       const surname = surnameKey(r.label);
       if (markHub(h => h.kind === 'ordinance' && h.surname === surname && h.value === r.new_value.toLowerCase())) continue;
-      sections[LCR_SECTION].push({ ...base, rank: 10, key: `lo${r.record_id}-${r.new_value}`, text: ordinanceSentence(personName(r.label), r.new_value) });
+      sections[LCR_SECTION].push({ ...base, key: `lo${r.record_id}-${r.new_value}`, text: ordinanceSentence(personName(r.label), r.new_value) });
     } else if (r.table_name === 'lcr-missionary') {
       const surname = surnameKey(r.label);
       if (markHub(h => h.kind === 'missionary' && h.surname === surname && h.value === r.new_value)) continue;
       sections[LCR_SECTION].push({
-        ...base, rank: 20, key: `lm${r.record_id}-${r.label}-${r.new_value}`,
+        ...base, key: `lm${r.record_id}-${r.label}-${r.new_value}`,
         text: `${personName(r.label)} ${MISSIONARY_SENTENCES[r.new_value] || `is now ${r.new_value.toLowerCase()}`}`,
       });
     } else if (r.table_name === 'lcr-move') {
-      sections[LCR_SECTION].push({ ...base, rank: r.new_value === 'move_in' ? 30 : 31, key: `lv-${r.new_value}-${r.label}`, text: moveSentence(r.label, r.new_value) });
+      sections[LCR_SECTION].push({ ...base, key: `lv-${r.new_value}-${r.label}`, text: moveSentence(r.label, r.new_value) });
     }
   }
 
-  for (const k of ['Callings', 'Releases', LCR_SECTION]) sections[k].sort((a, b) => a.rank - b.rank || b.when.localeCompare(a.when));
+  // Every section newest first. Lines were added newest first; sort again to be sure (stable, so ties keep that order).
+  for (const lines of Object.values(sections)) lines.sort((a, b) => b.when.localeCompare(a.when));
   return Object.entries(sections).filter(([, lines]) => lines.length > 0).map(([title, lines]) => ({ title, lines }));
 }
 

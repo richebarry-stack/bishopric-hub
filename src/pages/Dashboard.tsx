@@ -233,10 +233,7 @@ function DashboardSettingsModal({ config, onSave, onClose }: {
 
           <SettingsSection title="This Past Week"
             visible={draft.callings.visible} onVisibleChange={v => upd('callings', { visible: v })}
-            fontSize={draft.callings.fontSize} onFontSizeChange={v => upd('callings', { fontSize: v })}>
-            <SubToggle label="Show who made each change" checked={draft.callings.showStatusBadge}
-              onChange={v => upd('callings', { showStatusBadge: v })} />
-          </SettingsSection>
+            fontSize={draft.callings.fontSize} onFontSizeChange={v => upd('callings', { fontSize: v })} />
 
           <SettingsSection title="Upcoming Events"
             visible={draft.events.visible} onVisibleChange={v => upd('events', { visible: v })}
@@ -565,7 +562,7 @@ export default function Dashboard() {
                             {l.text}
                             <span className="text-xs text-gray-500 whitespace-nowrap">
                               {' '}· {weekdayLabel(l.when)}
-                              {cfg.callings.showStatusBadge && l.by && !(l.inLcr && l.by === 'LCR sync') ? `, by ${l.by}` : ''}
+                              {l.by && !(l.inLcr && l.by === 'LCR sync') ? `, by ${l.by}` : ''}
                               {l.inLcr ? ', in the hub and LCR' : ''}
                             </span>
                           </li>

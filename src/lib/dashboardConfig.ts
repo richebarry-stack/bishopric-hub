@@ -31,10 +31,8 @@ export interface TasksConfig extends SectionConfig {
   showAssignedTo: boolean;
 }
 
-export interface CallingsConfig extends SectionConfig {
-  /** On the This Past Week card (which replaced Callings Needing Action): show who made each change. */
-  showStatusBadge: boolean;
-}
+/** The This Past Week card (which replaced Callings Needing Action). It always shows who made each change. */
+export type CallingsConfig = SectionConfig;
 
 export interface EventsConfig extends SectionConfig {
   showDate: boolean;
@@ -61,7 +59,7 @@ export const DEFAULT_CONFIG: DashboardConfig = {
   supportNeeds:  { visible: true, fontSize: 'sm' },
   missionaries:  { visible: true, fontSize: 'sm', showStatus: true },
   tasks:         { visible: true, fontSize: 'sm',  showAssignedTo: true },
-  callings:      { visible: true, fontSize: 'sm',  showStatusBadge: true },
+  callings:      { visible: true, fontSize: 'sm' },
   events:        { visible: true, fontSize: 'sm',  showDate: true },
   covenantPath:  { visible: true, fontSize: 'sm' },
 };

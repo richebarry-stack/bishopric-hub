@@ -36,9 +36,23 @@ test('the week shows calls accepted, settings apart and releases extended, and s
     'Alex Sample was set apart as Ward Clerk',
     'Alex Sample accepted the call as Ward Clerk',
   ]);
+  // Newest first: Lee's release (Dec 8) comes before Eva's (Dec 7).
   assert.deepEqual(groups[1].lines.map(l => l.text), [
-    'Eva Sample was extended a release as Builders of Faith President',
     'Lee Sample was extended a release as Nursery Leader and will be thanked at the pulpit',
+    'Eva Sample was extended a release as Builders of Faith President',
+  ]);
+});
+
+test('each section is newest first and names whoever made the change most recently', () => {
+  const groups = summarizeWeek([
+    row({ record_id: 1, old_value: '6. Sustained', new_value: '7. Set apart', changed_at: '2026-12-07T10:00:00Z', changed_by: 'Counselor' }),
+    row({ record_id: 2, label: 'Sample, Jo — Teacher', old_value: '3. Approved and assigned', new_value: '4. Called & accepted', changed_at: '2026-12-09T10:00:00Z', changed_by: 'Clerk' }),
+    // The same change made twice: the later one's person is listed.
+    row({ record_id: 1, old_value: '6. Sustained', new_value: '7. Set apart', changed_at: '2026-12-10T10:00:00Z', changed_by: 'Bishop' }),
+  ]);
+  assert.deepEqual(groups[0].lines.map(l => [l.text, l.by]), [
+    ['Alex Sample was set apart as Ward Clerk', 'Bishop'],
+    ['Jo Sample accepted the call as Teacher', 'Clerk'],
   ]);
 });
 

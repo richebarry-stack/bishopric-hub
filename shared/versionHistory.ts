@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 18, 2026',
+              items: [
+                'Dashboard: This Past Week now always shows who made each change (the person who made it most recently), so the “Show who made each change” setting is gone. Each section is now listed by date, newest first.',
+              ],
+            },
+            {
               date: 'Dec 13, 2026',
               items: [
                 'Users: the Last Access column now shows the time as well as the date, and stays up to date within about 5 minutes of someone’s latest visit (it used to record only the first visit each day).',
