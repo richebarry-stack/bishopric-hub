@@ -1,5 +1,6 @@
 import type { ScheduleEntryKind } from '../../shared/scheduleSpan';
 import type { NotAttendingHousehold } from '../../shared/classAttendance';
+import type { WeekStartSetting } from '../../shared/activityLog';
 const API_BASE = '/api';
 
 export class ApiError extends Error {
@@ -100,6 +101,11 @@ export const api = {
     get: () => request<{ timeZone: string }>('/app-timezone'),
     save: (timeZone: string) =>
       request('/app-timezone', { method: 'PUT', body: JSON.stringify({ timeZone }) }),
+  },
+  weekStart: {
+    get: () => request<WeekStartSetting>('/weekly-activity/settings'),
+    save: (weekday: string, hour: number) =>
+      request('/weekly-activity/settings', { method: 'PUT', body: JSON.stringify({ weekday, hour }) }),
   },
   mailerSettings: {
     get: () => request<{ weekday: string; hour: number }>('/mailer-settings'),

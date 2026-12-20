@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activityRowsForUpdate, summarizeWeek, sinceLastSunday, type ActivityRow } from '../shared/activityLog';
+import { activityRowsForUpdate, summarizeWeek, weekStartSince, type ActivityRow } from '../shared/activityLog';
 
 const row = (over: Partial<ActivityRow>): ActivityRow => ({
   table_name: 'calling-pipeline', record_id: 1, label: 'Sample, Alex — Ward Clerk', detail: 'Calling', field: 'status',
@@ -57,8 +57,16 @@ test('each section is newest first and names whoever made the change most recent
 });
 
 test('the week starts last Sunday (a week back on a Sunday)', () => {
-  assert.equal(sinceLastSunday(new Date(2026, 11, 7, 9)).getDate(), 6);   // Monday → Sun Dec 6
-  assert.equal(sinceLastSunday(new Date(2026, 11, 13, 9)).getDate(), 6);  // Sunday → previous Sunday
+  assert.equal(weekStartSince(undefined, new Date(2026, 11, 7, 9)).getDate(), 6);   // Monday → Sun Dec 6
+  assert.equal(weekStartSince(undefined, new Date(2026, 11, 13, 9)).getDate(), 6);  // Sunday → previous Sunday
+  assert.equal(weekStartSince(undefined, new Date(2026, 11, 13, 9)).getHours(), 0);
+});
+
+test('the week can start on another day and hour', () => {
+  const s = { weekday: 'Wed', hour: 19 };
+  assert.deepEqual(weekStartSince(s, new Date(2026, 11, 13, 9)), new Date(2026, 11, 9, 19));  // Sunday → Wed Dec 9, 7 PM
+  assert.deepEqual(weekStartSince(s, new Date(2026, 11, 16, 21)), new Date(2026, 11, 9, 19)); // on a Wednesday → the week before
+  assert.deepEqual(weekStartSince(s, new Date(2026, 11, 17, 8)), new Date(2026, 11, 16, 19)); // Thursday → yesterday 7 PM
 });
 
 test('LCR changes get their own section, except ones the hub already shows', () => {

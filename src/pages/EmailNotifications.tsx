@@ -314,6 +314,66 @@ function TimeZoneSetting() {
   );
 }
 
+const hourLabel = (h: number) => (h === 0 ? '12:00 AM' : h < 12 ? `${h}:00 AM` : h === 12 ? '12:00 PM' : `${h - 12}:00 PM`);
+
+function WeekStartSetting() {
+  const queryClient = useQueryClient();
+  const { data } = useQuery({ queryKey: ['week-start'], queryFn: () => api.weekStart.get() });
+  const [weekday, setWeekday] = useState('Sun');
+  const [hour, setHour] = useState(0);
+  const [prevData, setPrevData] = useState(data);
+  const [saved, setSaved] = useState(false);
+
+  if (data !== prevData) {
+    setPrevData(data);
+    if (data) { setWeekday(data.weekday); setHour(data.hour); }
+  }
+
+  const mutation = useMutation({
+    mutationFn: () => api.weekStart.save(weekday, hour),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['week-start'] });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    },
+  });
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
+      <h2 className="font-semibold text-gray-800 text-sm">Dashboard: This Past Week</h2>
+      <p className="text-xs text-gray-500">
+        The This Past Week card lists changes made since this day and time. On that day itself it
+        shows the week before, so it still covers the whole past week then.
+      </p>
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-gray-700">Starts</span>
+        <select
+          className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+          value={weekday}
+          onChange={(e) => setWeekday(e.target.value)}
+        >
+          {WEEKDAYS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+        </select>
+        <select
+          className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+          value={hour}
+          onChange={(e) => setHour(Number(e.target.value))}
+        >
+          {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
+        </select>
+        <button
+          className="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-white hover:bg-gray-700 disabled:opacity-50"
+          disabled={!data || mutation.isPending}
+          onClick={() => mutation.mutate()}
+        >
+          Save
+        </button>
+        {saved && <span className="text-xs text-green-600">Saved</span>}
+      </div>
+    </div>
+  );
+}
+
 function MailerScheduleSetting() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -360,7 +420,7 @@ function MailerScheduleSetting() {
           onChange={(e) => setHour(Number(e.target.value))}
         >
           {Array.from({ length: 24 }, (_, h) => (
-            <option key={h} value={h}>{h === 0 ? '12:00 AM' : h < 12 ? `${h}:00 AM` : h === 12 ? '12:00 PM' : `${h - 12}:00 PM`}</option>
+            <option key={h} value={h}>{hourLabel(h)}</option>
           ))}
         </select>
         {user?.role === 'admin' && (
@@ -520,6 +580,8 @@ export default function EmailNotifications() {
       <WardNameSetting />
 
       <TimeZoneSetting />
+
+      <WeekStartSetting />
 
       <MailerScheduleSetting />
 

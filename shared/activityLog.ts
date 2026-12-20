@@ -284,9 +284,19 @@ export function weekdayLabel(iso: string): string {
   return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { weekday: 'short' });
 }
 
-/** Start of the most recent Sunday before today (today's Sunday counts as this week, so on a Sunday it's a week ago), local time. */
-export function sinceLastSunday(now = new Date()): Date {
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  d.setDate(d.getDate() - (d.getDay() === 0 ? 7 : d.getDay()));
-  return d;
+export const WEEK_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** When the This Past Week card's week starts (set on Automation & Notifications). */
+export interface WeekStartSetting { weekday: string; hour: number }
+export const DEFAULT_WEEK_START: WeekStartSetting = { weekday: 'Sun', hour: 0 };
+
+/**
+ * Start of the card's week, local time: the chosen weekday and hour on the most recent
+ * such day before today. On that weekday itself it's a week back, so the card still shows
+ * the whole past week when it's looked at that day (e.g. in Sunday's bishopric meeting).
+ */
+export function weekStartSince(setting: WeekStartSetting = DEFAULT_WEEK_START, now = new Date()): Date {
+  const day = Math.max(0, WEEK_DAYS.indexOf(setting.weekday as typeof WEEK_DAYS[number]));
+  const back = (now.getDay() - day + 7) % 7 || 7;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, setting.hour);
 }

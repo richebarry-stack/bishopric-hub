@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 20, 2026',
+              items: [
+                'Dashboard: admins can now choose when This Past Week starts, by day and hour, on Automation & Notifications (it was always Sunday at midnight, which is still the default). On that day itself the card shows the week before, so it still covers the whole past week.',
+              ],
+            },
+            {
               date: 'Dec 18, 2026',
               items: [
                 'Dashboard: This Past Week now always shows who made each change (the person who made it most recently), so the “Show who made each change” setting is gone. Each section is now listed by date, newest first.',

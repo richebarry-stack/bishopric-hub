@@ -1,7 +1,7 @@
 // Bishopric Dashboard "This Past Week" (/api/weekly-activity?since=ISO): what changed
 // since the given time — the activity log (shared/activityLog.ts), plus Calling Pipeline
 // status history from before the log existed.
-import type { ActivityRow } from '../../../shared/activityLog';
+import { DEFAULT_WEEK_START, WEEK_DAYS, type ActivityRow } from '../../../shared/activityLog';
 import { stripBold } from '../nameMatch';
 import { json, type Ctx, type Session } from './core';
 
@@ -9,8 +9,32 @@ const BISHOPRIC_HUBS = new Set(['both', 'bh']);
 
 export async function handleWeeklyActivity(ctx: Ctx, session: Session): Promise<Response | null> {
   const { db, routeParts, method, url } = ctx;
-  if (routeParts[0] !== 'weekly-activity' || method !== 'GET') return null;
+  if (routeParts[0] !== 'weekly-activity') return null;
   if (session.role === 'guest' || !BISHOPRIC_HUBS.has(session.hub || 'both')) return json({ error: 'Forbidden' }, 403);
+
+  // When the card's week starts (/api/weekly-activity/settings): read by the Dashboard, set by admins.
+  if (routeParts[1] === 'settings') {
+    if (method === 'GET') {
+      const row = await db.prepare("SELECT value FROM ui_settings WHERE key = 'weekly_activity_start'").first<{ value: string }>();
+      const saved = row?.value ? JSON.parse(row.value) as { weekday?: string; hour?: number } : {};
+      return json({
+        weekday: WEEK_DAYS.includes(saved.weekday as typeof WEEK_DAYS[number]) ? saved.weekday : DEFAULT_WEEK_START.weekday,
+        hour: typeof saved.hour === 'number' ? saved.hour : DEFAULT_WEEK_START.hour,
+      });
+    }
+    if (method === 'PUT') {
+      if (session.role !== 'admin') return json({ error: 'Admin only' }, 403);
+      const body = await ctx.request.json() as { weekday?: string; hour?: number };
+      if (!WEEK_DAYS.includes(body.weekday as typeof WEEK_DAYS[number])) return json({ error: 'weekday must be one of Sun..Sat' }, 400);
+      if (typeof body.hour !== 'number' || !Number.isInteger(body.hour) || body.hour < 0 || body.hour > 23) return json({ error: 'hour must be 0-23' }, 400);
+      await db.prepare(
+        "INSERT INTO ui_settings (key, value, updated_at) VALUES ('weekly_activity_start', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at"
+      ).bind(JSON.stringify({ weekday: body.weekday, hour: body.hour }), new Date().toISOString()).run();
+      return json({ ok: true });
+    }
+    return json({ error: 'Method not allowed' }, 405);
+  }
+  if (method !== 'GET' || routeParts[1]) return null;
   const since = url.searchParams.get('since') || '';
   if (!/^\d{4}-\d{2}-\d{2}T/.test(since)) return json({ error: 'Send ?since=<ISO time>' }, 400);
 

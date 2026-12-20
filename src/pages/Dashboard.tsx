@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import type { CalendarEvent, Task, MemberNeed, MissionaryPipeline, BishopricMeeting, AnnualDuty, Baby } from '../lib/api';
 import { MISSIONARY_PRAYER_STATUSES } from '../lib/constants';
-import { type ActivityRow, sinceLastSunday, summarizeWeek, weekdayLabel } from '../../shared/activityLog';
+import { type ActivityRow, DEFAULT_WEEK_START, summarizeWeek, weekStartSince, weekdayLabel } from '../../shared/activityLog';
 import {
   type DashboardConfig, type FontSize,
   DEFAULT_CONFIG, FONT_SIZE_LABELS, FONT_SIZE_CLASS,
@@ -298,9 +298,12 @@ export default function Dashboard() {
   // Prayer list: preparing (forms started) but not yet in the MTC, unless someone tapped 🙏 to remove them.
   const activeMissionaries = useMemo(() => missionaries.filter(m => MISSIONARY_PRAYER_STATUSES.has(m.status) && m.pray_for !== 0), [missionaries]);
   // "This Past Week" (replaced Callings Needing Action): what moved forward since last Sunday.
-  const weekStart = useMemo(() => sinceLastSunday(), []);
+  // Its week starts on the day and hour set on Automation & Notifications (Sunday midnight unless changed).
+  const { data: weekStartSetting } = useQuery({ queryKey: ['week-start'], queryFn: () => api.weekStart.get().catch(() => DEFAULT_WEEK_START) });
+  const weekStart = useMemo(() => weekStartSince(weekStartSetting), [weekStartSetting]);
   const { data: weekRows = [] } = useQuery<ActivityRow[]>({
     queryKey: ['weekly-activity', weekStart.toISOString()],
+    enabled: !!weekStartSetting,
     queryFn: () => fetch(`/api/weekly-activity?since=${encodeURIComponent(weekStart.toISOString())}`).then(r => (r.ok ? r.json() : [])),
   });
   const weekGroups = useMemo(() => summarizeWeek(weekRows), [weekRows]);
@@ -547,7 +550,7 @@ export default function Dashboard() {
             <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 flex-shrink-0">
                 <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
-                  This Past Week ({weekCount}) <span className="normal-case tracking-normal font-normal">since {weekStart.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                  This Past Week ({weekCount}) <span className="normal-case tracking-normal font-normal">since {weekStart.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}{weekStart.getHours() ? `, ${weekStart.toLocaleTimeString('en-US', { hour: 'numeric' })}` : ''}</span>
                 </span>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
