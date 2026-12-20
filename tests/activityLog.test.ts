@@ -56,20 +56,18 @@ test('each section is newest first and names whoever made the change most recent
   ]);
 });
 
-test('the week is the last full week, Sunday midnight to Sunday midnight', () => {
-  const sunday = weekWindow(undefined, new Date(2026, 11, 20, 9));  // Sun Dec 20
-  assert.deepEqual(sunday, { start: new Date(2026, 11, 13), end: new Date(2026, 11, 20) });
-  const monday = weekWindow(undefined, new Date(2026, 11, 21, 9));  // the next day: same week
-  assert.deepEqual(monday, sunday);
-  const saturday = weekWindow(undefined, new Date(2026, 11, 26, 23)); // still the same week
-  assert.deepEqual(saturday, sunday);
+test('the week starts at the latest Sunday midnight and runs to the next', () => {
+  const sunday = weekWindow(undefined, new Date(2026, 11, 20, 9));  // Sun Dec 20: starts today
+  assert.deepEqual(sunday, { start: new Date(2026, 11, 20), end: new Date(2026, 11, 27) });
+  assert.deepEqual(weekWindow(undefined, new Date(2026, 11, 26, 23)), sunday); // Saturday: same week
+  assert.deepEqual(weekWindow(undefined, new Date(2026, 11, 19, 23)), { start: new Date(2026, 11, 13), end: new Date(2026, 11, 20) }); // the Saturday before
 });
 
 test('the week can start on another day and hour, and moves on once that time passes', () => {
   const s = { weekday: 'Wed', hour: 19 };
-  assert.deepEqual(weekWindow(s, new Date(2026, 11, 13, 9)), { start: new Date(2026, 11, 2, 19), end: new Date(2026, 11, 9, 19) });  // Sunday
-  assert.deepEqual(weekWindow(s, new Date(2026, 11, 16, 18)), { start: new Date(2026, 11, 2, 19), end: new Date(2026, 11, 9, 19) }); // Wed, before 7 PM
-  assert.deepEqual(weekWindow(s, new Date(2026, 11, 16, 19)), { start: new Date(2026, 11, 9, 19), end: new Date(2026, 11, 16, 19) }); // Wed, at 7 PM
+  assert.deepEqual(weekWindow(s, new Date(2026, 11, 13, 9)), { start: new Date(2026, 11, 9, 19), end: new Date(2026, 11, 16, 19) });  // Sunday
+  assert.deepEqual(weekWindow(s, new Date(2026, 11, 16, 18)), { start: new Date(2026, 11, 9, 19), end: new Date(2026, 11, 16, 19) }); // Wed, before 7 PM
+  assert.deepEqual(weekWindow(s, new Date(2026, 11, 16, 19)), { start: new Date(2026, 11, 16, 19), end: new Date(2026, 11, 23, 19) }); // Wed, at 7 PM: starts over
 });
 
 test('the week keeps its hour across a daylight-saving change', () => {
