@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activityRowsForUpdate, summarizeWeek, weekStartSince, type ActivityRow } from '../shared/activityLog';
+import { activityRowsForUpdate, summarizeWeek, weekWindow, type ActivityRow } from '../shared/activityLog';
 
 const row = (over: Partial<ActivityRow>): ActivityRow => ({
   table_name: 'calling-pipeline', record_id: 1, label: 'Sample, Alex — Ward Clerk', detail: 'Calling', field: 'status',
@@ -56,17 +56,26 @@ test('each section is newest first and names whoever made the change most recent
   ]);
 });
 
-test('the week starts last Sunday (a week back on a Sunday)', () => {
-  assert.equal(weekStartSince(undefined, new Date(2026, 11, 7, 9)).getDate(), 6);   // Monday → Sun Dec 6
-  assert.equal(weekStartSince(undefined, new Date(2026, 11, 13, 9)).getDate(), 6);  // Sunday → previous Sunday
-  assert.equal(weekStartSince(undefined, new Date(2026, 11, 13, 9)).getHours(), 0);
+test('the week is the last full week, Sunday midnight to Sunday midnight', () => {
+  const sunday = weekWindow(undefined, new Date(2026, 11, 20, 9));  // Sun Dec 20
+  assert.deepEqual(sunday, { start: new Date(2026, 11, 13), end: new Date(2026, 11, 20) });
+  const monday = weekWindow(undefined, new Date(2026, 11, 21, 9));  // the next day: same week
+  assert.deepEqual(monday, sunday);
+  const saturday = weekWindow(undefined, new Date(2026, 11, 26, 23)); // still the same week
+  assert.deepEqual(saturday, sunday);
 });
 
-test('the week can start on another day and hour', () => {
+test('the week can start on another day and hour, and moves on once that time passes', () => {
   const s = { weekday: 'Wed', hour: 19 };
-  assert.deepEqual(weekStartSince(s, new Date(2026, 11, 13, 9)), new Date(2026, 11, 9, 19));  // Sunday → Wed Dec 9, 7 PM
-  assert.deepEqual(weekStartSince(s, new Date(2026, 11, 16, 21)), new Date(2026, 11, 9, 19)); // on a Wednesday → the week before
-  assert.deepEqual(weekStartSince(s, new Date(2026, 11, 17, 8)), new Date(2026, 11, 16, 19)); // Thursday → yesterday 7 PM
+  assert.deepEqual(weekWindow(s, new Date(2026, 11, 13, 9)), { start: new Date(2026, 11, 2, 19), end: new Date(2026, 11, 9, 19) });  // Sunday
+  assert.deepEqual(weekWindow(s, new Date(2026, 11, 16, 18)), { start: new Date(2026, 11, 2, 19), end: new Date(2026, 11, 9, 19) }); // Wed, before 7 PM
+  assert.deepEqual(weekWindow(s, new Date(2026, 11, 16, 19)), { start: new Date(2026, 11, 9, 19), end: new Date(2026, 11, 16, 19) }); // Wed, at 7 PM
+});
+
+test('the week keeps its hour across a daylight-saving change', () => {
+  const w = weekWindow({ weekday: 'Sun', hour: 0 }, new Date(2026, 2, 10, 9)); // Tue after the US spring change
+  assert.equal(w.start.getHours(), 0);
+  assert.equal(w.end.getHours(), 0);
 });
 
 test('LCR changes get their own section, except ones the hub already shows', () => {

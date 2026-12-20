@@ -291,12 +291,17 @@ export interface WeekStartSetting { weekday: string; hour: number }
 export const DEFAULT_WEEK_START: WeekStartSetting = { weekday: 'Sun', hour: 0 };
 
 /**
- * Start of the card's week, local time: the chosen weekday and hour on the most recent
- * such day before today. On that weekday itself it's a week back, so the card still shows
- * the whole past week when it's looked at that day (e.g. in Sunday's bishopric meeting).
+ * The card's week, local time: the last full week. It ends at the most recent marker (the
+ * chosen weekday and hour, at or before now) and starts at the marker a week before that.
+ * So it stays the same week until the next marker passes (e.g. all through Sunday's
+ * bishopric meeting when the marker is Sunday 12 AM).
  */
-export function weekStartSince(setting: WeekStartSetting = DEFAULT_WEEK_START, now = new Date()): Date {
+export function weekWindow(setting: WeekStartSetting = DEFAULT_WEEK_START, now = new Date()): { start: Date; end: Date } {
   const day = Math.max(0, WEEK_DAYS.indexOf(setting.weekday as typeof WEEK_DAYS[number]));
-  const back = (now.getDay() - day + 7) % 7 || 7;
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, setting.hour);
+  let back = (now.getDay() - day + 7) % 7;
+  if (new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, setting.hour) > now) back += 7;
+  // Built from calendar days, not 7 × 24 hours, so a daylight-saving change keeps the hour.
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, setting.hour);
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back - 7, setting.hour);
+  return { start, end };
 }

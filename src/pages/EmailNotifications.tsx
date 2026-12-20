@@ -342,8 +342,8 @@ function WeekStartSetting() {
     <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
       <h2 className="font-semibold text-gray-800 text-sm">Dashboard: This Past Week</h2>
       <p className="text-xs text-gray-500">
-        The This Past Week card lists changes made since this day and time. On that day itself it
-        shows the week before, so it still covers the whole past week then.
+        The This Past Week card lists the changes from one full week, running from this day and time
+        to the same day and time a week later. It moves on to the next week once that time passes.
       </p>
       <div className="flex items-center gap-2">
         <span className="text-sm text-gray-700">Starts</span>

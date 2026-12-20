@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 20, 2026',
               items: [
+                'Dashboard: This Past Week now shows exactly one full week, from the start day and hour set on Automation & Notifications to the same time a week later (the card header shows both ends). It moves on to the next week once that time passes, so changes made since then wait for next week’s card.',
                 'Sacrament Meeting: on the exported PDF agenda, the Sacrament Hymn line now also says that after the hymn the sacrament will be administered by the holders of the priesthood, so the person conducting can announce both together.',
                 'Dashboard: admins can now choose when This Past Week starts, by day and hour, on Automation & Notifications (it was always Sunday at midnight, which is still the default). On that day itself the card shows the week before, so it still covers the whole past week.',
               ],
