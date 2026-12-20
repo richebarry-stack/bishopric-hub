@@ -798,8 +798,11 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
         case 'stake_business': if (stakeBusinessLine) lines.push(`Stake Business: ${stakeBusinessLine}`); break;
         case 'sacrament_intro': if (sacramentIntro) lines.push(sacramentIntro); break;
         case 'sacrament_hymn':
-          if (sacramentHymn) lines.push(`Sacrament Hymn: ${sacramentHymn}`);
-          if (forPdf) lines.push('The sacrament will be administered by the holders of the priesthood.');
+          // On the PDF the conductor announces the hymn and the administering together.
+          if (forPdf) {
+            const administered = 'After the hymn, the sacrament will be administered by the holders of the priesthood.';
+            lines.push(sacramentHymn ? `Sacrament Hymn: ${sacramentHymn}. ${administered}` : `Sacrament Hymn: ${administered}`);
+          } else if (sacramentHymn) lines.push(`Sacrament Hymn: ${sacramentHymn}`);
           break;
         case 'testimonies':    if (isFastSunday)  lines.push('Bearing of Testimonies'); break;
         case 'rest_special':   if (restSpecial)   lines.push(`Rest / Special Music: ${restSpecial}`); break;
