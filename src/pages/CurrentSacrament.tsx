@@ -705,7 +705,8 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
     };
   }, []);
 
-  const generateText = (): string => {
+  // forPdf adds lines meant only for the printed agenda.
+  const generateText = (forPdf = false): string => {
     const dateLabel = new Date(date + 'T12:00:00').toLocaleDateString('en-US', {
       weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
     });
@@ -796,7 +797,10 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
         case 'ward_business':  if (wardBusiness)  lines.push(`Ward Business: ${wardBusiness}`);   break;
         case 'stake_business': if (stakeBusinessLine) lines.push(`Stake Business: ${stakeBusinessLine}`); break;
         case 'sacrament_intro': if (sacramentIntro) lines.push(sacramentIntro); break;
-        case 'sacrament_hymn': if (sacramentHymn) lines.push(`Sacrament Hymn: ${sacramentHymn}`); break;
+        case 'sacrament_hymn':
+          if (sacramentHymn) lines.push(`Sacrament Hymn: ${sacramentHymn}`);
+          if (forPdf) lines.push('The sacrament will be administered by the holders of the priesthood.');
+          break;
         case 'testimonies':    if (isFastSunday)  lines.push('Bearing of Testimonies'); break;
         case 'rest_special':   if (restSpecial)   lines.push(`Rest / Special Music: ${restSpecial}`); break;
         case 'closing_remarks': lines.push(`Closing Remarks: ${closingRemarks}`); break;
@@ -819,7 +823,7 @@ export function AgendaEditor({ date, speakers, prayers, music, themes, announcem
     });
     // Agenda text is typed by users, so escape it before building the print page's HTML.
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const bodyLines = generateText().split('\n').map(l => {
+    const bodyLines = generateText(true).split('\n').map(l => {
       if (!l.trim()) return '<br>';
       if (l.startsWith('    ')) return `<p style="margin:0.05rem 0 0.1rem 2.5rem;color:#555;font-size:12pt">${esc(l.trim())}</p>`;
       if (l.startsWith('  •')) return `<p style="margin:0.15rem 0 0.15rem 1.5rem">• ${esc(l.trim().slice(1).trim())}</p>`;

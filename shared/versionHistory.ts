@@ -8,6 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 20, 2026',
               items: [
+                'Sacrament Meeting: the exported PDF agenda now says, right after the Sacrament Hymn, that the sacrament will be administered by the holders of the priesthood.',
                 'Dashboard: admins can now choose when This Past Week starts, by day and hour, on Automation & Notifications (it was always Sunday at midnight, which is still the default). On that day itself the card shows the week before, so it still covers the whole past week.',
               ],
             },
