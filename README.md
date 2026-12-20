@@ -264,6 +264,17 @@ These are generated locally (or by Claude) when importing from external sources 
 
 ---
 
+## Keeping Personal Info Out of the Repo
+
+This repository is public, so anything committed is published, history included. Never commit ward member names, email addresses, phone numbers or street addresses, in code, tests, comments, commit messages or the Version History. Use made-up names like "Alex Sample", `example.com` emails and 555 phone numbers.
+
+`tools/check-pii.mjs` enforces this:
+
+- **Git hooks** (`.githooks/`, turned on by `npm install`) check each commit's added lines and its message. On a computer signed in to wrangler, they also check for real ward member names, using a list of hashed names kept outside the repo (`~/.bishopric-hub/roster-hashes.txt`, refreshed weekly; `node tools/check-pii.mjs --refresh` refreshes it now).
+- **CI** runs `npm run check:pii` on every file before lint and build (emails, phone numbers and street addresses; CI has no roster).
+
+If a match isn't personal info, end that line with a `pii-ok` comment.
+
 ## Project Structure
 
 ```

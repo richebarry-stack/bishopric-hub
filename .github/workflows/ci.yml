@@ -18,5 +18,7 @@ jobs:
           node-version: '24'
           cache: 'npm'
       - run: npm ci
+      # No personal info (emails, phone numbers, street addresses); see tools/check-pii.mjs.
+      - run: npm run check:pii
       - run: npm run lint
       - run: npm run build

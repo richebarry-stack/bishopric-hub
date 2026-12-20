@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
 
       # Lint; the build also typechecks the app, API and mailer and runs the tests.
+      # No personal info (emails, phone numbers, street addresses); see tools/check-pii.mjs.
+      - run: npm run check:pii
       - run: npm run lint
 
       - run: npm run build

@@ -10,6 +10,8 @@
     "test": "node --import ./tools/ts-resolve.mjs --test \"tests/*.test.ts\"",
     "check:scroll": "node tools/check-scrollbars.mjs",
     "lint": "eslint .",
+    "check:pii": "node tools/check-pii.mjs --all",
+    "prepare": "git config core.hooksPath .githooks || true",
     "deploy": "npm run build && wrangler pages deploy dist --branch main && npm run deploy:mailer",
     "deploy:demo": "npm run build && bash deploy-demo.sh",
     "deploy:mailer": "wrangler deploy --config workers/mailer/wrangler.jsonc",

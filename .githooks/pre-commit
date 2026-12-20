@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks commits that add personal info (tools/check-pii.mjs). Installed by `npm install` (core.hooksPath).
+exec node tools/check-pii.mjs --staged

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks commit messages with personal info (tools/check-pii.mjs).
+exec node tools/check-pii.mjs --msg "$1"
