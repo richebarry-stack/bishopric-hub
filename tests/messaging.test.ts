@@ -39,6 +39,7 @@ test('private messages: only the people in a conversation can read it, admins in
   // Reading it clears the unread count; a reply makes it unread for the others.
   assert.equal((await api.call('GET', `/api/messages/${id}`, { user: b })).data.messages.length, 1);
   assert.equal((await api.call('GET', '/api/messages/unread', { user: b })).data.count, 0);
+  await new Promise(r => setTimeout(r, 5)); // times are to the millisecond
   const replied = await api.call('POST', `/api/messages/${id}`, { user: c, body: { body: 'Sounds good' } });
   assert.equal(replied.data.messages.length, 2);
   assert.equal((await api.call('GET', '/api/messages/unread', { user: a })).data.count, 1);
@@ -144,6 +145,8 @@ test('mailer: one email per new private message, naming the sender but not the t
   await api.call('GET', `/api/messages/${conv.data.id}`, { user: b });
   await sendMessageAlerts(env, true);
   assert.equal(sent.length, 1);
+  // Times are to the millisecond: let the clock move past Jo's read first.
+  await new Promise(r => setTimeout(r, 5));
   await api.call('POST', `/api/messages/${conv.data.id}`, { user: a, body: { body: 'And another' } });
   await sendMessageAlerts(env, true);
   assert.equal(sent.length, 2);

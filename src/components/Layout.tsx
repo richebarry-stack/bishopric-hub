@@ -235,25 +235,44 @@ function MyActionsBadge({ count }: { count: number }) {
   );
 }
 
-/** Messages and the hub's Message Board, with unread counts, under My Actions & Notes. */
+/** The hub's Message Board, with its unread count, under My Actions & Notes. */
 function MessagingLinks({ pathname, activeCls, board, onClick }: { pathname: string; activeCls: string; board: boolean; onClick: () => void }) {
   const unread = useMessagingUnread();
-  const cls = (path: string) => `flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${pathname === path ? activeCls : 'text-gray-700 hover:bg-gray-100'}`;
+  if (!board) return null;
   return (
-    <>
-      <Link to="/messages" onClick={onClick} className={cls('/messages')}>
-        <i className="ti ti-mail text-base w-4 text-center" aria-hidden="true" />
-        Messages
-        <MyActionsBadge count={unread.messages} />
-      </Link>
-      {board && (
-        <Link to="/message-board" onClick={onClick} className={cls('/message-board')}>
-          <i className="ti ti-messages text-base w-4 text-center" aria-hidden="true" />
-          Message Board
-          <MyActionsBadge count={unread.board} />
-        </Link>
+    <Link to="/message-board" onClick={onClick}
+      className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${pathname === '/message-board' ? activeCls : 'text-gray-700 hover:bg-gray-100'}`}>
+      <i className="ti ti-messages text-base w-4 text-center" aria-hidden="true" />
+      Message Board
+      <MyActionsBadge count={unread.board} />
+    </Link>
+  );
+}
+
+/**
+ * The envelope at the top right of every page, for private Messages. With unread
+ * messages it turns red, shows the count, and the browser tab title starts with it.
+ */
+function MessagesIndicator({ title }: { title: string }) {
+  const { messages } = useMessagingUnread();
+  useEffect(() => { document.title = messages ? `(${messages}) ${title}` : title; }, [messages, title]);
+  const label = messages ? `Messages: ${messages} unread` : 'Messages';
+  return (
+    <Link to="/messages" aria-label={label} title={label}
+      className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors shrink-0 ${
+        messages ? 'bg-rose-600 text-white hover:bg-rose-700 shadow-sm' : 'text-gray-600 hover:bg-gray-100'
+      }`}>
+      <i className={`ti ti-mail text-xl leading-none`} aria-hidden="true" />
+      {messages > 0 && (
+        <>
+          <span>{messages} new</span>
+          <span className="absolute -top-1 -right-1 flex h-3 w-3" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75 animate-ping" />
+            <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500 ring-2 ring-white" />
+          </span>
+        </>
       )}
-    </>
+    </Link>
   );
 }
 
@@ -301,7 +320,8 @@ export default function Layout() {
   const { count: myActionsCount } = useMyActionItems();
   const appTitle = useAppTitle();
   useTableCardLabels();
-  useEffect(() => { document.title = appTitle; }, [appTitle]);
+  const showMessages = !!user && !isGuest;
+  useEffect(() => { if (!showMessages) document.title = appTitle; }, [appTitle, showMessages]);
 
   const HUB_DEFAULT: Record<string, string> = {
     yc: '/youth-activities',
@@ -681,7 +701,13 @@ export default function Layout() {
             </button>
           )}
           <h1 className={`text-lg font-bold ${isGuest ? 'text-amber-800' : 'text-gray-900'}`}>{appTitle}</h1>
+          {showMessages && <div className="ml-auto"><MessagesIndicator title={appTitle} /></div>}
         </header>}
+        {showMessages && !hideSidebar && (
+          <div className="hidden lg:flex justify-end px-6 pt-3 -mb-2">
+            <MessagesIndicator title={appTitle} />
+          </div>
+        )}
         <main className="p-4 lg:p-6">
           <PresenceBanner others={othersOnline} path={location.pathname} />
           <PageErrorBoundary>

@@ -8,11 +8,12 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 22, 2026',
               items: [
+                'Messages moved to an envelope at the top right of every page. When something is unread it turns red with the number of new conversations, and the browser tab’s title starts with that number.',
                 'Hub Suggestions: admins now see a red number next to Hub Suggestions in the menu when suggestions are still open.',
                 'New: a Text button on Speakers & Prayers and the interview lists opens your phone’s messaging app with the number and a suggested message filled in. Youth and children are never texted alone: both parents are added and listed first, and only one of them can be taken off.',
                 'Ward Members: new Phone column (from LCR). Admins can add a number when LCR has none; the LCR sync never overwrites it, and if LCR later has a different number, admins choose which to keep.',
                 'New: Messages, for private conversations with one or more hub users. Only the people in a conversation can read it, and each person gets an email saying who wrote (never the message itself) with a link back to the hub.',
-                'New: a Message Board for each of the Bishopric, Ward Council and Youth Council hubs, for announcements and replies. Anyone who can open the hub can post and reply; admins can pin posts to the top. Both are in the menu under My Actions & Notes, with a red number for anything unread.',
+                'New: a Message Board for each of the Bishopric, Ward Council and Youth Council hubs, for announcements and replies. Anyone who can open the hub can post and reply; admins can pin posts to the top. It’s in the menu under My Actions & Notes, with a red number for new posts and replies.',
                 'Calling Pipeline: elders quorum callings, other than the president and counselors, are now handled by the elders quorum. After Pray about, the next step is the new 5.5 With elders quorum (no bishopric member assigned), then Sustained and Set apart. Releases go to the new 11.7 Release in elders quorum, then Released. They never go on the sacrament agenda and get no bishopric Setting Apart interview, but the clerk still gets the items to record them in LCR.',
               ],
             },
