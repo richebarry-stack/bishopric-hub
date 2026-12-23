@@ -98,3 +98,13 @@ test('LCR changes get their own section, except ones the hub already shows', () 
     'Sam and Jo Parker moved in (from Riverside Ward, Nov 2)',
   ]);
 });
+
+test('an elders quorum release shows as extended when it moves to Released', () => {
+  const groups = summarizeWeek([
+    row({ record_id: 30, label: 'Sample, Pat — Elders Quorum Teacher', old_value: '2. Pray about', new_value: '11.7 Release in elders quorum', detail: 'Release' }),
+    row({ record_id: 30, label: 'Sample, Pat — Elders Quorum Teacher', old_value: '11.7 Release in elders quorum', new_value: '12. Released', detail: 'Release' }),
+    row({ record_id: 31, label: 'Sample, Chris — Elders Quorum Secretary', old_value: '2. Pray about', new_value: '5.5 With elders quorum' }),
+  ]);
+  assert.deepEqual(groups.map(g => g.title), ['Releases']);
+  assert.deepEqual(groups[0].lines.map(l => l.text), ['Pat Sample was extended a release as Elders Quorum Teacher']);
+});

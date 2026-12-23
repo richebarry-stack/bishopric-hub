@@ -66,15 +66,15 @@ export function activityRowsForUpdate(
 /**
  * The calling changes the card shows: a call accepted, a setting apart, and a release
  * extended. A release is extended when it moves to "Need to thank at pulpit", or straight
- * to Released without that step (a youth release, done in the quorum or class). Being
+ * to Released without that step (a youth or elders quorum release, done in the quorum or class). Being
  * thanked at the pulpit afterwards, sustainings and other steps aren't listed.
  */
 function shownCallingChange(from: string, to: string): boolean {
   if (['4. Called & accepted', '5. Call & accepted, handle in class/quorum', '7. Set apart', '11. Need to thank at pulpit'].includes(to)) return true;
-  return to === '12. Released' && ['10. Need to release', '11.5 Release in class/quorum'].includes(from);
+  return to === '12. Released' && ['10. Need to release', '11.5 Release in class/quorum', '11.7 Release in elders quorum'].includes(from);
 }
 
-const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released']);
+const RELEASE_STATUSES = new Set(['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '11.7 Release in elders quorum', '12. Released']);
 
 const ORDINANCE_DONE = new Set(['Completed', 'Recorded']);
 
@@ -104,10 +104,12 @@ function callingSentence(label: string, from: string, to: string): string {
     case '5. Call & accepted, handle in class/quorum': return `${person} accepted the call${as}`;
     case '6. Sustained': return `${person} was sustained${as}`;
     case '7. Set apart': return `${person} was set apart${as}`;
+    case '5.5 With elders quorum': return `${person}${as ? ` (${calling})` : ''} is now with the elders quorum`;
     case '3.5 With stake': return `${person}${as ? ` (${calling})` : ''} is now with the stake`;
     case '14. Declined': return `${person} declined the call${as}`;
     case '11. Need to thank at pulpit': return `${person} was extended a release${as} and will be thanked at the pulpit`;
     case '11.5 Release in class/quorum': return `${person} will be released${as} in their quorum or class`;
+    case '11.7 Release in elders quorum': return `${person} will be released${as} in the elders quorum`;
     case '12. Released': return from === '11. Need to thank at pulpit' ? `${person} was released${as}` : `${person} was extended a release${as}`;
     default: return `${person}${as ? ` (${calling})` : ''} moved from ${statusName(from).toLowerCase()} back to ${statusName(to).toLowerCase()}`;
   }

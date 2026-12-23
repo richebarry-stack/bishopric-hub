@@ -6,6 +6,7 @@ import { ROTATION_FIELDS, roleHolder, type RotationPeople } from '../../shared/b
 import { planYouthScheduleSync, type YouthNameFields } from '../../shared/youthScheduleSync';
 import { SERVING_MISSIONARIES_SQL } from '../../shared/missionaryStatus';
 import { officeRank } from '../../shared/covenantPath';
+import { isEldersQuorumHandled } from '../../shared/eqCallings';
 import { getAppTimeZone, localNow } from './_lib/core';
 import type { ActivityRow } from '../../shared/activityLog';
 
@@ -269,14 +270,18 @@ export async function syncYouthInterviews(db: D1Database, now = new Date()): Pro
  * manually, since who performs it varies by calling) and linked via calling_id.
  * Removed once the calling leaves that state (recorded, released, deleted, or moved
  * back before Sustained) or the calling row itself is deleted. Manually-created
- * "Setting Apart" rows (calling_id NULL) are never touched. */
+ * "Setting Apart" rows (calling_id NULL) are never touched. Elders quorum callings are
+ * left out: the elders quorum presidency sets them apart. */
 export async function syncSettingApartInterviews(db: D1Database): Promise<JobResult> {
   const nowIso = new Date().toISOString();
 
   const desiredResult = await db.prepare(
-    "SELECT id, member FROM calling_pipeline WHERE type = 'Calling' AND status IN ('6. Sustained', '7. Set apart') AND set_apart_recorded = 0"
-  ).all<{ id: number; member: string }>();
-  const desired = new Map(desiredResult.results.map(r => [r.id, r.member.replace(/\*\*/g, '').trim()]));
+    "SELECT id, member, calling, organization FROM calling_pipeline WHERE type = 'Calling' AND status IN ('6. Sustained', '7. Set apart') AND set_apart_recorded = 0"
+  ).all<{ id: number; member: string; calling: string; organization: string | null }>();
+  // The elders quorum presidency sets apart elders quorum callings, so the bishopric has no interview for them.
+  const desired = new Map(desiredResult.results
+    .filter(r => !isEldersQuorumHandled(r.calling, r.organization))
+    .map(r => [r.id, r.member.replace(/\*\*/g, '').trim()]));
 
   const existingResult = await db.prepare(
     "SELECT id, calling_id, member FROM interview_pipeline WHERE type_of_interview = 'Setting Apart' AND calling_id IS NOT NULL"

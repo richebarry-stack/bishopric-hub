@@ -253,8 +253,8 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
 
     const CALLING_STATUS_ORDER = [
       '1. Discussion', '1.5 On hold', '2. Pray about', '3. Approved and assigned', '3.5 With stake', '4. Called & accepted',
-      '5. Call & accepted, handle in class/quorum', '6. Sustained', '7. Set apart', '8. Calling complete',
-      '9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '12. Released', '13. Release complete', '14. Declined',
+      '5. Call & accepted, handle in class/quorum', '5.5 With elders quorum', '6. Sustained', '7. Set apart', '8. Calling complete',
+      '9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '11.7 Release in elders quorum', '12. Released', '13. Release complete', '14. Declined',
     ];
     const statusIdx = (s: string) => { const i = CALLING_STATUS_ORDER.indexOf(s); return i === -1 ? 0 : i; };
     const normCalling = normCallingKey;

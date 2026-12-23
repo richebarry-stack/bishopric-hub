@@ -9,7 +9,7 @@ import MemberNameInput from '../components/MemberNameInput';
 import CallingNameInput from '../components/CallingNameInput';
 import StatusBadge from '../components/StatusBadge';
 import { Select, Checkbox, Textarea } from '../components/FormFields';
-import { CALLING_STATUSES as ALL_CALLING_STATUSES, CALLING_STATUS_COLORS, CALLING_TYPE_STATUSES, RELEASE_TYPE_STATUSES, ORGANIZATIONS, PULPIT_STATUSES, YOUTH_ONLY_STATUSES } from '../lib/constants';
+import { CALLING_STATUSES as ALL_CALLING_STATUSES, CALLING_STATUS_COLORS, CALLING_TYPE_STATUSES, RELEASE_TYPE_STATUSES, ORGANIZATIONS, PULPIT_STATUSES, YOUTH_ONLY_STATUSES, EQ_ONLY_STATUSES } from '../lib/constants';
 import { renderRichText, stripBold } from '../lib/richText';
 import LastEdited from '../components/LastEdited';
 import { useConfirm } from '../components/ConfirmDialog';
@@ -18,6 +18,7 @@ import { buildNameIndex, matchMember, normalizeNameKey, closestMember } from '..
 import { displayName } from '../lib/displayName';
 import { toast } from '../lib/toast';
 import { isYouthEntry, isYouthCallingName } from '../../shared/youthCallings';
+import { isEldersQuorumHandled } from '../../shared/eqCallings';
 import NewPresidencyModal from '../components/NewPresidencyModal';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
@@ -182,8 +183,23 @@ const YOUTH_NEXT: Record<string, string> = {
   '3. Approved and assigned': '5. Call & accepted, handle in class/quorum', '3.5 With stake': '5. Call & accepted, handle in class/quorum',
   '10. Need to release': '11.5 Release in class/quorum',
 };
-const nextStatus = (r: CallingType) =>
-  (isYouthCallingName(r.calling, r.organization) && YOUTH_NEXT[r.status ?? '']) || NEXT_STATUS[r.type === 'Release' ? 'Release' : 'Calling'][r.status ?? ''];
+// Elders quorum callings (shared/eqCallings.ts): after praying about it the bishopric hands
+// the call or release to the elders quorum, which extends, sustains, sets apart and releases.
+const EQ_NEXT: Record<'Calling' | 'Release', Record<string, string>> = {
+  Calling: {
+    '2. Pray about': '5.5 With elders quorum', '3. Approved and assigned': '5.5 With elders quorum',
+    '4. Called & accepted': '6. Sustained', '5.5 With elders quorum': '6. Sustained',
+  },
+  Release: {
+    '2. Pray about': '11.7 Release in elders quorum', '10. Need to release': '11.7 Release in elders quorum',
+    '11.7 Release in elders quorum': '12. Released',
+  },
+};
+const nextStatus = (r: CallingType) => {
+  const type = r.type === 'Release' ? 'Release' : 'Calling';
+  return (isEldersQuorumHandled(r.calling, r.organization) && EQ_NEXT[type][r.status ?? ''])
+    || (isYouthCallingName(r.calling, r.organization) && YOUTH_NEXT[r.status ?? '']) || NEXT_STATUS[type][r.status ?? ''];
+};
 /** "3. Approved and assigned" → "Approved and assigned". */
 const statusLabel = (s: string) => s.replace(/^\d+(\.\d+)?\.?\s*/, '');
 
@@ -207,7 +223,7 @@ export default function CallingPipeline() {
 
 export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
   // Youth callings skip the pulpit steps; adult callings skip the class release step.
-  const hiddenStatuses = youth ? PULPIT_STATUSES : YOUTH_ONLY_STATUSES;
+  const hiddenStatuses = youth ? new Set([...PULPIT_STATUSES, ...EQ_ONLY_STATUSES]) : YOUTH_ONLY_STATUSES;
   const pageStatuses = (list: string[]) => list.filter(s => !hiddenStatuses.has(s));
   const CALLING_STATUSES = pageStatuses(ALL_CALLING_STATUSES);
   const { rows: allRows, isLoading, create, update, remove } = useTable<CallingType>('calling-pipeline');
@@ -596,7 +612,8 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
       ) : statusFilter ? (
         <Table rows={filtered} {...tableProps} />
       ) : groupBy === 'sustained' ? (() => {
-          const sustainedRows = filtered.filter(r => r.status === '6. Sustained');
+          // The elders quorum presidency sets apart elders quorum callings, not the bishopric.
+          const sustainedRows = filtered.filter(r => r.status === '6. Sustained' && !isEldersQuorumHandled(r.calling, r.organization));
           return (
             <>
               <h2 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-2">Needs Set Apart ({sustainedRows.length})</h2>

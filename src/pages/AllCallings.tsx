@@ -89,7 +89,7 @@ export default function AllCallings() {
     for (const c of callings) {
       if (c.ward_member_id === null) continue;
       const key = `${c.ward_member_id}|${normCalling(c.calling)}`;
-      if (c.type === 'Calling' && ['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum'].includes(c.status)) s.add(key);
+      if (c.type === 'Calling' && ['9. In release discussion', '10. Need to release', '11. Need to thank at pulpit', '11.5 Release in class/quorum', '11.7 Release in elders quorum'].includes(c.status)) s.add(key);
       if (c.type === 'Release' && !['12. Released', '13. Release complete'].includes(c.status)) s.add(key);
     }
     return s;

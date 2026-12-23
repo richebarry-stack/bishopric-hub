@@ -12,6 +12,7 @@ import { resolveMemberName } from '../lib/nameUtils';
 import { useConfirm } from '../components/ConfirmDialog';
 import MemberNameInput, { type MemberNameFormat } from '../components/MemberNameInput';
 import { isYouthCallingName } from '../../shared/youthCallings';
+import { isEldersQuorumHandled } from '../../shared/eqCallings';
 
 // ─── module-level constants ───────────────────────────────────────────────────
 
@@ -1108,6 +1109,8 @@ function toAgendaCalling(c: CallingPipeline): AgendaCalling {
 const YOUTH_CALLED = new Set(['6. Sustained', '7. Set apart', '8. Calling complete']);
 const YOUTH_RELEASED = new Set(['12. Released', '13. Release complete']);
 const isYouthCall = (c: CallingPipeline) => isYouthCallingName(c.calling, c.organization);
+// Elders quorum callings are sustained and released in the elders quorum, never in sacrament meeting.
+const notAnnounced = (c: CallingPipeline) => isYouthCall(c) || isEldersQuorumHandled(c.calling, c.organization);
 
 function parseSnapshot(json: string): AgendaCalling[] {
   try { const r = JSON.parse(json); return Array.isArray(r) ? r : []; } catch { return []; }
@@ -1150,11 +1153,11 @@ export default function CurrentSacrament() {
   // For current/upcoming dates use live calling-pipeline data.
   // For past dates use the snapshot saved when the agenda was last saved.
   const displayThanksgivings: AgendaCalling[] = isCurrentDate
-    ? callings.rows.filter(c => c.status === '11. Need to thank at pulpit' && !isYouthCall(c) && !excludedThankIds.has(c.id)).map(toAgendaCalling)
+    ? callings.rows.filter(c => c.status === '11. Need to thank at pulpit' && !notAnnounced(c) && !excludedThankIds.has(c.id)).map(toAgendaCalling)
     : parseSnapshot(wardBusinessForDate?.thanksgivings_snapshot ?? '[]');
 
   const displaySustainingsList: AgendaCalling[] = isCurrentDate
-    ? callings.rows.filter(c => c.status === '4. Called & accepted' && !isYouthCall(c) && !excludedSustainIds.has(c.id)).map(toAgendaCalling)
+    ? callings.rows.filter(c => c.status === '4. Called & accepted' && !notAnnounced(c) && !excludedSustainIds.has(c.id)).map(toAgendaCalling)
     : parseSnapshot(wardBusinessForDate?.sustainings_snapshot ?? '[]');
 
   // Live for current/upcoming Sundays (not yet announced, or announced this Sunday); past

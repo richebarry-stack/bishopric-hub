@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 22, 2026',
+              items: [
+                'Calling Pipeline: elders quorum callings, other than the president and counselors, are now handled by the elders quorum. After Pray about, the next step is the new 5.5 With elders quorum (no bishopric member assigned), then Sustained and Set apart. Releases go to the new 11.7 Release in elders quorum, then Released. They never go on the sacrament agenda and get no bishopric Setting Apart interview, but the clerk still gets the items to record them in LCR.',
+              ],
+            },
+            {
               date: 'Dec 20, 2026',
               items: [
                 'Dashboard: This Past Week now starts empty at the start day and hour set on Automation & Notifications, then fills up with changes until the same time the next week, when it starts over. It no longer reaches back into the week before.',
