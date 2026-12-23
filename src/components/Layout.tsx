@@ -1,7 +1,8 @@
 import { useState, useEffect, Suspense } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { api } from '../lib/api';
+import { api, type HubSuggestion } from '../lib/api';
+import { useTable } from '../lib/useTable';
 import { SECURITY_QUESTIONS } from '../lib/constants';
 import { usePresence, type PresenceUser } from '../lib/usePresence';
 import { useMyActionItems } from '../lib/myActions';
@@ -257,9 +258,9 @@ function MessagingLinks({ pathname, activeCls, board, onClick }: { pathname: str
 }
 
 /** A Bishopric hub sidebar link with a pin button (shown on hover; always faintly on touch screens). */
-function NavRow({ item, label, active, activeCls, pinned, onTogglePin, onClick }: {
+function NavRow({ item, label, active, activeCls, pinned, onTogglePin, onClick, badge = 0 }: {
   item: { path: string; icon: string }; label: string; active: boolean; activeCls: string;
-  pinned: boolean; onTogglePin: (path: string) => void; onClick: () => void;
+  pinned: boolean; onTogglePin: (path: string) => void; onClick: () => void; badge?: number;
 }) {
   return (
     <div className="group relative">
@@ -270,6 +271,7 @@ function NavRow({ item, label, active, activeCls, pinned, onTogglePin, onClick }
       >
         <i className={`ti ${item.icon} text-base w-4 text-center shrink-0`} aria-hidden="true" />
         {label}
+        <MyActionsBadge count={badge} />
       </Link>
       <button
         type="button"
@@ -321,6 +323,10 @@ export default function Layout() {
   const isWc = !isYc && (selectedHub === 'wc' || user?.hub === 'wc');
   const isAdmin = user?.role === 'admin';
   const isBh = !isCal && !isYc && !isWc;
+  // Admins see how many hub suggestions are still open, next to Hub Suggestions in the menu.
+  const { rows: suggestions } = useTable<HubSuggestion>('hub-suggestions', { enabled: isAdmin && !isGuest && (isBh || isWc) });
+  const openSuggestions = isAdmin ? suggestions.filter(r => r.status === 'open').length : 0;
+  const navBadge = (path: string) => path === '/hub-suggestions' ? openSuggestions : 0;
   const canSwitchHub = user?.hub === 'both';
   const canSwitchToYc = (user?.hub === 'both' || user?.hub === 'wc') && !isYc;
   const canSwitchToBh = canSwitchHub && (isWc || isYc);
@@ -505,7 +511,7 @@ export default function Layout() {
                   <div className="mt-1">
                     {hits.length === 0 && <p className="px-3 py-2 text-sm text-gray-500">No page matches “{navSearch.trim()}”.</p>}
                     {hits.map(item => (
-                      <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls}
+                      <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls} badge={navBadge(item.path)}
                         pinned={pins.includes(item.path)} onTogglePin={togglePin}
                         onClick={() => { setNavSearch(''); setSidebarOpen(false); }} />
                     ))}
@@ -517,7 +523,7 @@ export default function Layout() {
                     <div className="mt-3">
                       <p className="px-3 pb-0.5 text-[12px] font-semibold uppercase tracking-widest text-gray-500 select-none">Pinned</p>
                       {pins.map(p => BH_ALL_ITEMS.find(i => i.path === p)).filter((i): i is BhNavItem => !!i && bhVisible(i)).map(item => (
-                        <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls}
+                        <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls} badge={navBadge(item.path)}
                           pinned onTogglePin={togglePin} onClick={() => setSidebarOpen(false)} />
                       ))}
                     </div>
@@ -528,7 +534,7 @@ export default function Layout() {
                         {cat.label}
                       </p>
                       {cat.items.filter(bhVisible).map(item => (
-                        <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls}
+                        <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls} badge={navBadge(item.path)}
                           pinned={pins.includes(item.path)} onTogglePin={togglePin} onClick={() => setSidebarOpen(false)} />
                       ))}
                     </div>
@@ -576,6 +582,7 @@ export default function Layout() {
                     >
                       <span className="w-4 text-center shrink-0">{item.icon}</span>
                       {getLabel(item)}
+                      <MyActionsBadge count={navBadge(item.path)} />
                     </Link>
                   ))}
                 </div>

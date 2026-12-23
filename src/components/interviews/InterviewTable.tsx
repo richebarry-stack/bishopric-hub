@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import TextButton from '../TextButton';
 import { useConfirm } from '../ConfirmDialog';
 import type { InterviewPipeline as InterviewType } from '../../lib/api';
 import StatusBadge from '../StatusBadge';
@@ -168,8 +169,11 @@ export default function InterviewTable({ rows, onEdit, onDelete, showAge, showRe
                   </span>
                 </td>
                 <td className="px-3 py-2 text-gray-700">{r.comments}</td>
-                <td className="px-3 py-2">
-                  <button onClick={async e => { e.stopPropagation(); if (await confirmDelete({ message: `Delete ${r.member || 'this entry'}?` })) onDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
+                <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
+                  <div className="flex items-center gap-2 justify-end">
+                    <TextButton memberId={r.ward_member_id} name={r.member} purpose="interview" className="whitespace-nowrap" />
+                    <button onClick={async e => { e.stopPropagation(); if (await confirmDelete({ message: `Delete ${r.member || 'this entry'}?` })) onDelete(r.id); }} className="btn-delete" aria-label="Delete" title="Delete"><i className="ti ti-trash" aria-hidden="true" /></button>
+                  </div>
                 </td>
               </tr>
             );})}
@@ -194,6 +198,7 @@ export default function InterviewTable({ rows, onEdit, onDelete, showAge, showRe
                       {meta?.displayName ?? r.member}{showAge && meta?.age !== undefined && <span className="text-gray-500 font-normal"> (age {meta.age})</span>}
                     </p>
                     <div className="flex items-center gap-2 shrink-0">
+                      <TextButton memberId={r.ward_member_id} name={r.member} purpose="interview" />
                       <button onClick={e => { e.stopPropagation(); onToggleFlag(r.id); }}
                         title={r.flagged_for_meeting ? 'Unflag from bishopric meeting' : 'Flag for bishopric meeting'}
                         className={`text-sm ${r.flagged_for_meeting ? 'text-amber-500' : 'text-gray-400 hover:text-gray-500'}`}>

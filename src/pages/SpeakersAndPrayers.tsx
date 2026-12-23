@@ -9,6 +9,7 @@ import { buildNameIndex, matchMember, normalizeNameKey, closestMember } from '..
 import { NotOnWardListSection, NotOnWardListItem } from '../components/NotOnWardList';
 import { useConfirm } from '../components/ConfirmDialog';
 import { toast } from '../lib/toast';
+import TextButton from '../components/TextButton';
 
 function currentAge(birthDate: string | null | undefined): number | null {
   if (!birthDate) return null;
@@ -345,6 +346,7 @@ function SpeakerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey,
                       <td colSpan={6} className="px-6 py-2">
                         <SpeakerDatesChips r={r} onDateClick={onDateClick} />
                         <InviteLink name={wm ? displayName(wm) : r.label} />
+                        {wm && <TextButton memberId={wm.id} purpose="speaker" className="ml-4" />}
                       </td>
                     </tr>
                   )}
@@ -382,7 +384,7 @@ function SpeakerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey,
                   </button>
                 )}
               </div>
-              {isOpen && <div className="mt-2 pt-2 border-t border-gray-100"><SpeakerDatesChips r={r} onDateClick={onDateClick} /><InviteLink name={wm ? displayName(wm) : r.label} /></div>}
+              {isOpen && <div className="mt-2 pt-2 border-t border-gray-100"><SpeakerDatesChips r={r} onDateClick={onDateClick} /><InviteLink name={wm ? displayName(wm) : r.label} />{wm && <TextButton memberId={wm.id} purpose="speaker" className="ml-4" />}</div>}
             </div>
           );
         })}
@@ -626,6 +628,7 @@ function PrayerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey, 
                     <tr key={`${r.key}-exp`} className="bg-gray-50 border-b border-gray-100">
                       <td colSpan={6} className="px-6 py-2">
                         <PrayerDatesChips r={r} onDateClick={onDateClick} />
+                        {wm && <div className="mt-1.5"><TextButton memberId={wm.id} purpose="prayer" /></div>}
                       </td>
                     </tr>
                   )}
@@ -663,7 +666,7 @@ function PrayerTable({ rows, notes, onSaveNote, expanded, setExpanded, sortKey, 
                   </button>
                 )}
               </div>
-              {isOpen && <div className="mt-2 pt-2 border-t border-gray-100"><PrayerDatesChips r={r} onDateClick={onDateClick} /></div>}
+              {isOpen && <div className="mt-2 pt-2 border-t border-gray-100"><PrayerDatesChips r={r} onDateClick={onDateClick} />{wm && <div className="mt-1.5"><TextButton memberId={wm.id} purpose="prayer" /></div>}</div>}
             </div>
           );
         })}

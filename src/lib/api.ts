@@ -851,6 +851,12 @@ export interface WardMember {
   sealed_to_prior_spouse?: number | null;
   head_of_house?: string | null;
   household_position?: string | null;
+  /** From LCR (nightly sync). */
+  phone?: string | null;
+  /** Typed in by a hub admin; used before LCR's. See shared/textRecipients.ts. */
+  manual_phone?: string | null;
+  /** The LCR number an admin chose to keep manual_phone over. */
+  phone_kept_over?: string | null;
   returned_missionary?: number | null;
   /** 'Received' or null. Set only by the LCR sync from LCR's Patriarchal Blessing Status report. */
   pb_status?: string | null;

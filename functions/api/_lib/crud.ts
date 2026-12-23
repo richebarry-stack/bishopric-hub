@@ -106,6 +106,7 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
 
   if (method === 'POST') {
     const body = await request.json() as Record<string, unknown>;
+    if (tableName === 'ward-members') adminOnlyPhone(body, session);
     delete body.updated_by;
     body.updated_by = session.name;
     // Who added the row (only kept on tables with a created_by column). A copy
@@ -151,6 +152,11 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
 
   if (method === 'PUT' && recordId) {
     const body = await request.json() as Record<string, unknown>;
+    if (tableName === 'ward-members') {
+      adminOnlyPhone(body, session);
+      // The LCR sync owns phone; a hand-entered number goes in manual_phone.
+      delete body.phone;
+    }
     const baseUpdatedAt = body._base_updated_at as string | null | undefined;
     delete body._base_updated_at;
     delete body.updated_at;
@@ -259,4 +265,14 @@ export async function handleCrud(ctx: Ctx, session: Session): Promise<Response> 
   }
 
   return json({ error: 'Method not allowed' }, 405);
+}
+
+/** Only hub admins can type in a member's phone number or choose between it and LCR's. */
+function adminOnlyPhone(body: Record<string, unknown>, session: Session) {
+  if (session.role === 'admin') {
+    if ('manual_phone' in body) body.manual_phone = typeof body.manual_phone === 'string' ? body.manual_phone.trim().slice(0, 40) || null : null;
+    return;
+  }
+  delete body.manual_phone;
+  delete body.phone_kept_over;
 }

@@ -8,6 +8,7 @@ import { legalName } from '../lib/displayName';
 import type { WardMember, MemberCalling, RosterReviewFlag } from '../lib/api';
 import WardMemberImport from '../components/WardMemberImport';
 import { formatRecommendDate } from '../components/interviews/shared';
+import { memberPhone, phoneConflict } from '../../shared/textRecipients';
 
 // Most recent sustained date among a member's LCR-sourced callings, or null if none.
 function maxSustainedDate(lcr: MemberCalling[]): string | null {
@@ -41,6 +42,29 @@ function AgeTag({ birthDate }: { birthDate: string | null }) {
   const age = currentAge(birthDate);
   if (age === null) return null;
   return <span className="text-xs text-gray-500 font-normal ml-1.5">age {age}</span>;
+}
+
+/** LCR's number, or the one a hub admin typed in (used first). Only admins can add or change the hub number. */
+function PhoneCell({ member, isAdmin, onSave }: { member: WardMember; isAdmin: boolean; onSave: (v: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const shown = memberPhone(member);
+  if (editing) {
+    return (
+      <input type="tel" autoFocus defaultValue={member.manual_phone || ''} placeholder="Phone"
+        onBlur={e => { setEditing(false); if (e.target.value.trim() !== (member.manual_phone || '')) onSave(e.target.value.trim()); }}
+        onKeyDown={e => { if (e.key === 'Escape') setEditing(false); if (e.key === 'Enter') e.currentTarget.blur(); }}
+        className="text-xs rounded border border-gray-300 px-1.5 py-0.5 w-32" />
+    );
+  }
+  const label = shown || (isAdmin ? 'Add phone' : '—');
+  const hubNote = member.manual_phone ? <span className="block text-[11px] text-gray-500">added in hub</span> : null;
+  if (!isAdmin) return <span className="text-xs text-gray-600">{label}{hubNote}</span>;
+  return (
+    <button type="button" onClick={() => setEditing(true)} title={member.manual_phone ? 'Added in the hub. Clear it to use LCR’s number.' : 'Add a number when LCR has none'}
+      className="text-xs text-left text-gray-600 hover:text-blue-600 hover:underline" aria-label={`Edit phone for ${legalName(member)}`}>
+      {label}{hubNote}
+    </button>
+  );
 }
 
 function BirthDateCell({ member, onSave }: { member: WardMember; onSave: (v: string) => void }) {
@@ -237,9 +261,11 @@ function OrdinancesCell({ member: m }: { member: WardMember }) {
   return <div className="flex flex-wrap gap-1 items-center">{badges}{pb}</div>;
 }
 
-function MemberSection({ title, members, onToggleActive, onDelete, onToggleExclude, onSaveBirthDate, onSaveGender, onSaveName, onSavePreferredName, onToggleOutOfWard, onSaveRecommend, lcrCallingsByMember, sortKey, sortAsc, onSort, showRecommend = true }: {
+function MemberSection({ title, members, isAdmin, onSavePhone, onToggleActive, onDelete, onToggleExclude, onSaveBirthDate, onSaveGender, onSaveName, onSavePreferredName, onToggleOutOfWard, onSaveRecommend, lcrCallingsByMember, sortKey, sortAsc, onSort, showRecommend = true }: {
   title: string;
   members: WardMember[];
+  isAdmin: boolean;
+  onSavePhone: (m: WardMember, v: string) => void;
   onToggleActive: (m: WardMember) => void;
   onDelete: (m: WardMember) => void;
   onToggleExclude: (m: WardMember, field: 'exclude_speakers' | 'exclude_prayers') => void;
@@ -270,6 +296,7 @@ function MemberSection({ title, members, onToggleActive, onDelete, onToggleExclu
               <SortHeader label="Birth Date" sortKey="birth_date" current={sortKey} asc={sortAsc} onSort={onSort} className="w-28" />
               {showRecommend && <SortHeader label="Temple Recommend" sortKey="recommend" current={sortKey} asc={sortAsc} onSort={onSort} className="w-40" />}
               <SortHeader label="Gender" sortKey="gender" current={sortKey} asc={sortAsc} onSort={onSort} align="center" className="w-16" />
+              <th className="text-left px-4 py-2 font-medium text-gray-600 w-32" title="From LCR, unless an admin added one in the hub">Phone</th>
               <th className="text-left px-4 py-2 font-medium text-gray-600 w-40" title="Synced from LCR; hover a badge for its date">Ordinances</th>
               <th className="text-center px-4 py-2 font-medium text-gray-600 w-24">Status</th>
               <th className="text-center px-4 py-2 font-medium text-gray-600 w-28">Speakers</th>
@@ -306,6 +333,9 @@ function MemberSection({ title, members, onToggleActive, onDelete, onToggleExclu
                 )}
                 <td className="px-4 py-2 text-center">
                   <GenderCell member={m} onSave={v => onSaveGender(m, v)} />
+                </td>
+                <td className="px-4 py-2">
+                  <PhoneCell member={m} isAdmin={isAdmin} onSave={v => onSavePhone(m, v)} />
                 </td>
                 <td className="px-4 py-2">
                   <OrdinancesCell member={m} />
@@ -469,6 +499,14 @@ export default function WardMembers() {
     update(m.id, { [field]: m[field] ? 0 : 1 } as unknown as Record<string, unknown>);
   }, [update]);
 
+  const savePhone = useCallback((m: WardMember, v: string) => {
+    update(m.id, { manual_phone: v || null, phone_kept_over: null } as unknown as Record<string, unknown>);
+  }, [update]);
+  // An admin's number and a different one LCR now has: keep the admin's, or switch to LCR's.
+  const phoneConflicts = useMemo(() => isAdmin ? rows.filter(r => r.active && phoneConflict(r)) : [], [rows, isAdmin]);
+  const keepHubPhone = (m: WardMember) => update(m.id, { phone_kept_over: m.phone } as unknown as Record<string, unknown>);
+  const switchToLcrPhone = (m: WardMember) => update(m.id, { manual_phone: null, phone_kept_over: null } as unknown as Record<string, unknown>);
+
   const saveBirthDate = useCallback((m: WardMember, v: string) => {
     update(m.id, { birth_date: v } as unknown as Record<string, unknown>);
   }, [update]);
@@ -524,7 +562,7 @@ export default function WardMembers() {
     onToggleActive: toggleActive, onDelete: handleDelete, onToggleExclude: toggleExclude,
     onSaveBirthDate: saveBirthDate, onSaveGender: saveGender, onSaveName: saveName,
     onSavePreferredName: savePreferredName, onToggleOutOfWard: toggleOutOfWard, onSaveRecommend: saveRecommend,
-    lcrCallingsByMember,
+    lcrCallingsByMember, isAdmin, onSavePhone: savePhone,
     sortKey, sortAsc, onSort: handleSort,
   };
 
@@ -553,6 +591,27 @@ export default function WardMembers() {
           </button>
         </div>
       </div>
+
+      {phoneConflicts.length > 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+          <p className="text-sm font-medium text-amber-800 mb-2">
+            LCR now has a different phone number than the one added in the hub ({phoneConflicts.length}). Choose which to keep:
+          </p>
+          <div className="space-y-1.5">
+            {phoneConflicts.map(m => (
+              <div key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span className="flex-1 min-w-[10rem] text-gray-800">{legalName(m)}</span>
+                <button type="button" onClick={() => keepHubPhone(m)} className="text-xs px-2 py-1 rounded text-amber-800 hover:bg-amber-100">
+                  Keep hub number {m.manual_phone}
+                </button>
+                <button type="button" onClick={() => switchToLcrPhone(m)} className="text-xs px-2 py-1 rounded text-blue-700 hover:bg-blue-50">
+                  Use LCR number {m.phone}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {reviewFlagMembers.length > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
