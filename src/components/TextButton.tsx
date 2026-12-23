@@ -6,30 +6,16 @@ import { useTable } from '../lib/useTable';
 import { useAuth } from '../lib/auth';
 import { buildNameIndex, matchMember } from '../lib/nameMatch';
 import type { WardMember, SacramentTheme } from '../lib/api';
-import { planText, smsLink, upcomingMeetingDate, whichMeeting, type TextPlan, type TextRecipient } from '../../shared/textRecipients';
+import { planText, smsLink, suggestedMessage, upcomingMeetingDate, whichMeeting, type TextPlan, type TextPurpose, type TextRecipient } from '../../shared/textRecipients';
 import { stripBold } from '../lib/richText';
 import { toast } from '../lib/toast';
 import Modal from './Modal';
 
-export type TextPurpose = 'speaker' | 'prayer' | 'interview';
+export type { TextPurpose };
 
 const todayIso = () => new Date().toLocaleDateString('en-CA');
 // iPhones, iPads and Macs use a different sms: link for group texts than Android.
 const isApple = () => /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(navigator.userAgent);
-
-function defaultMessage(purpose: TextPurpose, plan: TextPlan, memberFirst: string, sender: string, meetingDate: string): string {
-  const people = plan.recipients.map(r => r.firstName).filter(Boolean);
-  const hi = people.length ? `Hi ${people.length > 1 ? `${people.slice(0, -1).join(', ')} and ${people[people.length - 1]}` : people[0]}, ` : 'Hi, ';
-  const from = `this is ${sender || 'a member of the bishopric'}.`;
-  // Texting parents about their child: name the child; otherwise "you".
-  const you = plan.needsParent ? memberFirst : 'you';
-  const youBe = plan.needsParent ? `${memberFirst} be` : 'you be';
-  switch (purpose) {
-    case 'speaker': return `${hi}${from} Would ${youBe} willing to speak in sacrament meeting? Let me know and we can find a Sunday that works.`;
-    case 'prayer': return `${hi}${from} Would ${youBe} willing to give a prayer in ${whichMeeting(meetingDate)}? Please let me know.`;
-    case 'interview': return `${hi}${from} We'd like to set up a time to meet with ${you}. What days and times work best?`;
-  }
-}
 
 /** The Text button for one person, found by roster id or else by name. */
 export default function TextButton({ memberId, name, purpose, className = '' }: {
@@ -57,13 +43,13 @@ export default function TextButton({ memberId, name, purpose, className = '' }: 
         className={`inline-flex items-center gap-1 text-xs text-blue-700 hover:underline ${className}`}>
         <i className="ti ti-message" aria-hidden="true" /> Text
       </button>
-      {open && <TextModal plan={plan} memberFirst={(member.preferred_first_name || member.first_name || '').trim()} purpose={purpose} onClose={() => setOpen(false)} />}
+      {open && <TextModal plan={plan} memberFirst={(member.preferred_first_name || member.first_name || '').trim()} memberId={member.id} purpose={purpose} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function TextModal({ plan, memberFirst, purpose, onClose }: {
-  plan: TextPlan; memberFirst: string; purpose: TextPurpose; onClose: () => void;
+function TextModal({ plan, memberId, memberFirst, purpose, onClose }: {
+  plan: TextPlan; memberId: number; memberFirst: string; purpose: TextPurpose; onClose: () => void;
 }) {
   const { user } = useAuth();
   const { rows: themes } = useTable<SacramentTheme>('sacrament-themes', { enabled: purpose === 'prayer' });
@@ -71,8 +57,13 @@ function TextModal({ plan, memberFirst, purpose, onClose }: {
   const meetingDate = upcomingMeetingDate(themes);
   // The suggestion follows the meeting date (which needs the "no meeting" Sundays loaded) until it's edited.
   const [draft, setDraft] = useState<string | null>(null);
-  const message = draft ?? defaultMessage(purpose, plan, memberFirst, user?.name || '', meetingDate);
   const picked = plan.recipients.filter(r => chosen.includes(r.id));
+  // Follows who's on the text: the youth asked directly (parents included for awareness), or their parents asked.
+  const message = draft ?? suggestedMessage({
+    purpose, recipients: picked, needsParent: plan.needsParent, memberId, memberFirst,
+    sender: user?.name || '', meeting: whichMeeting(meetingDate),
+  });
+  const hasOwnPhone = plan.recipients.some(r => r.id === memberId);
   const parentsLeft = picked.filter(r => r.isParent).length;
 
   // A minor's text always keeps at least one parent; the person being asked can be left off.
@@ -88,7 +79,11 @@ function TextModal({ plan, memberFirst, purpose, onClose }: {
       <Modal open onClose={onClose} title="Send a text">
         <div className="space-y-3">
           {plan.needsParent && (
-            <p className="text-sm text-gray-600">They’re under 18, so their parents are on the text too. You can take one parent off, but not both.</p>
+            <p className="text-sm text-gray-600">
+              {hasOwnPhone
+                ? `${memberFirst} is under 18, so their parents are on the text too, for awareness. You can take one parent off, but not both, or take ${memberFirst} off to ask just the parents.`
+                : `${memberFirst} has no phone number on file, so this asks their parents. You can take one parent off, but not both.`}
+            </p>
           )}
           <fieldset>
             <legend className="text-xs font-bold uppercase tracking-wide text-gray-500">To</legend>

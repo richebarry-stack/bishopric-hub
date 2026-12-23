@@ -133,3 +133,32 @@ export function whichMeeting(meetingDate: string, from = new Date()): string {
   if ((from.getDay() === 5 || from.getDay() === 6) && days <= 2) return `sacrament meeting this coming Sunday, ${monthDay}`;
   return `our upcoming sacrament meeting on Sunday, ${monthDay}`;
 }
+
+export type TextPurpose = 'speaker' | 'prayer' | 'interview';
+
+const joinNames = (names: string[]) =>
+  names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';
+
+/**
+ * The suggested text. An adult is asked directly. A youth or child on the text is asked
+ * directly too, and told their parents are included for awareness; when they aren't on it
+ * (no phone, or taken off), the parents are asked whether their child will do it.
+ * `meeting` is whichMeeting()'s wording, for prayers.
+ */
+export function suggestedMessage(o: {
+  purpose: TextPurpose; recipients: TextRecipient[]; needsParent: boolean; memberId: number;
+  memberFirst: string; sender: string; meeting: string;
+}): string {
+  const child = o.recipients.find(r => r.id === o.memberId);
+  const toChild = !o.needsParent || !!child;
+  const greet = toChild ? (child ? [child.firstName] : o.recipients.map(r => r.firstName)) : o.recipients.filter(r => r.isParent).map(r => r.firstName);
+  const hi = `Hi${greet.filter(Boolean).length ? ` ${joinNames(greet.filter(Boolean))}` : ''}, this is ${o.sender || 'a member of the bishopric'}.`;
+  const who = toChild ? 'you' : o.memberFirst;
+  const ask = {
+    speaker: `Would ${who} be willing to speak in sacrament meeting? Let me know and we can find a Sunday that works.`,
+    prayer: `Would ${who} be willing to give a prayer in ${o.meeting}? Please let me know.`,
+    interview: `We'd like to set up a time to meet with ${who}. What days and times work best?`,
+  }[o.purpose];
+  const awareness = o.needsParent && child && o.recipients.some(r => r.isParent) ? ' Your parents are included on this text for awareness.' : '';
+  return `${hi} ${ask}${awareness}`;
+}
