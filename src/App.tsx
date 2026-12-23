@@ -52,6 +52,8 @@ const WcMeetings = lazyWithReload(() => import('./pages/WcMeetings'));
 const WcWins = lazyWithReload(() => import('./pages/WcWins'));
 const WcDiscussionTopics = lazyWithReload(() => import('./pages/WcDiscussionTopics'));
 const HubSuggestions = lazyWithReload(() => import('./pages/HubSuggestions'));
+const Messages = lazyWithReload(() => import('./pages/Messages'));
+const MessageBoard = lazyWithReload(() => import('./pages/MessageBoard'));
 const Ordinances = lazyWithReload(() => import('./pages/Ordinances'));
 const CovenantPath = lazyWithReload(() => import('./pages/CovenantPath'));
 const NotAttending = lazyWithReload(() => import('./pages/NotAttending'));
@@ -87,6 +89,7 @@ function WcGuard({ children }: { children: React.ReactNode }) {
     '/current-sacrament', '/calendaring',
     '/babies', '/youth-activities', '/tasks', '/wc-members', '/hub-suggestions', '/help',
     '/yc-meetings', '/privacy', '/member-care', '/funerals', '/gluten-free', '/not-attending',
+    '/messages', '/message-board',
   ];
   if (!wcPaths.includes(location.pathname)) {
     return <Navigate to="/" replace />;
@@ -96,7 +99,7 @@ function WcGuard({ children }: { children: React.ReactNode }) {
 
 function CalGuard({ home, children }: { home: string; children: React.ReactNode }) {
   const location = useLocation();
-  const calPaths = [home, '/help', '/privacy'];
+  const calPaths = [home, '/help', '/privacy', '/messages'];
   if (!calPaths.includes(location.pathname)) {
     return <Navigate to={home} replace />;
   }
@@ -132,6 +135,7 @@ function AppRoutes() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/sacrament-music" element={<SacramentMusic />} />
+          <Route path="/messages" element={<Messages />} />
           <Route path="/help" element={<Help />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="*" element={<CalGuard home="/sacrament-music"><SacramentMusic /></CalGuard>} />
@@ -146,6 +150,7 @@ function AppRoutes() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/calendaring" element={<Calendaring />} />
+          <Route path="/messages" element={<Messages />} />
           <Route path="/help" element={<Help />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="*" element={<CalGuard home="/calendaring"><Calendaring /></CalGuard>} />
@@ -180,6 +185,8 @@ function AppRoutes() {
           {!isYcGuest && <Route path="/my-actions" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyActions /></PageTabs>} />}
           {!isYcGuest && <Route path="/my-notes" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyNotes /></PageTabs>} />}
           {!isYcGuest && <Route path="/gluten-free" element={<GlutenFree />} />}
+          {!isYcGuest && <Route path="/messages" element={<Messages />} />}
+          {!isYcGuest && <Route path="/message-board" element={<MessageBoard />} />}
           {!isYcGuest && <Route path="/help" element={<Help />} />}
           {!isYcGuest && <Route path="/privacy" element={<PrivacyPolicy />} />}
           <Route path="*" element={<Navigate to="/youth-activities" replace />} />
@@ -195,6 +202,8 @@ function AppRoutes() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<WcDashboard />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/message-board" element={<MessageBoard />} />
           <Route path="/my-actions" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyActions /></PageTabs>} />
           <Route path="/my-notes" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyNotes /></PageTabs>} />
           <Route path="/wc-meetings" element={<WcMeetings />} />
@@ -226,6 +235,8 @@ function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/messages" element={<Messages />} />
+        <Route path="/message-board" element={<MessageBoard />} />
         <Route path="/my-actions" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyActions /></PageTabs>} />
         <Route path="/my-notes" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyNotes /></PageTabs>} />
         <Route path="/calling-pipeline" element={<CallingPipeline />} />

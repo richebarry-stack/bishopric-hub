@@ -1,6 +1,7 @@
 import type { ScheduleEntryKind } from '../../shared/scheduleSpan';
 import type { NotAttendingHousehold } from '../../shared/classAttendance';
 import type { WeekStartSetting } from '../../shared/activityLog';
+import type { BoardHub } from '../../shared/messaging';
 const API_BASE = '/api';
 
 export class ApiError extends Error {
@@ -101,6 +102,37 @@ export const api = {
     get: () => request<{ timeZone: string }>('/app-timezone'),
     save: (timeZone: string) =>
       request('/app-timezone', { method: 'PUT', body: JSON.stringify({ timeZone }) }),
+  },
+  messages: {
+    users: () => request<MessageUser[]>('/messages/users'),
+    unread: () => request<{ count: number }>('/messages/unread'),
+    list: () => request<ConversationSummary[]>('/messages'),
+    get: (id: number) => request<Conversation>(`/messages/${id}`),
+    start: (recipient_ids: number[], subject: string, body: string) =>
+      request<Conversation>('/messages', { method: 'POST', body: JSON.stringify({ recipient_ids, subject, body }) }),
+    reply: (id: number, body: string) =>
+      request<Conversation>(`/messages/${id}`, { method: 'POST', body: JSON.stringify({ body }) }),
+    edit: (id: number, messageId: number, body: string) =>
+      request<Conversation>(`/messages/${id}/messages/${messageId}`, { method: 'PUT', body: JSON.stringify({ body }) }),
+    remove: (id: number, messageId: number) =>
+      request<Conversation>(`/messages/${id}/messages/${messageId}`, { method: 'DELETE' }),
+    leave: (id: number) => request(`/messages/${id}/leave`, { method: 'POST' }),
+  },
+  board: {
+    unread: () => request<Partial<Record<BoardHub, number>>>('/board-unread'),
+    list: (hub: BoardHub) => request<BoardPost[]>(`/board/${hub}`),
+    markRead: (hub: BoardHub) => request(`/board/${hub}/read`, { method: 'POST' }),
+    create: (hub: BoardHub, data: { title: string; body: string; pinned?: boolean }) =>
+      request<{ id: number }>(`/board/${hub}`, { method: 'POST', body: JSON.stringify(data) }),
+    update: (hub: BoardHub, id: number, data: { title?: string; body?: string; pinned?: boolean }) =>
+      request(`/board/${hub}/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    remove: (hub: BoardHub, id: number) => request(`/board/${hub}/${id}`, { method: 'DELETE' }),
+    reply: (hub: BoardHub, id: number, body: string) =>
+      request(`/board/${hub}/${id}/replies`, { method: 'POST', body: JSON.stringify({ body }) }),
+    editReply: (hub: BoardHub, id: number, replyId: number, body: string) =>
+      request(`/board/${hub}/${id}/replies/${replyId}`, { method: 'PUT', body: JSON.stringify({ body }) }),
+    removeReply: (hub: BoardHub, id: number, replyId: number) =>
+      request(`/board/${hub}/${id}/replies/${replyId}`, { method: 'DELETE' }),
   },
   weekStart: {
     get: () => request<WeekStartSetting>('/weekly-activity/settings'),
@@ -304,6 +336,23 @@ export interface HomeboundSacrament {
   active: number;
   updated_at?: string;
   updated_by?: string;
+}
+
+export interface MessageUser { id: number; name: string; church_role: string }
+export interface ConversationSummary {
+  id: number; subject: string; last_message_at: string; unread: number;
+  last_body: string; last_author: string | null; others: string | null;
+}
+export interface ChatMessage { id: number; user_id: number; author_name: string; body: string; created_at: string; edited_at: string | null }
+export interface Conversation {
+  id: number; subject: string; created_by: number; created_at: string; last_message_at: string;
+  members: { user_id: number; name: string; church_role: string }[];
+  messages: ChatMessage[];
+}
+export interface BoardReply { id: number; post_id: number; user_id: number; author_name: string; body: string; created_at: string; edited_at: string | null }
+export interface BoardPost {
+  id: number; hub: BoardHub; user_id: number; author_name: string; title: string; body: string;
+  pinned: number; created_at: string; edited_at: string | null; last_activity_at: string; replies: BoardReply[];
 }
 
 export interface User {

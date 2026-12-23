@@ -317,6 +317,17 @@ const FULL_SECTIONS: Section[] = [
   },
   SACRAMENT_MUSIC_SECTION,
   {
+    title: 'Messages & Message Board',
+    icon: '✉',
+    content: (
+      <div className="space-y-2">
+        <p><strong>Messages</strong> (in the menu under My Actions &amp; Notes) are private conversations with one or more hub users. Choose <strong>+ New Message</strong>, search for people by name or calling, and write. Anyone in the conversation can reply. Only the people in a conversation can read it, admins included. You can edit or delete your own messages, and <strong>Leave conversation</strong> takes it off your list while the others keep it.</p>
+        <p>When someone sends you a message, you get an email saying who wrote, with a link back to the hub, unless you've turned off email notifications. The email never includes the message itself. A red number next to Messages shows how many conversations have unread messages.</p>
+        <p>The <strong>Message Board</strong> is for announcements and discussion for everyone in a hub. There's one each for the Bishopric, Ward Council and Youth Council hubs, and you see the board for whichever hub you're in. Anyone who can open that hub can post and reply, Ward Council members included. You can edit and delete your own posts and replies. Admins can also pin a post to the top of a board and delete any post or reply. Board posts don't send emails; the red number next to Message Board counts new posts and replies since you last looked.</p>
+      </div>
+    ),
+  },
+  {
     title: 'Calling Pipeline',
     icon: '◉',
     content: (

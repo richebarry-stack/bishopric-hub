@@ -8,6 +8,8 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 22, 2026',
               items: [
+                'New: Messages, for private conversations with one or more hub users. Only the people in a conversation can read it, and each person gets an email saying who wrote (never the message itself) with a link back to the hub.',
+                'New: a Message Board for each of the Bishopric, Ward Council and Youth Council hubs, for announcements and replies. Anyone who can open the hub can post and reply; admins can pin posts to the top. Both are in the menu under My Actions & Notes, with a red number for anything unread.',
                 'Calling Pipeline: elders quorum callings, other than the president and counselors, are now handled by the elders quorum. After Pray about, the next step is the new 5.5 With elders quorum (no bishopric member assigned), then Sustained and Set apart. Releases go to the new 11.7 Release in elders quorum, then Released. They never go on the sacrament agenda and get no bishopric Setting Apart interview, but the clerk still gets the items to record them in LCR.',
               ],
             },

@@ -303,7 +303,7 @@ function localDateLabel(tz: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date());
 }
 
-async function recordRun(db: D1Database, kind: 'new-items' | 'weekly' | 'seed' | 'updates' | 'wc-reminder', emailsSent: number, itemsNotified: number, errors: { recipient: string; error: string }[]): Promise<void> {
+async function recordRun(db: D1Database, kind: 'new-items' | 'weekly' | 'seed' | 'updates' | 'wc-reminder' | 'messages', emailsSent: number, itemsNotified: number, errors: { recipient: string; error: string }[]): Promise<void> {
   await db.prepare(
     'INSERT INTO mailer_runs (ran_at, kind, emails_sent, items_notified, errors) VALUES (?, ?, ?, ?, ?)'
   ).bind(new Date().toISOString(), kind, emailsSent, itemsNotified, errors.length > 0 ? JSON.stringify(errors) : null).run();
@@ -440,6 +440,74 @@ async function run(env: Env): Promise<void> {
   }
 
   await sendWcReminders(env, tz, todayIso, recipients, perUserItems, live);
+  await sendMessageAlerts(env, live);
+}
+
+// New private messages (functions/api/_lib/messaging.ts): each run, everyone with a message
+// they haven't read or been emailed about yet gets one short email naming who wrote and
+// linking to the conversation. The message itself stays in the hub, never in the email.
+// emailed_through on conversation_members makes sure each message is emailed about once;
+// in seed mode it's recorded without sending.
+interface MessageAlertRow {
+  conversation_id: number; user_id: number; name: string; email: string; hub: string; church_role: string;
+  newest: string; senders: string;
+}
+
+export async function sendMessageAlerts(env: Env, live: boolean): Promise<void> {
+  const db = env.DB;
+  const { results } = await db.prepare(
+    `SELECT cm.conversation_id, cm.user_id, u.name, u.email, u.hub, u.church_role,
+       MAX(m.created_at) AS newest,
+       GROUP_CONCAT(DISTINCT COALESCE(s.name, m.author_name)) AS senders
+     FROM conversation_members cm
+     JOIN users u ON u.id = cm.user_id
+     JOIN messages m ON m.conversation_id = cm.conversation_id
+     LEFT JOIN users s ON s.id = m.user_id
+     WHERE m.user_id <> cm.user_id AND m.created_at > cm.emailed_through AND m.created_at > cm.last_read_at
+       AND u.role <> 'guest' AND u.email_notifications = 1
+     GROUP BY cm.conversation_id, cm.user_id`
+  ).all<MessageAlertRow>();
+  if (results.length === 0) return;
+
+  const byUser = new Map<number, MessageAlertRow[]>();
+  for (const r of results) byUser.set(r.user_id, [...(byUser.get(r.user_id) || []), r]);
+
+  const errors: { recipient: string; error: string }[] = [];
+  let sent = 0;
+  for (const rows of byUser.values()) {
+    const user: UserRow = { id: rows[0].user_id, name: rows[0].name, email: rows[0].email, hub: rows[0].hub, church_role: rows[0].church_role };
+    if (live && user.email) {
+      try {
+        await sendMessageAlertMail(env, user, rows);
+        sent++;
+      } catch (err) {
+        errors.push({ recipient: user.name, error: err instanceof Error ? err.message : String(err) });
+        continue; // not recorded, so the next run tries again
+      }
+    }
+    await db.batch(rows.map(r =>
+      db.prepare('UPDATE conversation_members SET emailed_through = ? WHERE conversation_id = ? AND user_id = ? AND emailed_through < ?')
+        .bind(r.newest, r.conversation_id, r.user_id, r.newest)
+    ));
+  }
+  if (sent > 0 || errors.length > 0) await recordRun(db, 'messages', sent, results.length, errors);
+}
+
+async function sendMessageAlertMail(env: Env, user: UserRow, rows: MessageAlertRow[]): Promise<void> {
+  const senders = [...new Set(rows.flatMap(r => (r.senders || '').split(',').map(s => s.trim()).filter(Boolean)))];
+  const who = senders.length === 1 ? senders[0] : senders.length === 2 ? `${senders[0]} and ${senders[1]}` : `${senders.length} people`;
+  const subject = `New private message${rows.length === 1 ? '' : 's'} from ${who}`;
+  const lines = rows.map(r => {
+    const link = `${env.HUB_BASE_URL}/messages?c=${r.conversation_id}`;
+    // Only who wrote: the subject and text could name members, so they stay in the hub.
+    const label = `From ${r.senders.split(',').map(s => s.trim()).join(', ')}`;
+    return { text: `- ${label}\n  ${link}`, html: `<li><a href="${link}">${escapeHtml(label)}</a></li>` };
+  });
+  const text = `You have ${rows.length === 1 ? 'a new private message' : 'new private messages'} in ${hubName(user)}. ` +
+    `Open the hub to read and reply:\n\n${lines.map(l => l.text).join('\n')}`;
+  const html = `<p>You have ${rows.length === 1 ? 'a new private message' : 'new private messages'} in ${escapeHtml(hubName(user))}. ` +
+    `Open the hub to read and reply:</p><ul>${lines.map(l => l.html).join('')}</ul>`;
+  await sendMail(env, user, subject, text, html, { 'List-Unsubscribe': `<${env.HUB_BASE_URL}/email-notifications>` });
 }
 
 // Hub suggestion #48: on the Saturday before a Ward Council meeting, everyone with an

@@ -8,6 +8,7 @@ import { useMyActionItems } from '../lib/myActions';
 import { useAppTitle } from '../lib/wardName';
 import { PageErrorBoundary } from './ErrorBoundary';
 import { useTableCardLabels } from '../lib/useTableCardLabels';
+import { useMessagingUnread } from '../lib/messaging';
 import {
   NAV_ITEMS, WC_DASHBOARD_ITEM, WC_NAV_CATEGORIES, YC_NAV_ITEMS, CAL_NAV_ITEMS, MUSIC_NAV_ITEMS,
   BH_DASHBOARD_ITEM, BH_NAV_CATEGORIES, BH_ALL_ITEMS, pathLabel, NAV_ORDER_KEY, LAST_VISITED_KEY, loadOrder,
@@ -230,6 +231,28 @@ function MyActionsBadge({ count }: { count: number }) {
     <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-semibold">
       {count}
     </span>
+  );
+}
+
+/** Messages and the hub's Message Board, with unread counts, under My Actions & Notes. */
+function MessagingLinks({ pathname, activeCls, board, onClick }: { pathname: string; activeCls: string; board: boolean; onClick: () => void }) {
+  const unread = useMessagingUnread();
+  const cls = (path: string) => `flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors mb-1 ${pathname === path ? activeCls : 'text-gray-700 hover:bg-gray-100'}`;
+  return (
+    <>
+      <Link to="/messages" onClick={onClick} className={cls('/messages')}>
+        <i className="ti ti-mail text-base w-4 text-center" aria-hidden="true" />
+        Messages
+        <MyActionsBadge count={unread.messages} />
+      </Link>
+      {board && (
+        <Link to="/message-board" onClick={onClick} className={cls('/message-board')}>
+          <i className="ti ti-messages text-base w-4 text-center" aria-hidden="true" />
+          Message Board
+          <MyActionsBadge count={unread.board} />
+        </Link>
+      )}
+    </>
   );
 }
 
@@ -458,6 +481,7 @@ export default function Layout() {
                 My Actions &amp; Notes
                 <MyActionsBadge count={myActionsCount} />
               </Link>
+              <MessagingLinks pathname={location.pathname} activeCls={activeCls} board onClick={() => setSidebarOpen(false)} />
               <div className="px-1 mt-2 mb-1">
                 <input
                   type="search"
@@ -535,6 +559,7 @@ export default function Layout() {
                 My Actions &amp; Notes
                 <MyActionsBadge count={myActionsCount} />
               </Link>
+              <MessagingLinks pathname={location.pathname} activeCls={activeCls} board onClick={() => setSidebarOpen(false)} />
               {WC_NAV_CATEGORIES.map(cat => (
                 <div key={cat.label} className="mt-3">
                   <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-widest text-gray-500 select-none">
@@ -570,6 +595,9 @@ export default function Layout() {
                   My Actions &amp; Notes
                   <MyActionsBadge count={myActionsCount} />
                 </Link>
+              )}
+              {((isYc && !isGuest) || isCal) && (
+                <MessagingLinks pathname={location.pathname} activeCls={activeCls} board={isYc} onClick={() => setSidebarOpen(false)} />
               )}
               {navItems.map(item => (
                 <div
