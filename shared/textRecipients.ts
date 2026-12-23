@@ -136,6 +136,19 @@ export function whichMeeting(meetingDate: string, from = new Date()): string {
 
 export type TextPurpose = 'speaker' | 'prayer' | 'interview';
 
+/**
+ * The friendly opening that says who's texting, since they may not have the sender's
+ * number saved: "Hi Pat! It's Dana Sample from the ward, in case you don't have my number saved."
+ */
+export function opening(greet: string[], sender: string): string {
+  const names = greet.filter(Boolean);
+  const hi = `Hi${names.length ? ` ${joinNames(names)}` : ''}!`;
+  const name = sender.trim();
+  return name
+    ? `${hi} It’s ${name} from the ward, in case you don’t have my number saved.`
+    : `${hi} This is a message from the bishopric.`;
+}
+
 const joinNames = (names: string[]) =>
   names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';
 
@@ -152,7 +165,7 @@ export function suggestedMessage(o: {
   const child = o.recipients.find(r => r.id === o.memberId);
   const toChild = !o.needsParent || !!child;
   const greet = toChild ? (child ? [child.firstName] : o.recipients.map(r => r.firstName)) : o.recipients.filter(r => r.isParent).map(r => r.firstName);
-  const hi = `Hi${greet.filter(Boolean).length ? ` ${joinNames(greet.filter(Boolean))}` : ''}, this is ${o.sender || 'a member of the bishopric'}.`;
+  const hi = opening(greet, o.sender);
   const who = toChild ? 'you' : o.memberFirst;
   const ask = {
     speaker: `Would ${who} be willing to speak in sacrament meeting? Let me know and we can find a Sunday that works.`,

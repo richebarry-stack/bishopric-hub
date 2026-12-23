@@ -95,14 +95,20 @@ test('suggested texts: youth asked directly with parents for awareness, or paren
   const base = { sender: 'Rich', meeting: 'sacrament meeting this coming Sunday, December 27' };
   const teenPlan = planText(teen, all, TODAY);
   assert.equal(suggestedMessage({ ...base, purpose: 'prayer', recipients: teenPlan.recipients, needsParent: true, memberId: teen.id, memberFirst: 'Ava' }),
-    'Hi Ava, this is Rich. Would you be willing to give a prayer in sacrament meeting this coming Sunday, December 27? Please let me know. Your parents are included on this text for awareness.');
+    'Hi Ava! It’s Rich from the ward, in case you don’t have my number saved. Would you be willing to give a prayer in sacrament meeting this coming Sunday, December 27? Please let me know. Your parents are included on this text for awareness.');
   // Ava taken off, or a child with no phone: ask the parents.
   const parentsOnly = teenPlan.recipients.filter(r => r.isParent);
   assert.equal(suggestedMessage({ ...base, purpose: 'prayer', recipients: parentsOnly, needsParent: true, memberId: teen.id, memberFirst: 'Ava' }),
-    'Hi Pat and Jo, this is Rich. Would Ava be willing to give a prayer in sacrament meeting this coming Sunday, December 27? Please let me know.');
+    'Hi Pat and Jo! It’s Rich from the ward, in case you don’t have my number saved. Would Ava be willing to give a prayer in sacrament meeting this coming Sunday, December 27? Please let me know.');
   assert.match(suggestedMessage({ ...base, purpose: 'interview', recipients: planText(child, all, TODAY).recipients, needsParent: true, memberId: child.id, memberFirst: 'Cole' }),
-    /^Hi Pat and Jo, this is Rich\. We'd like to set up a time to meet with Cole\./);
+    /^Hi Pat and Jo! It’s Rich from the ward, in case you don’t have my number saved\. We'd like to set up a time to meet with Cole\./);
   // An adult is just asked.
   assert.equal(suggestedMessage({ ...base, purpose: 'speaker', recipients: planText(dad, all, TODAY).recipients, needsParent: false, memberId: dad.id, memberFirst: 'Pat' }),
-    'Hi Pat, this is Rich. Would you be willing to speak in sacrament meeting? Let me know and we can find a Sunday that works.');
+    'Hi Pat! It’s Rich from the ward, in case you don’t have my number saved. Would you be willing to speak in sacrament meeting? Let me know and we can find a Sunday that works.');
+});
+
+test('the text opens by saying who it is from, in case they don’t have the number saved', async () => {
+  const { opening } = await import('../shared/textRecipients');
+  assert.equal(opening(['Pat'], 'Dana Sample'), 'Hi Pat! It’s Dana Sample from the ward, in case you don’t have my number saved.');
+  assert.equal(opening(['Pat', 'Jo'], ''), 'Hi Pat and Jo! This is a message from the bishopric.');
 });
