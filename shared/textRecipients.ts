@@ -1,6 +1,8 @@
 // Who a "Text" button texts, and the phone numbers used. The hub sends nothing itself: the
 // button opens the phone's own messaging app (an sms: link) with numbers and message filled in.
 // Tested in tests/textRecipients.test.ts.
+
+import { nextSunday } from './speakingInvitation';
 //
 // - A member's number is the one a hub admin typed in (manual_phone), or else LCR's (phone).
 // - Anyone under 18, or still counted as youth (until Sep 1 of the year they turn 18), or
@@ -107,4 +109,12 @@ export function smsLink(phones: string[], body: string, apple: boolean): string 
   const msg = encodeURIComponent(body);
   if (!apple) return `sms:${nums.join(',')}?body=${msg}`;
   return nums.length > 1 ? `sms:/open?addresses=${nums.join(',')}&body=${msg}` : `sms:${nums[0] || ''}&body=${msg}`;
+}
+
+/** The next Sunday (today, if it's Sunday) with a sacrament meeting, skipping Sundays marked "no meeting". */
+export function upcomingMeetingDate(themes: { meeting_date: string; no_meeting?: number | string | null }[], from = new Date()): string {
+  const none = new Set(themes.filter(t => t.no_meeting).map(t => (t.meeting_date || '').slice(0, 10)));
+  let d = nextSunday(from);
+  for (let i = 0; i < 8 && none.has(d); i++) d = nextSunday(new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)) + 1));
+  return d;
 }

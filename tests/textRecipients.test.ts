@@ -71,3 +71,10 @@ test('only hub admins can type in a phone number; nobody can overwrite LCR’s',
   assert.equal(row.manual_phone, '801-555-0199');
   assert.equal(row.phone, '801-555-0101');
 });
+
+test('the prayer invite is for the next Sunday with a sacrament meeting', async () => {
+  const { upcomingMeetingDate } = await import('../shared/textRecipients');
+  assert.equal(upcomingMeetingDate([], new Date(2026, 11, 22)), '2026-12-27');
+  assert.equal(upcomingMeetingDate([], new Date(2026, 11, 27)), '2026-12-27'); // a Sunday: that day
+  assert.equal(upcomingMeetingDate([{ meeting_date: '2026-12-27', no_meeting: 1 }], new Date(2026, 11, 22)), '2027-01-03');
+});
