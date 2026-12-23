@@ -8,7 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 22, 2026',
               items: [
-                'Text button: the suggested text now opens by saying who it’s from, in case they don’t have your number saved, for example “Hi Pat! It’s Dana Sample from the ward, in case you don’t have my number saved.”',
+                'Text button: the suggested text now opens by saying who it’s from, in case they don’t have your number saved, for example “Hi Pat! It’s Dana Sample from the ward, in case you don’t have my number saved.” Uncheck “Say who it’s from” to leave that out.',
                 'Text button: texting a youth now asks them directly and says their parents are included for awareness. For a youth or child with no phone number, or one you take off the text, it asks the parents whether their child will do it.',
                 'Text button: the suggested prayer invitation now names the meeting: today’s sacrament meeting on a Sunday, this coming Sunday (with the date) on a Friday or Saturday, and otherwise the upcoming sacrament meeting with its date. Sundays marked no meeting are skipped.',
                 'Messages moved to an envelope at the top right of every page. When something is unread it turns red with the number of new conversations, and the browser tab’s title starts with that number.',

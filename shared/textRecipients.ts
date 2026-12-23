@@ -140,9 +140,10 @@ export type TextPurpose = 'speaker' | 'prayer' | 'interview';
  * The friendly opening that says who's texting, since they may not have the sender's
  * number saved: "Hi Pat! It's Dana Sample from the ward, in case you don't have my number saved."
  */
-export function opening(greet: string[], sender: string): string {
+export function opening(greet: string[], sender: string, sayWho = true): string {
   const names = greet.filter(Boolean);
   const hi = `Hi${names.length ? ` ${joinNames(names)}` : ''}!`;
+  if (!sayWho) return hi;
   const name = sender.trim();
   return name
     ? `${hi} It’s ${name} from the ward, in case you don’t have my number saved.`
@@ -161,11 +162,13 @@ const joinNames = (names: string[]) =>
 export function suggestedMessage(o: {
   purpose: TextPurpose; recipients: TextRecipient[]; needsParent: boolean; memberId: number;
   memberFirst: string; sender: string; meeting: string;
+  /** Say who's texting (on unless the sender turns it off). */
+  sayWho?: boolean;
 }): string {
   const child = o.recipients.find(r => r.id === o.memberId);
   const toChild = !o.needsParent || !!child;
   const greet = toChild ? (child ? [child.firstName] : o.recipients.map(r => r.firstName)) : o.recipients.filter(r => r.isParent).map(r => r.firstName);
-  const hi = opening(greet, o.sender);
+  const hi = opening(greet, o.sender, o.sayWho ?? true);
   const who = toChild ? 'you' : o.memberFirst;
   const ask = {
     speaker: `Would ${who} be willing to speak in sacrament meeting? Let me know and we can find a Sunday that works.`,

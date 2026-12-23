@@ -57,11 +57,12 @@ function TextModal({ plan, memberId, memberFirst, purpose, onClose }: {
   const meetingDate = upcomingMeetingDate(themes);
   // The suggestion follows the meeting date (which needs the "no meeting" Sundays loaded) until it's edited.
   const [draft, setDraft] = useState<string | null>(null);
+  const [sayWho, setSayWho] = useState(true);
   const picked = plan.recipients.filter(r => chosen.includes(r.id));
   // Follows who's on the text: the youth asked directly (parents included for awareness), or their parents asked.
   const message = draft ?? suggestedMessage({
     purpose, recipients: picked, needsParent: plan.needsParent, memberId, memberFirst,
-    sender: user?.name || '', meeting: whichMeeting(meetingDate),
+    sender: user?.name || '', meeting: whichMeeting(meetingDate), sayWho,
   });
   const hasOwnPhone = plan.recipients.some(r => r.id === memberId);
   const parentsLeft = picked.filter(r => r.isParent).length;
@@ -98,6 +99,10 @@ function TextModal({ plan, memberId, memberFirst, purpose, onClose }: {
               ))}
             </div>
           </fieldset>
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" checked={sayWho} onChange={e => { setSayWho(e.target.checked); setDraft(null); }} />
+            Say who it’s from (“It’s {user?.name || 'your name'} from the ward…”)
+          </label>
           <label className="block">
             <span className="text-xs font-bold uppercase tracking-wide text-gray-500">Message</span>
             <textarea rows={5} value={message} onChange={e => setDraft(e.target.value)}

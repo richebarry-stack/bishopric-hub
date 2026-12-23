@@ -111,4 +111,5 @@ test('the text opens by saying who it is from, in case they don’t have the num
   const { opening } = await import('../shared/textRecipients');
   assert.equal(opening(['Pat'], 'Dana Sample'), 'Hi Pat! It’s Dana Sample from the ward, in case you don’t have my number saved.');
   assert.equal(opening(['Pat', 'Jo'], ''), 'Hi Pat and Jo! This is a message from the bishopric.');
+  assert.equal(opening(['Pat'], 'Dana Sample', false), 'Hi Pat!');
 });
