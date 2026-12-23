@@ -118,3 +118,18 @@ export function upcomingMeetingDate(themes: { meeting_date: string; no_meeting?:
   for (let i = 0; i < 8 && none.has(d); i++) d = nextSunday(new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)) + 1));
   return d;
 }
+
+/**
+ * How the prayer invite names the meeting: "today’s sacrament meeting" on that Sunday,
+ * "sacrament meeting this coming Sunday, December 27" on the Friday or Saturday before it,
+ * otherwise "our upcoming sacrament meeting on Sunday, December 27".
+ */
+export function whichMeeting(meetingDate: string, from = new Date()): string {
+  const today = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
+  const day = new Date(Number(meetingDate.slice(0, 4)), Number(meetingDate.slice(5, 7)) - 1, Number(meetingDate.slice(8, 10)));
+  const monthDay = day.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  if (meetingDate === today) return 'today’s sacrament meeting';
+  const days = Math.round((day.getTime() - new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime()) / 86400000);
+  if ((from.getDay() === 5 || from.getDay() === 6) && days <= 2) return `sacrament meeting this coming Sunday, ${monthDay}`;
+  return `our upcoming sacrament meeting on Sunday, ${monthDay}`;
+}

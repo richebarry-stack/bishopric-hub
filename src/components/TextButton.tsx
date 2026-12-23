@@ -6,7 +6,7 @@ import { useTable } from '../lib/useTable';
 import { useAuth } from '../lib/auth';
 import { buildNameIndex, matchMember } from '../lib/nameMatch';
 import type { WardMember, SacramentTheme } from '../lib/api';
-import { planText, smsLink, upcomingMeetingDate, type TextPlan, type TextRecipient } from '../../shared/textRecipients';
+import { planText, smsLink, upcomingMeetingDate, whichMeeting, type TextPlan, type TextRecipient } from '../../shared/textRecipients';
 import { stripBold } from '../lib/richText';
 import { toast } from '../lib/toast';
 import Modal from './Modal';
@@ -17,9 +17,6 @@ const todayIso = () => new Date().toLocaleDateString('en-CA');
 // iPhones, iPads and Macs use a different sms: link for group texts than Android.
 const isApple = () => /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(navigator.userAgent);
 
-const longDate = (iso: string) =>
-  new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-
 function defaultMessage(purpose: TextPurpose, plan: TextPlan, memberFirst: string, sender: string, meetingDate: string): string {
   const people = plan.recipients.map(r => r.firstName).filter(Boolean);
   const hi = people.length ? `Hi ${people.length > 1 ? `${people.slice(0, -1).join(', ')} and ${people[people.length - 1]}` : people[0]}, ` : 'Hi, ';
@@ -29,7 +26,7 @@ function defaultMessage(purpose: TextPurpose, plan: TextPlan, memberFirst: strin
   const youBe = plan.needsParent ? `${memberFirst} be` : 'you be';
   switch (purpose) {
     case 'speaker': return `${hi}${from} Would ${youBe} willing to speak in sacrament meeting? Let me know and we can find a Sunday that works.`;
-    case 'prayer': return `${hi}${from} Would ${youBe} willing to give a prayer in our upcoming sacrament meeting on ${longDate(meetingDate)}? Please let me know.`;
+    case 'prayer': return `${hi}${from} Would ${youBe} willing to give a prayer in ${whichMeeting(meetingDate)}? Please let me know.`;
     case 'interview': return `${hi}${from} We'd like to set up a time to meet with ${you}. What days and times work best?`;
   }
 }

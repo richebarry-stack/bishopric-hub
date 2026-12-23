@@ -78,3 +78,13 @@ test('the prayer invite is for the next Sunday with a sacrament meeting', async 
   assert.equal(upcomingMeetingDate([], new Date(2026, 11, 27)), '2026-12-27'); // a Sunday: that day
   assert.equal(upcomingMeetingDate([{ meeting_date: '2026-12-27', no_meeting: 1 }], new Date(2026, 11, 22)), '2027-01-03');
 });
+
+test('the prayer invite says today, this coming Sunday, or the date', async () => {
+  const { whichMeeting } = await import('../shared/textRecipients');
+  assert.equal(whichMeeting('2026-12-27', new Date(2026, 11, 27)), 'today’s sacrament meeting');
+  assert.equal(whichMeeting('2026-12-27', new Date(2026, 11, 25)), 'sacrament meeting this coming Sunday, December 27'); // Friday
+  assert.equal(whichMeeting('2026-12-27', new Date(2026, 11, 26)), 'sacrament meeting this coming Sunday, December 27'); // Saturday
+  assert.equal(whichMeeting('2026-12-27', new Date(2026, 11, 24)), 'our upcoming sacrament meeting on Sunday, December 27'); // Thursday
+  // A Saturday before a no-meeting Sunday: the meeting is a week later, so give its date.
+  assert.equal(whichMeeting('2027-01-03', new Date(2026, 11, 26)), 'our upcoming sacrament meeting on Sunday, January 3');
+});

@@ -8,7 +8,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
             {
               date: 'Dec 22, 2026',
               items: [
-                'Text button: the suggested prayer invitation now asks about the upcoming sacrament meeting and gives its date (the next Sunday with a meeting, skipping Sundays marked no meeting).',
+                'Text button: the suggested prayer invitation now names the meeting: today’s sacrament meeting on a Sunday, this coming Sunday (with the date) on a Friday or Saturday, and otherwise the upcoming sacrament meeting with its date. Sundays marked no meeting are skipped.',
                 'Messages moved to an envelope at the top right of every page. When something is unread it turns red with the number of new conversations, and the browser tab’s title starts with that number.',
                 'Hub Suggestions: admins now see a red number next to Hub Suggestions in the menu when suggestions are still open.',
                 'New: a Text button on Speakers & Prayers and the interview lists opens your phone’s messaging app with the number and a suggested message filled in. Youth and children are never texted alone: both parents are added and listed first, and only one of them can be taken off.',
