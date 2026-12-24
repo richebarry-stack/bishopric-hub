@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 24, 2026',
+              items: [
+                'Calling Pipeline: an orange Duplicate tag (and a note at the top) marks anyone who is in the pipeline more than once for the same calling or the same release. Hover the tag to see the other entry’s status.',
+              ],
+            },
+            {
               date: 'Dec 22, 2026',
               items: [
                 'Text button: the suggested text now opens by saying who it’s from, in case they don’t have your number saved, for example “Hi Pat! It’s Dana Sample from the ward, in case you don’t have my number saved.” Uncheck “Say who it’s from” to leave that out.',

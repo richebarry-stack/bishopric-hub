@@ -19,6 +19,7 @@ import { displayName } from '../lib/displayName';
 import { toast } from '../lib/toast';
 import { isYouthEntry, isYouthCallingName } from '../../shared/youthCallings';
 import { isEldersQuorumHandled } from '../../shared/eqCallings';
+import { findDuplicates } from '../../shared/pipelineDuplicates';
 import NewPresidencyModal from '../components/NewPresidencyModal';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
@@ -236,6 +237,18 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
   }, [wardMembers, nameIndex]);
   const rows = useMemo(() => allRows.filter(r => entryIsYouth(r) === youth), [allRows, entryIsYouth, youth]);
   const { rows: memberCallings } = useTable<MemberCalling>('member-callings');
+  // The same person with two open entries for the same calling (two calls or two releases).
+  // Checked across adult and youth entries, so one on the other page still counts.
+  const duplicates = useMemo(() => {
+    const ids = findDuplicates(allRows.map(r => {
+      const plain = stripBold(r.member || '').trim();
+      const m = r.ward_member_id ? wardMembers.find(w => w.id === r.ward_member_id) : (plain ? matchMember(nameIndex, plain) : undefined);
+      return { id: r.id, memberKey: m ? `m:${m.id}` : plain ? `n:${normalizeNameKey(plain)}` : '', calling: r.calling, type: r.type, status: r.status };
+    }));
+    const byId = new Map(allRows.map(r => [r.id, r]));
+    return new Map([...ids].map(([id, others]) => [id, others.map(o => byId.get(o)!).filter(Boolean)]));
+  }, [allRows, wardMembers, nameIndex]);
+  const duplicateCount = useMemo(() => rows.filter(r => duplicates.has(r.id)).length, [rows, duplicates]);
   const confirmMatch = useConfirm();
   const { data: allUsers = [] } = useQuery<User[]>({ queryKey: ['users'], queryFn: () => fetch('/api/users').then(r => r.json()) });
   const ASSIGNABLE_ROLES = ['Bishop', 'First Counselor', 'Second Counselor'];
@@ -478,7 +491,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
 
   const advance = (r: CallingType, status: string, assignee?: string) =>
     update(r.id, assignee !== undefined ? { status, assigned_to: assignee } : { status });
-  const tableProps = { onEdit: setEditing, onDelete: remove, onAdvance: advance, assignees: bishopricOptions };
+  const tableProps = { onEdit: setEditing, onDelete: remove, onAdvance: advance, assignees: bishopricOptions, duplicates };
 
   const renderGrouped = (items: CallingType[]) =>
     groupByStatus(items).map(([status, rows]) => (
@@ -586,6 +599,16 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
               {s}
             </button>
           ))}
+        </div>
+      )}
+
+      {!isLoading && duplicateCount > 0 && (
+        <div className="mb-4 bg-orange-50 border border-orange-200 rounded-lg px-4 py-2.5 text-sm text-orange-800 flex items-center gap-2">
+          <i className="ti ti-copy" aria-hidden="true" />
+          <span>
+            {duplicateCount} {duplicateCount === 1 ? 'entry looks' : 'entries look'} like a duplicate — the same person is in the pipeline more than once for the same calling or release.
+            Look for the <strong>Duplicate</strong> tag, then delete or finish the extra one.
+          </span>
         </div>
       )}
 
@@ -891,8 +914,10 @@ function Th({ col, label, sortKey, sortAsc, onSort }: {
   );
 }
 
-function Table({ rows, onEdit, onDelete, onAdvance, assignees, initialSort = 'member' }: {
+function Table({ rows, onEdit, onDelete, onAdvance, assignees, duplicates, initialSort = 'member' }: {
   rows: CallingType[];
+  /** Entry id → the other open entries for the same person, calling and type. */
+  duplicates?: Map<number, CallingType[]>;
   /** Column the table starts sorted by; ties always fall back to member name. */
   initialSort?: SortKey;
   onEdit: (r: CallingType) => void;
@@ -944,7 +969,20 @@ function Table({ rows, onEdit, onDelete, onAdvance, assignees, initialSort = 'me
         <tbody>
           {sorted.map(r => (
             <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50 cursor-pointer" onClick={() => onEdit(r)}>
-              <td className="px-3 py-1.5 font-medium text-gray-900">{r.member?.trim() ? renderRichText(r.member) : <span className="text-gray-400 font-normal">—</span>}</td>
+              <td className="px-3 py-1.5 font-medium text-gray-900">
+                {r.member?.trim() ? renderRichText(r.member) : <span className="text-gray-400 font-normal">—</span>}
+                {(() => {
+                  const others = duplicates?.get(r.id);
+                  if (!others?.length) return null;
+                  const where = others.map(o => statusLabel(o.status || '')).join(', ');
+                  return (
+                    <span className="ml-1.5 inline-flex items-center gap-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 align-middle whitespace-nowrap"
+                      title={`Also in the pipeline for this ${r.type === 'Release' ? 'release' : 'calling'}: ${where}`}>
+                      <i className="ti ti-copy" aria-hidden="true" />Duplicate
+                    </span>
+                  );
+                })()}
+              </td>
               <td className="px-3 py-1.5 text-gray-700">
                 {r.calling}
                 {r.notes?.trim() && <p className="text-xs text-gray-500 leading-snug line-clamp-2 max-w-xs" title={r.notes}>{r.notes}</p>}
