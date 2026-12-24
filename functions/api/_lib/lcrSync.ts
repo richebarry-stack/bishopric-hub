@@ -5,7 +5,8 @@ import { SERVING_MISSIONARIES_SQL } from '../../../shared/missionaryStatus';
 import { buildMoveEntries, alreadyListed, type MovedInRow, type MovedOutRow } from '../../../shared/lcrMoves';
 import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 import { syncBishopricRotationNames } from '../jobs';
-import { completeFinishedCallings, logActivity } from './domain';
+import { logActivity } from './domain';
+import { LCR_RELEASED } from '../../../shared/lcrSuggestion';
 import type { ActivityRow } from '../../../shared/activityLog';
 import { lcrOrdinanceStatus } from '../../../shared/ordinances';
 
@@ -264,10 +265,11 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     interface CallingRow {
       id: number; member: string; calling: string; organization: string | null; status: string;
       ward_member_id: number | null; sustain_recorded: number; set_apart_recorded: number;
-      sustained_date: string | null; type: string; lcr_calling_confirmed: number;
+      sustained_date: string | null; type: string; lcr_calling_confirmed: number; release_recorded: number;
+      lcr_suggested_status: string | null; lcr_dismissed_status: string | null;
     }
     const allCallings = (await db.prepare(
-      'SELECT id, member, calling, organization, status, ward_member_id, sustain_recorded, set_apart_recorded, sustained_date, type, lcr_calling_confirmed FROM calling_pipeline'
+      'SELECT id, member, calling, organization, status, ward_member_id, sustain_recorded, set_apart_recorded, sustained_date, type, lcr_calling_confirmed, release_recorded, lcr_suggested_status, lcr_dismissed_status FROM calling_pipeline'
     ).all<CallingRow>()).results;
 
     const now = new Date().toISOString();
@@ -293,11 +295,15 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
         normCalling(r.calling) === normCalling(c.calling) && RELEASE_DONE.has(r.status) && r.id > c.id);
 
     const stmts = [];
-    // Status changes LCR brings (sustained, set apart, released) for the Dashboard's week summary.
-    const activity: ActivityRow[] = [];
-    const logStatus = (id: number, member: string, calling: string, type: string, from: string, to: string) =>
-      activity.push({ table_name: 'calling-pipeline', record_id: id, label: [stripBold(member).trim(), calling.trim()].filter(Boolean).join(' — '),
-        detail: type, field: 'status', old_value: from, new_value: to, changed_at: now, changed_by: 'LCR sync' });
+    // LCR never moves a status itself: the status it shows is saved as a suggestion the
+    // bishopric accepts or dismisses on the pipeline page. One that was dismissed isn't
+    // offered again; a newer one is.
+    const suggest = new Map<number, string>();
+    const offer = (r: CallingRow, status: string): boolean => {
+      if (r.lcr_dismissed_status === status) return false;
+      suggest.set(r.id, status);
+      return r.lcr_suggested_status !== status;
+    };
     const changed: { name: string; calling: string; action: string }[] = [];
     const unmatched: string[] = [];
     // Deliberately never creates new calling_pipeline rows — see comment
@@ -319,14 +325,16 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
 
       if (existing) {
         const updates: Record<string, unknown> = {};
-        if (statusIdx(targetStatus) > statusIdx(existing.status)) updates.status = targetStatus;
+        const newSuggestion = statusIdx(targetStatus) > statusIdx(existing.status) && offer(existing, targetStatus);
         if (!existing.sustain_recorded) updates.sustain_recorded = 1;
         if (row.set_apart && !existing.set_apart_recorded) updates.set_apart_recorded = 1;
         if (row.sustained_date && row.sustained_date !== existing.sustained_date) updates.sustained_date = row.sustained_date;
         // Pipeline entries carry the handbook organization, not LCR's section name.
         const org = handbookOrganization(row.calling, row.organization);
         if (org !== (existing.organization || '')) updates.organization = org;
-        const reportableChange = Object.keys(updates).length > 0;
+        const reportableChange = Object.keys(updates).length > 0 || newSuggestion;
+        if (updates.sustain_recorded) existing.sustain_recorded = 1;
+        if (updates.set_apart_recorded) existing.set_apart_recorded = 1;
         // This row's free-text calling wording just matched LCR's own text for
         // this org — safe to trust an absence next time as a real release.
         // Not counted as a reportable "updated" change on its own — it's
@@ -336,11 +344,10 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
           const setClause = Object.keys(updates).map(k => `${k} = ?`).join(', ');
           stmts.push(db.prepare(`UPDATE calling_pipeline SET ${setClause}, updated_at = ? WHERE id = ?`)
             .bind(...Object.values(updates), now, existing.id));
-          if (updates.status) logStatus(existing.id, existing.member, existing.calling, 'Calling', existing.status, String(updates.status));
-          if (reportableChange) {
-            updated++;
-            changed.push({ name: legalName, calling: row.calling, action: updates.status === '7. Set apart' ? 'set apart' : updates.status === '6. Sustained' ? 'sustained' : 'updated' });
-          }
+        }
+        if (reportableChange) {
+          updated++;
+          changed.push({ name: legalName, calling: row.calling, action: newSuggestion ? `${targetStatus === '7. Set apart' ? 'set apart' : 'sustained'} (waiting for Accept)` : 'updated' });
         }
       }
       // No `else` — deliberately never creates a new calling_pipeline row.
@@ -366,24 +373,38 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
         r.type === 'Release' && r.ward_member_id === c.ward_member_id &&
         normCalling(r.calling) === normCalling(c.calling) && !RELEASE_DONE.has(r.status) && r.id > c.id);
 
+      let isNew: boolean;
       if (inProgressRelease) {
-        stmts.push(db.prepare('UPDATE calling_pipeline SET status = ?, release_recorded = 1, updated_at = ? WHERE id = ?').bind('12. Released', now, inProgressRelease.id));
-        logStatus(inProgressRelease.id, inProgressRelease.member, inProgressRelease.calling, 'Release', inProgressRelease.status, '12. Released');
+        if (!inProgressRelease.release_recorded) {
+          stmts.push(db.prepare('UPDATE calling_pipeline SET release_recorded = 1, updated_at = ? WHERE id = ?').bind(now, inProgressRelease.id));
+          inProgressRelease.release_recorded = 1;
+        }
+        isNew = offer(inProgressRelease, '12. Released');
       } else {
-        stmts.push(db.prepare(
-          'INSERT INTO calling_pipeline (member, calling, organization, status, release_recorded, type, ward_member_id, assigned_to, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?)'
-        ).bind(c.member, c.calling, c.organization || '', '12. Released', 'Release', c.ward_member_id, '', now, now));
-        // No release entry was being tracked; LCR shows they were released.
-        logStatus(0, c.member, c.calling, 'Release', '', '12. Released');
+        // No release entry is being tracked: accepting this adds one.
+        isNew = offer(c, LCR_RELEASED);
       }
-      released++;
-      changed.push({ name: c.member, calling: c.calling, action: 'released' });
+      if (isNew) {
+        released++;
+        changed.push({ name: c.member, calling: c.calling, action: 'released (waiting for Accept)' });
+      }
+    }
+
+    // Entries LCR shows fully recorded can move on to Complete, once accepted.
+    for (const r of allCallings) {
+      if (suggest.has(r.id)) continue;
+      if (r.type === 'Calling' && r.status === '7. Set apart' && r.sustain_recorded && r.set_apart_recorded) offer(r, '8. Calling complete');
+      if (r.type === 'Release' && r.status === '12. Released' && r.release_recorded) offer(r, '13. Release complete');
+    }
+    // Save each entry's suggestion, and clear ones LCR no longer supports.
+    for (const r of allCallings) {
+      const want = suggest.get(r.id) ?? null;
+      if ((r.lcr_suggested_status ?? null) !== want) {
+        stmts.push(db.prepare('UPDATE calling_pipeline SET lcr_suggested_status = ? WHERE id = ?').bind(want, r.id));
+      }
     }
 
     if (stmts.length > 0) await db.batch(stmts);
-    await logActivity(db, activity);
-    // Entries LCR now shows as fully recorded need no more tracking.
-    await completeFinishedCallings(db, 'LCR sync');
 
     // Every change in LCR's full calling list since the last sync, tracked in the
     // pipeline or not (the pipeline report above only covers tracked callings).

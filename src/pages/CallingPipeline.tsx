@@ -20,6 +20,7 @@ import { toast } from '../lib/toast';
 import { isYouthEntry, isYouthCallingName } from '../../shared/youthCallings';
 import { isEldersQuorumHandled } from '../../shared/eqCallings';
 import { findDuplicates } from '../../shared/pipelineDuplicates';
+import { LCR_RELEASED, suggestionLabel } from '../../shared/lcrSuggestion';
 import NewPresidencyModal from '../components/NewPresidencyModal';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
@@ -203,6 +204,13 @@ const nextStatus = (r: CallingType) => {
 };
 /** "3. Approved and assigned" → "Approved and assigned". */
 const statusLabel = (s: string) => s.replace(/^\d+(\.\d+)?\.?\s*/, '');
+/** The LCR suggestion still waiting on this entry (one it has already reached doesn't count). */
+const pendingLcr = (r: CallingType): string | null => {
+  const s = r.lcr_suggested_status;
+  if (!s) return null;
+  if (s === LCR_RELEASED) return r.type === 'Release' ? null : s;
+  return ALL_CALLING_STATUSES.indexOf(s) > ALL_CALLING_STATUSES.indexOf(r.status ?? '') ? s : null;
+};
 
 const EMPTY_NEW_CALL = { calling: '', organization: '' };
 /** Calling entries: also release the person from a current calling. `pick` is the chosen LCR calling's index, or 'other'. */
@@ -491,7 +499,24 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
 
   const advance = (r: CallingType, status: string, assignee?: string) =>
     update(r.id, assignee !== undefined ? { status, assigned_to: assignee } : { status });
-  const tableProps = { onEdit: setEditing, onDelete: remove, onAdvance: advance, assignees: bishopricOptions, duplicates };
+  // LCR review suggests statuses; nothing moves until someone accepts it here.
+  const acceptLcr = async (r: CallingType) => {
+    const s = pendingLcr(r);
+    if (!s) return;
+    if (s === LCR_RELEASED) {
+      // Adds the release LCR shows; already recorded there, so it goes straight to Release complete.
+      await create({
+        member: r.member, calling: r.calling, organization: r.organization || '', type: 'Release', status: '12. Released',
+        assigned_to: '', ward_member_id: r.ward_member_id ?? null, sustain_recorded: 0, set_apart_recorded: 0, release_recorded: 1,
+      });
+      await update(r.id, { lcr_suggested_status: null });
+    } else {
+      await update(r.id, { status: s, lcr_suggested_status: null });
+    }
+  };
+  const dismissLcr = (r: CallingType) => update(r.id, { lcr_suggested_status: null, lcr_dismissed_status: r.lcr_suggested_status ?? null });
+  const lcrPendingCount = rows.filter(r => pendingLcr(r)).length;
+  const tableProps = { onEdit: setEditing, onDelete: remove, onAdvance: advance, assignees: bishopricOptions, duplicates, onAcceptLcr: acceptLcr, onDismissLcr: dismissLcr };
 
   const renderGrouped = (items: CallingType[]) =>
     groupByStatus(items).map(([status, rows]) => (
@@ -599,6 +624,16 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
               {s}
             </button>
           ))}
+        </div>
+      )}
+
+      {!isLoading && lcrPendingCount > 0 && (
+        <div className="mb-4 bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 text-sm text-sky-800 flex items-center gap-2">
+          <i className="ti ti-refresh-alert" aria-hidden="true" />
+          <span>
+            LCR shows {lcrPendingCount === 1 ? 'an update' : `${lcrPendingCount} updates`} for the pipeline.
+            Look for the blue <strong>LCR</strong> tag on the entry, then <strong>Accept</strong> to move it or <strong>✕</strong> to dismiss.
+          </span>
         </div>
       )}
 
@@ -914,7 +949,9 @@ function Th({ col, label, sortKey, sortAsc, onSort }: {
   );
 }
 
-function Table({ rows, onEdit, onDelete, onAdvance, assignees, duplicates, initialSort = 'member' }: {
+function Table({ rows, onEdit, onDelete, onAdvance, assignees, duplicates, onAcceptLcr, onDismissLcr, initialSort = 'member' }: {
+  onAcceptLcr?: (r: CallingType) => void;
+  onDismissLcr?: (r: CallingType) => void;
   rows: CallingType[];
   /** Entry id → the other open entries for the same person, calling and type. */
   duplicates?: Map<number, CallingType[]>;
@@ -995,6 +1032,23 @@ function Table({ rows, onEdit, onDelete, onAdvance, assignees, duplicates, initi
               <td className="px-3 py-1.5">
                 <div className="flex items-center gap-1.5 whitespace-nowrap">
                   <StatusBadge status={r.status} colors={CALLING_STATUS_COLORS} />
+                  {(() => {
+                    const lcr = pendingLcr(r);
+                    if (!lcr || !onAcceptLcr) return null;
+                    return (
+                      <span className="inline-flex items-center gap-1 rounded border border-sky-300 bg-sky-50 pl-1.5 text-xs text-sky-800"
+                        title={lcr === LCR_RELEASED ? 'LCR shows this person released. Accept adds the Release entry.' : `LCR shows ${statusLabel(lcr)}. Accept moves this entry there.`}
+                        onClick={e => e.stopPropagation()}>
+                        <span className="font-semibold">LCR:</span> {suggestionLabel(lcr)}
+                        <button type="button" onClick={() => onAcceptLcr(r)}
+                          className="px-1.5 py-0.5 font-semibold bg-sky-600 text-white hover:bg-sky-700">Accept</button>
+                        {onDismissLcr && (
+                          <button type="button" onClick={() => onDismissLcr(r)} aria-label="Dismiss LCR update" title="Dismiss"
+                            className="px-1 py-0.5 text-sky-700 hover:bg-sky-100 rounded-r">✕</button>
+                        )}
+                      </span>
+                    );
+                  })()}
                   {(() => {
                     const next = nextStatus(r);
                     if (!next) return null;

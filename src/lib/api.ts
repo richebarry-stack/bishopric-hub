@@ -389,6 +389,9 @@ export interface CallingPipeline {
   /** Youth callings: the Sunday it was announced for awareness in sacrament meeting. */
   youth_announced?: string | null;
   ward_member_id: number | null;
+  /** A status LCR review shows, waiting for the bishopric to accept or dismiss it. */
+  lcr_suggested_status?: string | null;
+  lcr_dismissed_status?: string | null;
   sustained_date: string | null;
   notes: string | null;
   updated_at: string;
