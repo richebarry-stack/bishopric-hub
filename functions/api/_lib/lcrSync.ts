@@ -6,7 +6,6 @@ import { buildMoveEntries, alreadyListed, type MovedInRow, type MovedOutRow } fr
 import { type Ctx, type Session, getAppTimeZone, json, localNow } from './core';
 import { syncBishopricRotationNames } from '../jobs';
 import { logActivity } from './domain';
-import { LCR_RELEASED } from '../../../shared/lcrSuggestion';
 import type { ActivityRow } from '../../../shared/activityLog';
 import { lcrOrdinanceStatus } from '../../../shared/ordinances';
 
@@ -233,9 +232,8 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
   // Bulk callings sync from LCR's Organizations page. Matches by ward_member_id
   // (backfilling it from calling_pipeline's free-text member name where missing)
   // rather than raw name strings, since LCR names and locally-typed names can
-  // differ slightly. Creates/advances Calling rows for what LCR shows active,
-  // and auto-records a release (via a companion Release row) for anything this
-  // sync previously linked that's no longer on LCR's list.
+  // differ slightly. Suggests statuses for Calling rows LCR shows active (Accept on the pipeline page).
+  // Releases are never taken from LCR (hub calling names often differ from LCR's).
   if (routeParts[0] === 'ward-members' && routeParts[1] === 'sync-callings' && method === 'POST') {
     const body = await request.json() as {
       rows?: { organization: string | null; calling: string; person: string; sustained_date: string | null; set_apart: boolean }[];
@@ -309,13 +307,13 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
     // Deliberately never creates new calling_pipeline rows — see comment
     // below — kept in the response shape for schema/UI consistency.
     const created = 0;
-    let updated = 0, released = 0;
-    const seenPairs = new Set<string>();
+    let updated = 0;
+    // Kept in the response shape; releases are no longer taken from LCR.
+    const released = 0;
 
     for (const row of rows) {
       const member = matchRosterMember(row.person, roster);
       if (!member) { unmatched.push(row.person); continue; }
-      seenPairs.add(`${member.id}|${normCalling(row.calling)}`);
       const legalName = `${member.last_name}, ${member.first_name}`;
       const targetStatus = row.set_apart ? '7. Set apart' : '6. Sustained';
 
@@ -356,45 +354,14 @@ export async function handleLcrSync(ctx: Ctx, session: Session): Promise<Respons
       // workers, etc.) aren't meant to be tracked here.
     }
 
-    // Release reconciliation: any active Calling row whose text has been
-    // confirmed against LCR's own wording at least once (lcr_calling_confirmed
-    // — see above) and isn't seen in this week's LCR dump means the person was
-    // released from it. Never-confirmed rows are excluded permanently, not just
-    // for the run right after backfill — a legacy wording mismatch (e.g.
-    // "Nursery" vs LCR's "Nursery Worker") persists across every future sync,
-    // so an unconfirmed row's absence never means "released," only "unknown."
-    const activeCallings = allCallings.filter(c =>
-      c.type === 'Calling' && c.ward_member_id !== null && !!c.lcr_calling_confirmed &&
-      !['12. Released', '13. Release complete', '14. Declined'].includes(c.status) && !isSuperseded(c));
-    for (const c of activeCallings) {
-      if (seenPairs.has(`${c.ward_member_id}|${normCalling(c.calling)}`)) continue;
+    // Releases aren't taken from LCR: the hub's calling names often differ from LCR's
+    // official ones, so a calling missing from LCR doesn't reliably mean a release.
+    // Releases move only when someone changes them in the pipeline.
 
-      const inProgressRelease = allCallings.find(r =>
-        r.type === 'Release' && r.ward_member_id === c.ward_member_id &&
-        normCalling(r.calling) === normCalling(c.calling) && !RELEASE_DONE.has(r.status) && r.id > c.id);
-
-      let isNew: boolean;
-      if (inProgressRelease) {
-        if (!inProgressRelease.release_recorded) {
-          stmts.push(db.prepare('UPDATE calling_pipeline SET release_recorded = 1, updated_at = ? WHERE id = ?').bind(now, inProgressRelease.id));
-          inProgressRelease.release_recorded = 1;
-        }
-        isNew = offer(inProgressRelease, '12. Released');
-      } else {
-        // No release entry is being tracked: accepting this adds one.
-        isNew = offer(c, LCR_RELEASED);
-      }
-      if (isNew) {
-        released++;
-        changed.push({ name: c.member, calling: c.calling, action: 'released (waiting for Accept)' });
-      }
-    }
-
-    // Entries LCR shows fully recorded can move on to Complete, once accepted.
+    // Callings LCR shows fully recorded can move on to Complete, once accepted.
     for (const r of allCallings) {
       if (suggest.has(r.id)) continue;
       if (r.type === 'Calling' && r.status === '7. Set apart' && r.sustain_recorded && r.set_apart_recorded) offer(r, '8. Calling complete');
-      if (r.type === 'Release' && r.status === '12. Released' && r.release_recorded) offer(r, '13. Release complete');
     }
     // Save each entry's suggestion, and clear ones LCR no longer supports.
     for (const r of allCallings) {

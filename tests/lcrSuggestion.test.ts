@@ -2,7 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApi } from './helpers/apiHarness';
-import { LCR_RELEASED } from '../shared/lcrSuggestion';
 
 function setup() {
   const api = createApi();
@@ -53,20 +52,20 @@ test('a dismissed suggestion is not offered again, but a newer one is', async ()
   assert.equal(get(id).status, '4. Called & accepted');
 });
 
-test('a release LCR shows is suggested on the tracked release, or on the calling when none is tracked', async () => {
+test('a calling missing from LCR is never taken as a release', async () => {
   const { add, get, sync, api } = setup();
   const kept = add('Primary Teacher', '8. Calling complete');
   const gone = add('Nursery Leader', '8. Calling complete');
   const rel = add('Nursery Leader', '10. Need to release', 'Release');
   api.DB.raw.prepare('UPDATE calling_pipeline SET lcr_calling_confirmed = 1 WHERE id IN (?, ?)').run(kept, gone);
-  const other = add('Activity Days Leader', '8. Calling complete');
-  api.DB.raw.prepare('UPDATE calling_pipeline SET lcr_calling_confirmed = 1 WHERE id = ?').run(other);
 
   const before = (api.DB.raw.prepare('SELECT COUNT(*) AS n FROM calling_pipeline').get() as { n: number }).n;
-  await sync([{ calling: 'Primary Teacher', set_apart: true }]);
+  const res = await sync([{ calling: 'Primary Teacher', set_apart: true }]);
+  assert.equal(res.data.released, 0);
+  for (const id of [gone, rel]) {
+    assert.equal(get(id).lcr_suggested_status, null);
+  }
   assert.equal(get(rel).status, '10. Need to release');
-  assert.equal(get(rel).lcr_suggested_status, '12. Released');
-  assert.equal(get(rel).release_recorded, 1);
-  assert.equal(get(other).lcr_suggested_status, LCR_RELEASED);
+  assert.equal(get(rel).release_recorded, 0);
   assert.equal((api.DB.raw.prepare('SELECT COUNT(*) AS n FROM calling_pipeline').get() as { n: number }).n, before, 'no entries created');
 });

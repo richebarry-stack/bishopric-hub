@@ -20,7 +20,6 @@ import { toast } from '../lib/toast';
 import { isYouthEntry, isYouthCallingName } from '../../shared/youthCallings';
 import { isEldersQuorumHandled } from '../../shared/eqCallings';
 import { findDuplicates } from '../../shared/pipelineDuplicates';
-import { LCR_RELEASED, suggestionLabel } from '../../shared/lcrSuggestion';
 import NewPresidencyModal from '../components/NewPresidencyModal';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
@@ -207,8 +206,7 @@ const statusLabel = (s: string) => s.replace(/^\d+(\.\d+)?\.?\s*/, '');
 /** The LCR suggestion still waiting on this entry (one it has already reached doesn't count). */
 const pendingLcr = (r: CallingType): string | null => {
   const s = r.lcr_suggested_status;
-  if (!s) return null;
-  if (s === LCR_RELEASED) return r.type === 'Release' ? null : s;
+  if (!s || r.type === 'Release') return null;
   return ALL_CALLING_STATUSES.indexOf(s) > ALL_CALLING_STATUSES.indexOf(r.status ?? '') ? s : null;
 };
 
@@ -502,17 +500,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
   // LCR review suggests statuses; nothing moves until someone accepts it here.
   const acceptLcr = async (r: CallingType) => {
     const s = pendingLcr(r);
-    if (!s) return;
-    if (s === LCR_RELEASED) {
-      // Adds the release LCR shows; already recorded there, so it goes straight to Release complete.
-      await create({
-        member: r.member, calling: r.calling, organization: r.organization || '', type: 'Release', status: '12. Released',
-        assigned_to: '', ward_member_id: r.ward_member_id ?? null, sustain_recorded: 0, set_apart_recorded: 0, release_recorded: 1,
-      });
-      await update(r.id, { lcr_suggested_status: null });
-    } else {
-      await update(r.id, { status: s, lcr_suggested_status: null });
-    }
+    if (s) await update(r.id, { status: s, lcr_suggested_status: null });
   };
   const dismissLcr = (r: CallingType) => update(r.id, { lcr_suggested_status: null, lcr_dismissed_status: r.lcr_suggested_status ?? null });
   const lcrPendingCount = rows.filter(r => pendingLcr(r)).length;
@@ -1037,9 +1025,9 @@ function Table({ rows, onEdit, onDelete, onAdvance, assignees, duplicates, onAcc
                     if (!lcr || !onAcceptLcr) return null;
                     return (
                       <span className="inline-flex items-center gap-1 rounded border border-sky-300 bg-sky-50 pl-1.5 text-xs text-sky-800"
-                        title={lcr === LCR_RELEASED ? 'LCR shows this person released. Accept adds the Release entry.' : `LCR shows ${statusLabel(lcr)}. Accept moves this entry there.`}
+                        title={`LCR shows ${statusLabel(lcr)}. Accept moves this entry there.`}
                         onClick={e => e.stopPropagation()}>
-                        <span className="font-semibold">LCR:</span> {suggestionLabel(lcr)}
+                        <span className="font-semibold">LCR:</span> {statusLabel(lcr)}
                         <button type="button" onClick={() => onAcceptLcr(r)}
                           className="px-1.5 py-0.5 font-semibold bg-sky-600 text-white hover:bg-sky-700">Accept</button>
                         {onDismissLcr && (
