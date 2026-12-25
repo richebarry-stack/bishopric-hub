@@ -12,6 +12,7 @@ export const VERSION_HISTORY: VersionEntry[] = [
                 'Calling Pipeline: the LCR sync no longer moves statuses by itself. A blue LCR tag shows what LCR found (sustained, set apart, or ready for Complete), with Accept to move the entry and ✕ to dismiss it.',
                 'Calling Pipeline: releases are no longer taken from LCR, since the hub’s calling names often differ from LCR’s. A calling missing from LCR no longer adds or moves a release; move releases yourself.',
                 'This Past Week: a release now reads just “… was extended a release as …”, without “and will be thanked at the pulpit.”',
+                'This Past Week: ordinances from LCR now say they were recorded, for example “Sam Young’s baptism was recorded in LCR”, since LCR shows when it was recorded, not the day it happened.',
               ],
             },
             {

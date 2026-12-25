@@ -92,8 +92,8 @@ test('LCR changes get their own section, except ones the hub already shows', () 
   assert.deepEqual(groups.map(g => g.title), ['Updated in LCR']);
   assert.deepEqual(groups[0].lines.map(l => l.text), [
     'Pat Doe was set apart as Primary Teacher',
-    'Sam Young was ordained a deacon',
-    'Lee Elm was ordained an elder',
+    'Sam Young’s ordination as a deacon was recorded in LCR',
+    'Lee Elm’s ordination as an elder was recorded in LCR',
     'Jo Oak received a mission call',
     'Sam and Jo Parker moved in (from Riverside Ward, Nov 2)',
   ]);

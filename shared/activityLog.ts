@@ -165,12 +165,13 @@ const LCR_CALLING_TEXT: Record<string, string> = {
   sustained: 'was sustained as', 'set apart': 'was set apart as', 'sustained, set apart': 'was set apart as', released: 'was released as',
 };
 
+/** LCR shows when an ordinance was recorded, not when it was performed, so say "recorded". */
 function ordinanceSentence(who: string, ordinance: string): string {
   switch (ordinance) {
-    case 'Baptism': return `${who} was baptized`;
-    case 'Endowment': return `${who} received the temple endowment`;
-    case 'Sealing': return `${who} was sealed to their spouse`;
-    default: return `${who} was ordained ${/^[aeiou]/i.test(ordinance) ? 'an' : 'a'} ${ordinance.toLowerCase()}`;
+    case 'Baptism': return `${who}’s baptism was recorded in LCR`;
+    case 'Endowment': return `${who}’s temple endowment was recorded in LCR`;
+    case 'Sealing': return `${who}’s sealing to their spouse was recorded in LCR`;
+    default: return `${who}’s ordination as ${/^[aeiou]/i.test(ordinance) ? 'an' : 'a'} ${ordinance.toLowerCase()} was recorded in LCR`;
   }
 }
 
