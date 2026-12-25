@@ -107,7 +107,7 @@ function callingSentence(label: string, from: string, to: string): string {
     case '5.5 With elders quorum': return `${person}${as ? ` (${calling})` : ''} is now with the elders quorum`;
     case '3.5 With stake': return `${person}${as ? ` (${calling})` : ''} is now with the stake`;
     case '14. Declined': return `${person} declined the call${as}`;
-    case '11. Need to thank at pulpit': return `${person} was extended a release${as} and will be thanked at the pulpit`;
+    case '11. Need to thank at pulpit': return `${person} was extended a release${as}`;
     case '11.5 Release in class/quorum': return `${person} will be released${as} in their quorum or class`;
     case '11.7 Release in elders quorum': return `${person} will be released${as} in the elders quorum`;
     case '12. Released': return from === '11. Need to thank at pulpit' ? `${person} was released${as}` : `${person} was extended a release${as}`;

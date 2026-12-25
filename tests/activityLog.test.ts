@@ -38,7 +38,7 @@ test('the week shows calls accepted, settings apart and releases extended, and s
   ]);
   // Newest first: Lee's release (Dec 8) comes before Eva's (Dec 7).
   assert.deepEqual(groups[1].lines.map(l => l.text), [
-    'Lee Sample was extended a release as Nursery Leader and will be thanked at the pulpit',
+    'Lee Sample was extended a release as Nursery Leader',
     'Eva Sample was extended a release as Builders of Faith President',
   ]);
 });
