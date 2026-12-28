@@ -516,12 +516,15 @@ export default function Layout() {
                   onKeyDown={e => {
                     if (e.key === 'Escape') setNavSearch('');
                     if (e.key === 'Enter') {
+                      // A page name goes to that page; anything else searches the hub.
                       const first = BH_ALL_ITEMS.find(i => bhVisible(i) && matchesNavSearch({ ...i, label: getLabel(i) }, navSearch));
-                      if (first) { navigate(first.path); setNavSearch(''); setSidebarOpen(false); }
+                      if (first) navigate(first.path);
+                      else if (navSearch.trim()) navigate(`/search?q=${encodeURIComponent(navSearch.trim())}`);
+                      setNavSearch(''); setSidebarOpen(false);
                     }
                   }}
-                  placeholder="Go to page…"
-                  aria-label="Go to page"
+                  placeholder="Go to page or search…"
+                  aria-label="Go to page or search the hub"
                   className="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm text-gray-800 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-300"
                 />
               </div>
@@ -529,7 +532,13 @@ export default function Layout() {
                 const hits = BH_ALL_ITEMS.filter(i => bhVisible(i) && matchesNavSearch({ ...i, label: getLabel(i) }, navSearch));
                 return (
                   <div className="mt-1">
-                    {hits.length === 0 && <p className="px-3 py-2 text-sm text-gray-500">No page matches “{navSearch.trim()}”.</p>}
+                    <Link to={`/search?q=${encodeURIComponent(navSearch.trim())}`}
+                      onClick={() => { setNavSearch(''); setSidebarOpen(false); }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-blue-700 hover:bg-blue-50 mb-1">
+                      <i className="ti ti-search text-base w-4 text-center" aria-hidden="true" />
+                      <span className="truncate">Search the hub for “{navSearch.trim()}”</span>
+                    </Link>
+                    {hits.length === 0 && <p className="px-3 py-1 text-xs text-gray-500">No page name matches. Press Enter to search the hub.</p>}
                     {hits.map(item => (
                       <NavRow key={item.path} item={item} label={getLabel(item)} active={activeNavPath === item.path} activeCls={activeCls} badge={navBadge(item.path)}
                         pinned={pins.includes(item.path)} onTogglePin={togglePin}

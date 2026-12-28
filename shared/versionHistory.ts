@@ -6,6 +6,12 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 28, 2026',
+              items: [
+                'Search (from a hub suggestion): type a name or word in the menu’s “Go to page or search…” box and choose “Search the hub” to find every appointment, interview, calling, meeting note, action item, member need and welfare entry that mentions it, newest first.',
+              ],
+            },
+            {
               date: 'Dec 24, 2026',
               items: [
                 'Calling Pipeline: an orange Duplicate tag (and a note at the top) marks anyone who is in the pipeline more than once for the same calling or the same release. Hover the tag to see the other entry’s status.',

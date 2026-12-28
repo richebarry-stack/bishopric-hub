@@ -18,6 +18,7 @@ import { handleMusicSheet, handleMusicSheetPublic } from './_lib/musicSheet';
 import { handleGlutenFree } from './_lib/glutenFree';
 import { handleWeeklyActivity } from './_lib/weeklyActivity';
 import { handleMessaging } from './_lib/messaging';
+import { handleSearch } from './_lib/search';
 
 export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, env, params, waitUntil } = context;
@@ -41,7 +42,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (!session) return json({ error: 'Unauthorized' }, 401);
   await maybeRunDailyJobs(ctx, session);
 
-  for (const handle of [handleAccount, handleAdmin, handleMusicSheet, handleGlutenFree, handleWeeklyActivity, handleMessaging, handleHubAccess, handleAutomation, handleLcrSync, handleReports]) {
+  for (const handle of [handleAccount, handleAdmin, handleMusicSheet, handleGlutenFree, handleWeeklyActivity, handleMessaging, handleSearch, handleHubAccess, handleAutomation, handleLcrSync, handleReports]) {
     const res = await handle(ctx, session);
     if (res) return res;
   }

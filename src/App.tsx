@@ -53,6 +53,7 @@ const WcWins = lazyWithReload(() => import('./pages/WcWins'));
 const WcDiscussionTopics = lazyWithReload(() => import('./pages/WcDiscussionTopics'));
 const HubSuggestions = lazyWithReload(() => import('./pages/HubSuggestions'));
 const Messages = lazyWithReload(() => import('./pages/Messages'));
+const HubSearch = lazyWithReload(() => import('./pages/HubSearch'));
 const MessageBoard = lazyWithReload(() => import('./pages/MessageBoard'));
 const Ordinances = lazyWithReload(() => import('./pages/Ordinances'));
 const CovenantPath = lazyWithReload(() => import('./pages/CovenantPath'));
@@ -237,6 +238,7 @@ function AppRoutes() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="/message-board" element={<MessageBoard />} />
+        <Route path="/search" element={<HubSearch />} />
         <Route path="/my-actions" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyActions /></PageTabs>} />
         <Route path="/my-notes" element={<PageTabs label="My Actions & Notes" tabs={MY_TABS}><MyNotes /></PageTabs>} />
         <Route path="/calling-pipeline" element={<CallingPipeline />} />

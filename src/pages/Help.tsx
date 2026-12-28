@@ -329,6 +329,17 @@ const FULL_SECTIONS: Section[] = [
     ),
   },
   {
+    title: 'Search',
+    icon: '⌕',
+    content: (
+      <div className="space-y-2">
+        <p>Type a name or word in the <strong>Go to page or search…</strong> box at the top of the menu (Bishopric hub). Matching page names show as before; choose <strong>Search the hub for “…”</strong>, or press Enter when no page name matches, to open the search results.</p>
+        <p>Search looks through calendar appointments on every bishopric calendar, interviews, the Calling Pipeline (adult and youth), bishopric meeting agenda items, notes and move-ins/outs, action items, member needs, new &amp; returning members, welfare, and youth council and ward council meetings and topics. Every word must match, in any order, so <em>Dana Sample</em> also finds “Sample, Dana”.</p>
+        <p>Results are grouped by kind, newest first, with the date and the matching text. Click one to open the page it's on (Ward Council results switch you to the Ward Council hub). Private notes on My Notes aren't searched.</p>
+      </div>
+    ),
+  },
+  {
     title: 'Messages & Message Board',
     icon: '✉',
     content: (

@@ -14,6 +14,9 @@ export class ApiError extends Error {
   }
 }
 
+export type { SearchHit } from '../../shared/hubSearch';
+import type { SearchHit } from '../../shared/hubSearch';
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -63,6 +66,7 @@ export const api = {
     setHub: (id: number, hub: string) =>
       request<User>(`/users/${id}/hub`, { method: 'PUT', body: JSON.stringify({ hub }) }),
   },
+  search: (q: string) => request<{ q: string; hits: SearchHit[] }>(`/search?q=${encodeURIComponent(q)}`),
   navPins: {
     get: () => request<string[]>('/nav-pins'),
     set: (paths: string[]) => request<string[]>('/nav-pins', { method: 'PUT', body: JSON.stringify(paths) }),
