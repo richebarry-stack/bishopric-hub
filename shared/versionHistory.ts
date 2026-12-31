@@ -6,6 +6,13 @@ export interface VersionEntry { date: string; items: string[] }
 
 export const VERSION_HISTORY: VersionEntry[] = [
             {
+              date: 'Dec 31, 2026',
+              items: [
+                'Calling Pipeline: completed and declined entries are kept instead of deleted. They’re hidden until you check “Show completed and declined”, and they still turn up in the hub search with their history. Delete all Complete is gone.',
+                'Search: a Calling Pipeline result now opens that entry, with its history, even when it’s hidden as completed.',
+              ],
+            },
+            {
               date: 'Dec 28, 2026',
               items: [
                 'Search (from a hub suggestion): type a name or word in the menu’s “Go to page or search…” box and choose “Search the hub” to find every appointment, interview, calling, meeting note, action item, member need and welfare entry that mentions it, newest first.',

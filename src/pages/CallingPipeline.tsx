@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTable } from '../lib/useTable';
 import { api } from '../lib/api';
@@ -19,13 +20,14 @@ import { displayName } from '../lib/displayName';
 import { toast } from '../lib/toast';
 import { isYouthEntry, isYouthCallingName } from '../../shared/youthCallings';
 import { isEldersQuorumHandled } from '../../shared/eqCallings';
-import { findDuplicates } from '../../shared/pipelineDuplicates';
+import { findDuplicates, DUPLICATE_IGNORED_STATUSES } from '../../shared/pipelineDuplicates';
 import NewPresidencyModal from '../components/NewPresidencyModal';
 
 // Entries in these statuses are done, so a misspelled name on them is left alone.
 const FINISHED_STATUSES = new Set(['7. Set apart', '8. Calling complete', '12. Released', '13. Release complete', '14. Declined']);
-/** LCR is fully up to date for these, so the bishopric clears them out. */
-const COMPLETE_STATUSES = new Set(['8. Calling complete', '13. Release complete']);
+/** Done entries (Complete in LCR, or Declined) are kept for search and history but hidden
+ *  unless "Show completed" is on. */
+const CLOSED_STATUSES = DUPLICATE_IGNORED_STATUSES;
 
 function ageToday(birthDate: string | null | undefined): number | null {
   if (!birthDate) return null;
@@ -263,6 +265,7 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
     .sort((a, b) => ASSIGNABLE_ROLES.indexOf(a.church_role!) - ASSIGNABLE_ROLES.indexOf(b.church_role!) || a.name.localeCompare(b.name))
     .map(u => u.name))];
   const [editing, setEditing] = useState<Partial<CallingType> | null>(null);
+  const [showClosed, setShowClosed] = useState(false);
   const [filter, setFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [groupBy, setGroupBy] = useState<'status' | 'org' | 'sustained' | 'timeline'>('status');
@@ -286,6 +289,25 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
     enabled: !!editing?.id,
   });
 
+  // A hub search result links here with ?entry=<id>: open that entry, even a done one.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const entryParam = Number(searchParams.get('entry')) || 0;
+  const [openedEntry, setOpenedEntry] = useState(0);
+  if (!entryParam && openedEntry) setOpenedEntry(0); // so the same result can open it again
+  if (entryParam && entryParam !== openedEntry && !isLoading) {
+    setOpenedEntry(entryParam);
+    const r = allRows.find(x => x.id === entryParam);
+    if (r) {
+      if (CLOSED_STATUSES.has(r.status ?? '')) setShowClosed(true);
+      setEditing(r);
+    }
+  }
+  useEffect(() => {
+    if (!entryParam || isLoading) return;
+    if (!allRows.some(x => x.id === entryParam)) toast.info('That Calling Pipeline entry was deleted.');
+    setSearchParams(p => { p.delete('entry'); return p; }, { replace: true });
+  }, [entryParam, isLoading, allRows, setSearchParams]);
+
   const toggleOrgStatus = (s: string) =>
     setOrgStatusFilter(prev => {
       const next = new Set(prev);
@@ -293,8 +315,11 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
       return next;
     });
 
+  // Picking a done status in the status filter shows those entries even with the switch off.
+  const closedCount = rows.filter(r => CLOSED_STATUSES.has(r.status ?? '')).length;
   const filtered = rows.filter(r => {
     if (statusFilter && r.status !== statusFilter) return false;
+    if (!statusFilter && !showClosed && CLOSED_STATUSES.has(r.status ?? '')) return false;
     if (filter) {
       const q = filter.toLowerCase();
       return stripBold(r.member).toLowerCase().includes(q) || r.calling?.toLowerCase().includes(q);
@@ -479,22 +504,6 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
     });
   };
 
-  // Complete entries (LCR fully up to date) need no more tracking — clear them in one go.
-  const completeRows = rows.filter(r => COMPLETE_STATUSES.has(r.status ?? ''));
-  const deleteAllComplete = async () => {
-    const n = completeRows.length;
-    if (!await confirmMatch({
-      title: 'Delete Complete entries',
-      message: `Delete ${n} Complete ${n === 1 ? 'entry' : 'entries'}? LCR is already up to date for ${n === 1 ? 'it' : 'them'}, so nothing else is lost.`,
-      confirmLabel: 'Delete',
-    })) return;
-    let deleted = 0;
-    for (const r of completeRows) {
-      try { await remove(r.id); deleted++; } catch { /* useTable shows the error */ }
-    }
-    if (deleted > 0) toast.success(`Deleted ${deleted} Complete ${deleted === 1 ? 'entry' : 'entries'}`);
-  };
-
   const advance = (r: CallingType, status: string, assignee?: string) =>
     update(r.id, assignee !== undefined ? { status, assigned_to: assignee } : { status });
   // LCR review suggests statuses; nothing moves until someone accepts it here.
@@ -570,16 +579,6 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
           : 'Track callings from initial discussion through sustaining, setting apart, and release. Callings for youth are on the Youth Calling Pipeline page.'}
       </p>
 
-      {completeRows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          <span>{completeRows.length} {completeRows.length === 1 ? 'entry is' : 'entries are'} Complete: set apart or released, and recorded in LCR. No more tracking is needed.</span>
-          <button type="button" onClick={deleteAllComplete}
-            className="rounded-md border border-red-300 bg-white px-3 py-1 text-sm text-red-600 hover:bg-red-50">
-            Delete all Complete
-          </button>
-        </div>
-      )}
-
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search member or calling..."
           className="rounded-md border border-gray-300 px-3 py-2 text-sm flex-1" />
@@ -599,6 +598,12 @@ export function CallingPipelinePage({ youth = false }: { youth?: boolean }) {
           ))}
         </div>
       </div>
+      {closedCount > 0 && (
+        <label className="flex items-center gap-2 mb-4 text-sm text-gray-600 cursor-pointer select-none w-fit">
+          <input type="checkbox" checked={showClosed} onChange={e => setShowClosed(e.target.checked)} />
+          Show completed and declined ({closedCount})
+        </label>
+      )}
 
       {groupBy === 'org' && (
         <div className="flex flex-wrap gap-1.5 mb-4">

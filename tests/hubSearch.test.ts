@@ -36,6 +36,7 @@ test('finds a person across appointments, interviews, callings and notes, in any
   assert.ok(!res.data.hits.some((h: { title: string }) => h.title === 'Lee Example'));
   const appt = res.data.hits.find((h: { group: string; date: string }) => h.group === 'appointments' && h.date === '2026-12-01');
   assert.equal(appt.path, '/counselor-schedule');
+  assert.match(res.data.hits.find((h: { group: string }) => h.group === 'callings').path, /^\/calling-pipeline\?entry=\d+$/);
   assert.equal(res.data.hits.find((h: { group: string }) => h.group === 'interviews').path, '/temple-interviews');
   // Newest first.
   assert.deepEqual([...res.data.hits].map((h: { date: string }) => h.date ?? ''), [...res.data.hits].map((h: { date: string }) => h.date ?? '').sort().reverse());

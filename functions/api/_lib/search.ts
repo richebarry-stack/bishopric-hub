@@ -92,7 +92,7 @@ export async function handleSearch(ctx: Ctx, session: Session): Promise<Response
         group: s.group, id: r.id, date: r.d ? String(r.d).slice(0, 10) : null,
         title: String(r.t ?? '').trim() || '(untitled)', detail: String(r.x ?? '').trim(),
         snippet: snippet(String(r.txt ?? ''), words),
-        path: s.table === 'calling_pipeline' && youthOf?.(r) ? '/youth-calling-pipeline' : s.path(r),
+        path: s.table === 'calling_pipeline' ? `${youthOf?.(r) ? '/youth-calling-pipeline' : '/calling-pipeline'}?entry=${r.id}` : s.path(r),
         ...(s.hub ? { hub: s.hub } : {}),
       });
     }
