@@ -48,6 +48,7 @@
     "workerd@1.20261216.1": true
   },
   "overrides": {
-    "minimatch": "^11.0.5"
+    "minimatch": "^11.0.25",
+    "ws": "^8.23.4"
   }
 }
